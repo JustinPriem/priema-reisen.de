@@ -6,6 +6,7 @@ import Foto from '../../components/Foto.astro';
 import MotivReihe from '../../components/MotivReihe.astro';
 import { motivwahl, reisemotive } from '../../lib/motive.mjs';
 import Ton from '../../components/Ton.astro';
+import Camps from '../../components/Camps.astro';
 import Video from '../../components/Video.astro';
 import { ladeDaten } from '../../lib/daten';
 import { FARBEN } from '../../lib/farben.mjs';
@@ -45,6 +46,7 @@ const d = reise.data;
               <h3>{ort.data.name}</h3>
               <p class="leise">{ort.data.land}</p>
               {s.text && <p class="text">{s.text}</p>}
+              <Camps camps={s.camps} />
               {ton && <div class="ortston"><Ton src={ton} titel={`Wir erzählen: ${ort.data.name}`} /></div>}
               <a href={intern(`/#ort-${s.ort}`)}>Auf der Karte zeigen</a>
             </div>

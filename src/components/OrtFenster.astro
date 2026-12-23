@@ -12,6 +12,7 @@ import { trennbar } from '../lib/tiere.mjs';
 import Motiv from './Motiv.astro';
 import MotivReihe from './MotivReihe.astro';
 import { motivwahl } from '../lib/motive.mjs';
+import Camps from './Camps.astro';
 import Video from './Video.astro';
 
 interface Props { ort: Pick<CollectionEntry<'orte'>, 'id' | 'data'>; stopps: Aufenthalt[] }
@@ -50,6 +51,7 @@ const abschnitt = (i: number) => `aufenthalt-${ort.id}-${i}`;
           <p>{s.reise.data.titel}</p>
         </div>
         {s.text && <p class="text">{s.text}</p>}
+        <Camps camps={s.camps} />
         <Ton src={s.ton} titel={`Wir erzählen: ${ort.data.name}`} />
         {s.bilder.length > 0 ? (
           <div class="bilder">

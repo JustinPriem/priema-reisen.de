@@ -46,5 +46,8 @@
   { "id": "elephant-sands", "motiv": "elefanten", "name": "Elephant Sands", "land": "Botswana", "lat": -19.75, "lon": 26.07, "info": "Lodge nördlich von Nata. Zum Wasserloch kommen wilde Elefanten." },
   { "id": "gweta", "motiv": "steppe", "name": "Gweta und Makgadikgadi", "land": "Botswana", "lat": -20.19, "lon": 25.31, "info": "Dorf am Rand der Makgadikgadi-Salzpfannen." },
   { "id": "maun", "motiv": "piste", "name": "Maun", "land": "Botswana", "lat": -19.99, "lon": 23.42, "info": "Ausgangspunkt für Fahrten ins Okavango-Delta." },
-  { "id": "ghanzi", "motiv": "camp", "name": "Ghanzi", "land": "Botswana", "lat": -21.78, "lon": 21.69, "info": "Kleinstadt in der Kalahari, im Westen Botswanas." }
+  { "id": "ghanzi", "motiv": "camp", "name": "Ghanzi", "land": "Botswana", "lat": -21.78, "lon": 21.69, "info": "Kleinstadt in der Kalahari, im Westen Botswanas." },
+  { "id": "duesternbrook", "motiv": "camp", "name": "Düsternbrook", "land": "Namibia", "lat": -22.27, "lon": 16.9, "info": "Gästefarm im Hügelland nördlich von Windhoek." },
+  { "id": "arnhem", "motiv": "steppe", "name": "Arnhem-Höhle", "land": "Namibia", "lat": -22.71, "lon": 18.1, "info": "Höhle auf einer Farm am Rand der Kalahari, östlich von Windhoek." },
+  { "id": "savuti", "motiv": "savanne", "name": "Savuti", "land": "Botswana", "lat": -18.57, "lon": 24.06, "info": "Trockenes Savannengebiet im Westen des Chobe-Nationalparks." }
 ]

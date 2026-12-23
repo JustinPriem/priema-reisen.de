@@ -7,20 +7,61 @@ kurz: Einmal durch Namibia, vom Fish River Canyon im Süden über die Namib und 
 # Reihenfolge = Route auf der Karte, belegt durch Aufnahmezeit und GPS der Fotos.
 stationen:
   - ort: windhoek
+    camps:
+      - name: African Kwela Guesthouse
+        naechte: 1
   - ort: keetmanshoop
+    camps:
+      - name: Maritz Country Lodge
+        naechte: 1
   - ort: fish-river-canyon
   - ort: ai-ais
+    camps:
+      - name: Ai-Ais Resort
+        naechte: 1
   - ort: luederitz
+    camps:
+      - name: Obelix Guesthouse
+        naechte: 1
   - ort: aus
   - ort: namtib
+    camps:
+      - name: Ranch Koiimasis
+        naechte: 1
   - ort: sesriem
+    camps:
+      - name: Sesriem Campsite
+        naechte: 1
   - ort: solitaire
+    camps:
+      - name: Solitaire Mountain Lodge
+        naechte: 1
   - ort: walvis-bay
   - ort: swakopmund
+    camps:
+      - name: Hotel A La Mer
+        naechte: 1
   - ort: cape-cross
   - ort: spitzkoppe
+    camps:
+      - name: Spitzkoppe Tented Camp
+        naechte: 1
   - ort: vingerklip
+    camps:
+      - name: Vingerklip Lodge
+        naechte: 1
   - ort: etosha
+    camps:
+      - name: Halali Camp
+      - name: Onguma Safari Camp
+        naechte: 1
   - ort: otjiwarongo
   - ort: waterberg
+    camps:
+      - name: Waterberg Camp
+        naechte: 1
+  - ort: duesternbrook
+    camps:
+      - name: Düsternbrook Safari Guest Farm
+        naechte: 2
 ---

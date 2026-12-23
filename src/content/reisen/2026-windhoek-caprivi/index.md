@@ -1,9 +1,9 @@
 ---
-titel: Von Windhoek in den Caprivi
-start: "2026-02"
+titel: Caprivi, Savuti und Zentralkalahari
+start: "2026-01"
 farbe: rot
-zeitraum: Anfang 2026
-kurz: Der sechste Roadtrip durch Afrika führt von Windhoek nach Norden, an den Okavango und bis zum Kwando.
+zeitraum: Januar und Februar 2026
+kurz: Der sechste Roadtrip führt durch den Caprivi an den Chobe, weiter über Savuti und Khwai und quer durch die Zentralkalahari.
 videos:
   - id: Cq7frgvDfFY
     titel: "Teil 1: Von Windhoek nach Norden"
@@ -11,9 +11,15 @@ videos:
     titel: "Teil 2: Nunda River Lodge und Buffalo Park"
   - id: Jp99LRb3HjU
     titel: "Teil 3: Mukolo Campsite"
+# Reihenfolge = Route auf der Karte, nach dem Reiseplan. Fotos liegen noch nicht vor.
 stationen:
   - ort: windhoek
-    text: Start im Urban Camp, dann über den Kapana-Markt in Katutura und abends in Joe’s Beerhouse.
+    camps:
+      - name: Urban Camp
+        naechte: 1
+      - name: River Crossing Lodge
+        naechte: 1
+    text: Zum Start über den Kapana-Markt in Katutura und abends in Joe’s Beerhouse.
     video: Cq7frgvDfFY
   - ort: okahandja
     text: Zwischenstopp in der Biltong Factory.
@@ -22,9 +28,15 @@ stationen:
     text: Mittagspause in der Krokodilfarm.
     video: Cq7frgvDfFY
   - ort: hoba
-    text: Übernachtung im Meteorite Rest Camp und am Morgen zum Meteoriten.
+    camps:
+      - name: Meteorite Rest Camp
+        naechte: 1
+    text: Am Morgen zum Meteoriten.
     video: Cq7frgvDfFY
   - ort: popa-falls
+    camps:
+      - name: Nunda River Lodge
+        naechte: 2
     text: Auf dem Okavango zu den Popa Falls und rund um die Lodge auf Vogelbeobachtung.
     video: PMbZtSrg_pE
   - ort: buffalo-park
@@ -34,8 +46,46 @@ stationen:
     text: Unterwegs im Nationalpark, grün von der Regenzeit.
     video: PMbZtSrg_pE
   - ort: mukolo
-    text: Ein Lieblingsort im Februar 2026 und Ausgangspunkt für Safaris in zwei Nationalparks.
+    camps:
+      - name: Mukolo Camp
+        naechte: 3
+    text: Ein Lieblingsort am Kwando und Ausgangspunkt für Safaris in zwei Nationalparks.
     video: Jp99LRb3HjU
   - ort: mudumu
     video: Jp99LRb3HjU
+  - ort: katima-mulilo
+  - ort: ihaha
+    camps:
+      - name: Ihaha Camp
+        naechte: 3
+  - ort: savuti
+    camps:
+      - name: Paradise Pools Campsite
+        naechte: 1
+  - ort: khwai
+    camps:
+      - name: Khwai Camp
+        naechte: 4
+  - ort: maun
+    camps:
+      - name: Signature Guesthouse
+        naechte: 1
+  - ort: kalahari
+    camps:
+      - name: Sunday Pan
+        naechte: 2
+      - name: Deception Valley
+        naechte: 1
+      - name: Piper Pan
+        naechte: 2
+      - name: Xade
+        naechte: 1
+  - ort: ghanzi
+    camps:
+      - name: Palm Afrique Lodge
+        naechte: 2
+  - ort: gobabis
+    camps:
+      - name: Xain Quaz Camp
+        naechte: 1
 ---

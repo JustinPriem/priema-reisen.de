@@ -1,0 +1,24 @@
+---
+/** Unterkünfte eines Aufenthalts, mit Nächten, soweit bekannt. */
+interface Props { camps: { name: string; naechte?: number }[] }
+const { camps } = Astro.props;
+const naechte = (n: number) => (n === 1 ? '1 Nacht' : `${n} Nächte`);
+---
+{camps.length > 0 && (
+  <div class="camps">
+    <svg viewBox="0 0 32 24" aria-hidden="true"><path d="M16 1.5 30.5 23H20.5L16 13l-4.5 10H1.5z" /></svg>
+    <div>
+      <p class="kopfzeile">Hier übernachtet</p>
+      <ul>
+        {camps.map((c) => <li>{c.name}{c.naechte && <span>, {naechte(c.naechte)}</span>}</li>)}
+      </ul>
+    </div>
+  </div>
+)}
+<style>
+  .camps { display: flex; gap: 0.8rem; align-items: start; margin: 0.8rem 0; }
+  svg { flex: none; width: 1.9rem; margin-top: 0.15rem; fill: var(--duene); }
+  .kopfzeile { font-weight: 700; }
+  ul { display: block; margin: 0; padding: 0; list-style: none; }
+  li { display: block; line-height: 1.5; }
+</style>

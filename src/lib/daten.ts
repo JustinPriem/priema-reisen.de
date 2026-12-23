@@ -22,6 +22,7 @@ export type Tier = Awaited<ReturnType<typeof ladeDaten>>['tiere'][number];
 export interface Aufenthalt {
   reise: CollectionEntry<'reisen'>;
   text?: string;
+  camps: { name: string; naechte?: number }[];
   video?: { id: string; titel: string };
   bilder: Bild[];
   tiere: Tier[];
@@ -123,6 +124,7 @@ export async function ladeDaten() {
         .map((s) => ({
           reise,
           text: s.text,
+          camps: s.camps,
           video: reise.data.videos.find((v) => v.id === s.video),
           bilder: bilder.filter((b) => b.reise === reise.id && b.ort === ortId),
           tiere: tiere.filter((t) => t.fundorte.some((f) => f.reise === reise.id && f.ort === ortId)),

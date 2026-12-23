@@ -49,7 +49,7 @@ const reisen = defineCollection({
     kurz: z.string(),
     videos: z.array(z.object({ id: z.string(), titel: z.string() })).default([]),
     stationen: z
-      .array(z.object({ ort: z.string(), text: z.string().optional(), video: z.string().optional(), tiere: z.array(z.string()).default([]) }))
+      .array(z.object({ ort: z.string(), text: z.string().optional(), video: z.string().optional(), camps: z.array(z.object({ name: z.string(), naechte: z.number().int().positive().optional() })).default([]), tiere: z.array(z.string()).default([]) }))
       .default([]),
     // Auf dieser Reise gesehene Tiere, Kürzel aus tiere.json
     tiere: z.array(z.string()).default([]),
