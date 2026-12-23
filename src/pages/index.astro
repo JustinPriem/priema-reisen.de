@@ -6,6 +6,7 @@ import Timeline from '../components/Timeline.astro';
 import Flechtband from '../components/Flechtband.astro';
 import Panorama from '../components/Panorama.astro';
 import Karte from '../components/Karte.astro';
+import ReiseBilder from '../components/ReiseBilder.astro';
 import Sammlungen from '../components/Sammlungen.astro';
 
 // Optionales Titelbild: src/bilder/start.jpg
@@ -34,9 +35,12 @@ const start = Object.values(import.meta.glob<{ default: ImageMetadata }>('/src/b
   <section class="abschnitt" id="sammlungen">
     <h2>Bilder nach Themen</h2>
     <Sammlungen />
+    <h2 class="nach-reisen" id="bilder-nach-reisen">Bilder nach Reisen</h2>
+    <ReiseBilder />
   </section>
 </Seite>
 <style>
+  .nach-reisen { margin-top: clamp(3.5rem, 7vw, 6rem); }
   .himmel {
     position: relative; display: flex; align-items: flex-start; min-height: min(100svh, 62rem); overflow: hidden; isolation: isolate; color: #fff;
     padding: clamp(6rem, 15vh, 9rem) var(--rand) clamp(16rem, 35vh, 24rem); background: #7a2420;

@@ -1,0 +1,64 @@
+---
+import { Image } from 'astro:assets';
+import { intern } from '../lib/intern';
+import { ladeDaten } from '../lib/daten';
+import { bildzahl } from '../lib/bilder.mjs';
+import { FARBEN } from '../lib/farben.mjs';
+
+const { reisen, bilder, ortNach } = await ladeDaten();
+
+/** Route als kleine Skizze in 200 × 120, solange es noch keine Fotos gibt. */
+function skizze(stationen: { ort: string }[]) {
+  const orte = stationen.map((s) => ortNach.get(s.ort)!.data);
+  const x = orte.map((o) => o.lon);
+  const y = orte.map((o) => -o.lat);
+  const [x0, x1, y0, y1] = [Math.min(...x), Math.max(...x), Math.min(...y), Math.max(...y)];
+  const mass = Math.min(170 / (x1 - x0 || 1), 90 / (y1 - y0 || 1));
+  return orte.map((_, i) => [
+    +(100 + (x[i] - (x0 + x1) / 2) * mass).toFixed(1),
+    +(60 + (y[i] - (y0 + y1) / 2) * mass).toFixed(1),
+  ]);
+}
+
+const alle = reisen.map((r) => ({
+  id: r.id,
+  ...r.data,
+  bilder: bilder.filter((b) => b.reise === r.id),
+  route: skizze(r.data.stationen),
+}));
+---
+<ul>
+  {alle.map((r) => (
+    <li>
+      <a href={intern(`/bilder/${r.id}/`)} style={`--farbe:${FARBEN[r.farbe]}`}>
+        <div class="motiv">
+          {r.bilder[0]
+            ? <Image src={r.bilder[0].src} alt="" widths={[500, 900]} sizes="(max-width: 44rem) 95vw, 33vw" />
+            : (
+              <svg viewBox="0 0 200 120" aria-hidden="true">
+                <polyline points={r.route.map((p) => p.join()).join(' ')} />
+                {r.route.map(([cx, cy]) => <circle cx={cx} cy={cy} r="3.5" />)}
+              </svg>
+            )}
+        </div>
+        <div class="schild">
+          <h3>{r.titel}</h3>
+          <p>{r.zeitraum}</p>
+          <p>{bildzahl(r.bilder.length)}</p>
+        </div>
+      </a>
+    </li>
+  ))}
+</ul>
+<style>
+  ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr)); gap: 0.5rem; margin-top: 2.5rem; }
+  a { display: flex; flex-direction: column; height: 100%; color: #fff; text-decoration: none; background: var(--farbe); }
+  .motiv { aspect-ratio: 3 / 2; overflow: hidden; background: rgb(30 14 10 / 0.22); }
+  .motiv img { width: 100%; height: 100%; object-fit: cover; }
+  svg { display: block; width: 100%; height: 100%; padding: 8%; overflow: visible; }
+  polyline { fill: none; stroke: var(--palme); stroke-width: 2; stroke-linejoin: round; }
+  circle { fill: var(--farbe); stroke: var(--palme); stroke-width: 2; }
+  .schild { padding: 1.1rem clamp(1rem, 2.5vw, 1.75rem) clamp(1rem, 2.5vw, 1.75rem); }
+  h3 { margin-bottom: 0.4rem; }
+  a:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; }
+</style>

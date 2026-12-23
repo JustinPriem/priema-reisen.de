@@ -27,3 +27,6 @@ export function bildAusPfad(pfad) {
   const beschreibung = /^(img|dsc[nf]?|dji|gopr|pxl|p(?=\d))?\d*(\s|$)/i.test(text) ? '' : text;
   return { reise, ort, sammlung, beschreibung: beschreibung.charAt(0).toUpperCase() + beschreibung.slice(1) };
 }
+
+/** Anzahl für die Karten auf der Startseite. */
+export const bildzahl = (n) => (n === 0 ? 'Fotos folgen' : n === 1 ? '1 Bild' : `${n} Bilder`);

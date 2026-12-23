@@ -35,7 +35,7 @@ Das große Bild auf der Startseite ist `src/bilder/start.jpg`. Ohne diese Datei 
 
 Die Reihenfolge unter `stationen` ist zugleich die Route auf der Karte. Ein Ort darf mehrfach vorkommen.
 
-Timeline, Karte und Sammlungen aktualisieren sich selbst.
+Timeline, Karte, „Bilder nach Themen“ und „Bilder nach Reisen“ aktualisieren sich selbst.
 
 ## Bewegung
 

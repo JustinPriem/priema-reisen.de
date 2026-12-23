@@ -3,7 +3,7 @@ import { intern } from '../lib/intern';
 import { Image } from 'astro:assets';
 import { ladeDaten } from '../lib/daten';
 import Korb from './Korb.astro';
-import { SAMMLUNGEN } from '../lib/bilder.mjs';
+import { SAMMLUNGEN, bildzahl } from '../lib/bilder.mjs';
 const { bilder } = await ladeDaten();
 const alle = SAMMLUNGEN.map((s) => ({ ...s, bilder: bilder.filter((b) => b.sammlung === s.id) }));
 ---
@@ -17,7 +17,7 @@ const alle = SAMMLUNGEN.map((s) => ({ ...s, bilder: bilder.filter((b) => b.samml
         <div class:list={{ schild: !s.bilder.length }}>
         <h3>{s.name}</h3>
         <p>{s.text}</p>
-        <p>{s.bilder.length === 0 ? 'Fotos folgen' : s.bilder.length === 1 ? '1 Bild' : `${s.bilder.length} Bilder`}</p>
+        <p>{bildzahl(s.bilder.length)}</p>
         </div>
       </a>
     </li>

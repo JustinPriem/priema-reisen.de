@@ -1,0 +1,47 @@
+---
+import { intern } from '../../lib/intern';
+import Seite from '../../layouts/Seite.astro';
+import Foto from '../../components/Foto.astro';
+import Platzhalter from '../../components/Platzhalter.astro';
+import { ladeDaten } from '../../lib/daten';
+import { UNTERWEGS } from '../../lib/bilder.mjs';
+
+export async function getStaticPaths() {
+  const { reisen } = await ladeDaten();
+  return reisen.map((reise) => ({ params: { reise: reise.id }, props: { reise } }));
+}
+const { reise } = Astro.props;
+const { bilder, reisen, ortNach } = await ladeDaten();
+const eigene = bilder.filter((b) => b.reise === reise.id);
+// Ein Ort kann mehrfach Station sein, seine Bilder erscheinen hier nur einmal.
+const jeOrt = [...new Set([...reise.data.stationen.map((s) => s.ort), UNTERWEGS])]
+  .map((ort) => ({ name: ortNach.get(ort)?.data.name ?? 'Unterwegs', bilder: eigene.filter((b) => b.ort === ort) }))
+  .filter((g) => g.bilder.length > 0);
+---
+<Seite titel={`Bilder: ${reise.data.titel}`} beschreibung={`Alle Bilder der Reise „${reise.data.titel}“, ${reise.data.zeitraum}.`}>
+  <div class="abschnitt">
+    <h1>{reise.data.titel}</h1>
+    <p class="einleitung">Alle Bilder der Reise, {reise.data.zeitraum}</p>
+    <p class="zur-reise"><a class="knopf" href={intern(`/reisen/${reise.id}/`)}>Zur Reise</a></p>
+    {jeOrt.length === 0 && <div class="leer"><Platzhalter text="Fotos dieser Reise folgen." /></div>}
+    {jeOrt.map((g) => (
+      <section>
+        <h2>{g.name}</h2>
+        <div class="bilder">{g.bilder.map((b) => <Foto bild={b} gruppe={reise.id} />)}</div>
+      </section>
+    ))}
+    <nav aria-label="Bilder anderer Reisen">
+      {reisen.filter((r) => r.id !== reise.id).map((r) => <a href={intern(`/bilder/${r.id}/`)}>{r.data.titel}</a>)}
+    </nav>
+  </div>
+</Seite>
+<style>
+  h1 { font-size: clamp(2rem, 6.5vw, 5.5rem); font-stretch: 140%; font-weight: 800; max-width: 16ch; }
+  h2 { font-size: 1.5rem; }
+  .zur-reise { margin-top: 1.25rem; }
+  section, .leer { margin-top: 3rem; }
+  .bilder { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 45%), 1fr)); gap: 0.4rem; margin-top: 1rem; }
+  .bilder > :global(*) { aspect-ratio: 3 / 2; }
+  nav { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin-top: 4rem; font-weight: 600; }
+  nav a { padding: 0.5rem 0; }
+</style>
