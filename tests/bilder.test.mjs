@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bildAusPfad, istTitelbild } from '../src/lib/bilder.mjs';
+import { bildAusPfad, bildfolge, istTitelbild } from '../src/lib/bilder.mjs';
 
 const pfad = (rest) => `/src/content/reisen/2025-x/bilder/${rest}`;
 
@@ -30,6 +30,10 @@ test('Nummer 00 macht ein Foto zum Titelbild', () => {
   for (const n of ['wildlife-00-Leopard +leopard', '00-Zelt', 'vögel-00-Kranich']) assert.ok(istTitelbild(pfad(`etosha/${n}.jpg`)), n);
   for (const n of ['wildlife-01-Leopard', 'wildlife-Um 00 Uhr', 'IMG_2000-00-1', 'wildlife-100-Löwe']) assert.ok(!istTitelbild(pfad(`etosha/${n}.jpg`)), n);
   assert.equal(bildAusPfad(pfad('etosha/wildlife-00-Leopard.jpg')).beschreibung, 'Leopard');
+});
+test('Titelbilder stehen vorn, Campfotos je Ort hinten', () => {
+  const namen = ['etosha/camps-01-Zelt.jpg', 'etosha/wildlife-02-Zebra.jpg', 'aus/camps-03-Feuer.jpg', 'etosha/wildlife-10-Löwe.jpg', 'etosha/camps-00-Feuer.jpg', 'etosha/wildlife-00-Leopard.jpg'];
+  assert.deepEqual(namen.map(pfad).sort(bildfolge), ['etosha/wildlife-00-Leopard.jpg', 'etosha/camps-00-Feuer.jpg', 'aus/camps-03-Feuer.jpg', 'etosha/wildlife-02-Zebra.jpg', 'etosha/wildlife-10-Löwe.jpg', 'etosha/camps-01-Zelt.jpg'].map(pfad));
 });
 test('meldet Bilder ohne Ortsordner', () => {
   assert.throws(() => bildAusPfad(pfad('foto.jpg')), /Ortsordner/);

@@ -21,7 +21,7 @@ Beispiel: `src/content/reisen/2025-caprivi-moremi-chobe/bilder/khwai/wildlife-L�
 - **Sammlung:** `wildlife`, `voegel`, `landschaft` oder `camps`. Ohne diesen Anfang erscheint das Bild nur bei der Reise und beim Ort.
 - **Beschreibung:** wird zur Bildunterschrift. Kameranamen wie `IMG_1234` werden ignoriert.
 - **Reihenfolge:** nach Dateiname. Nummern wie `wildlife-01-…` sortieren und erscheinen nicht im Text.
-- **Titelbild:** Ein Foto mit der Nummer `00`, zum Beispiel `wildlife-00-Leopard.jpg`, steht bei Reise, Ort, Sammlung und Tier ganz vorn. Am besten nur eines pro Reise.
+- **Titelbild:** Ein Foto mit der Nummer `00`, zum Beispiel `wildlife-00-Leopard.jpg`, steht bei Reise, Ort, Sammlung und Tier ganz vorn. Am besten nur eines pro Reise und Sammlung. Campfotos stehen bei jedem Ort nach den übrigen Bildern.
 - **Standortdaten:** Vor dem Hochladen entfernen, denn das Repository ist öffentlich.
 - **Formate:** JPG, PNG, WebP oder AVIF. iPhone-Fotos im Format HEIC vorher als JPG exportieren.
 

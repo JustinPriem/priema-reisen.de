@@ -1,7 +1,7 @@
 import tierdatei from '../content/tiere.json';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { ImageMetadata } from 'astro';
-import { bildAusPfad, istTitelbild, UNTERWEGS } from './bilder.mjs';
+import { bildAusPfad, bildfolge, istTitelbild, UNTERWEGS } from './bilder.mjs';
 import { fundorte } from './tiere.mjs';
 import { GANZE_REISE, ohneEndung, tonAusPfad } from './ton.mjs';
 
@@ -88,7 +88,7 @@ export async function ladeDaten() {
   }
 
   const bilder: Bild[] = Object.entries(dateien)
-    .sort(([a], [b]) => Number(istTitelbild(b)) - Number(istTitelbild(a)) || a.localeCompare(b, 'de', { numeric: true }))
+    .sort(([a], [b]) => bildfolge(a, b))
     .map(([pfad, modul]) => {
       const info = bildAusPfad(pfad);
       const reise = reisen.find((r) => r.id === info.reise);

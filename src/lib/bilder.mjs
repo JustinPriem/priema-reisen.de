@@ -35,6 +35,12 @@ export function bildAusPfad(pfad) {
 /** Fotos mit der Nummer 00 sind Titelbilder und stehen überall vorn. */
 export const istTitelbild = (pfad) => /\/(?:[^/\d\s_-]+[-_\s])?00[-_\s][^/]*$/.test(pfad);
 
+/** Reihenfolge der Fotos: Titelbilder zuerst, dann nach Ort und Dateiname, Campfotos je Ort zuletzt. */
+export function bildfolge(a, b) {
+  const name = (pfad) => pfad.replace(/\/(camps[-_\s][^/]*)$/i, '/zz-$1');
+  return Number(istTitelbild(b)) - Number(istTitelbild(a)) || name(a).localeCompare(name(b), 'de', { numeric: true });
+}
+
 /** Anzahl für die Karten auf der Startseite. */
 export const bildzahl = (n) => (n === 0 ? 'Fotos folgen' : n === 1 ? '1 Bild' : `${n} Bilder`);
 

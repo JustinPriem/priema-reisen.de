@@ -57,7 +57,7 @@ const start = Object.values(import.meta.glob<{ default: ImageMetadata }>('/src/b
   .bild ~ .text { text-shadow: 0 1px 1.5rem rgb(30 14 10 / 0.8); }
   .himmel:has(.bild)::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(30 14 10 / 0.7), rgb(30 14 10 / 0.15) 75%); }
   .text { width: 100%; }
-  h1 { font-size: clamp(2.9rem, min(10.5vw, 17vh), 11rem); font-weight: 850; font-stretch: 150%; line-height: 0.86; letter-spacing: -0.045em; margin-left: -0.04em; }
+  h1 { font-size: clamp(min(2.9rem, 13.5vw), min(10.5vw, 17vh), 11rem); font-weight: 850; font-stretch: 150%; line-height: 0.86; letter-spacing: -0.045em; margin-left: -0.04em; }
   .text p { max-width: 34rem; margin: clamp(1rem, 2.5vh, 1.75rem) 0 clamp(1.25rem, 3vh, 2rem); font-size: clamp(1.15rem, 1.8vw, 1.4rem); line-height: 1.45; text-wrap: balance; }
   .knopf { background: var(--sonne); color: var(--text); text-shadow: none; }
   .knopf:hover { background: #fff; }
