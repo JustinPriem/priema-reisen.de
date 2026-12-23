@@ -7,6 +7,7 @@ import Flechtband from '../components/Flechtband.astro';
 import Panorama from '../components/Panorama.astro';
 import Karte from '../components/Karte.astro';
 import ReiseBilder from '../components/ReiseBilder.astro';
+import Tiere from '../components/Tiere.astro';
 import Sammlungen from '../components/Sammlungen.astro';
 
 // Optionales Titelbild: src/bilder/start.jpg
@@ -32,6 +33,11 @@ const start = Object.values(import.meta.glob<{ default: ImageMetadata }>('/src/b
     <p class="einleitung leise">Wähle einen Ort und sieh dir an, wann wir dort waren und was wir erlebt haben. Jede Farbe steht für einen Urlaub. Wähle einen aus, um die Route zu sehen. Kreise mit Zahl fassen nahe Orte zusammen, ein Klick zeigt sie näher.</p>
     <Karte />
   </section>
+  <section class="abschnitt dunkel tiere" id="tiere">
+    <h2>Welche Tiere wir schon gesehen haben</h2>
+    <p class="einleitung">Mit jeder Sichtung schalten wir ein Tier frei. Tippe eines an, um mehr zu erfahren.</p>
+    <Tiere />
+  </section>
   <section class="abschnitt" id="sammlungen">
     <h2>Bilder nach Themen</h2>
     <Sammlungen />
@@ -40,6 +46,8 @@ const start = Object.values(import.meta.glob<{ default: ImageMetadata }>('/src/b
   </section>
 </Seite>
 <style>
+  .tiere { background: #123f43; }
+  .tiere .einleitung { margin-bottom: 2rem; }
   .nach-reisen { margin-top: clamp(3.5rem, 7vw, 6rem); }
   .himmel {
     position: relative; display: flex; align-items: flex-start; min-height: min(100svh, 62rem); overflow: hidden; isolation: isolate; color: #fff;

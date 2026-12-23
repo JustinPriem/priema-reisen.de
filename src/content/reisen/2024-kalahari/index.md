@@ -12,4 +12,6 @@ stationen:
   - ort: kalahari
     text: Sechs Nächte in der Wildnis Botswanas, immer den Raubtieren auf der Spur.
     video: mygeWawqxvo
+# Aus den Schlagwörtern des Videos (#lion #leopard #cheetah). Bitte prüfen.
+tiere: [loewe, leopard, gepard]
 ---

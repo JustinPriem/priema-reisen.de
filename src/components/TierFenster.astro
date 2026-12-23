@@ -1,0 +1,67 @@
+---
+import { intern } from '../lib/intern';
+import type { Tier } from '../lib/daten';
+import { trennbar } from '../lib/tiere.mjs';
+import { FARBEN } from '../lib/farben.mjs';
+import Foto from './Foto.astro';
+
+interface Props { tier: Tier }
+const { tier } = Astro.props;
+const [erstes, ...weitere] = tier.bilder;
+const jahre = [...new Set(tier.reisen.map((r) => r.data.start.slice(0, 4)))].reverse();
+---
+<dialog class="tier" id={`tier-${tier.id}`} aria-labelledby={`tiername-${tier.id}`}>
+  <button class="schliessen" type="button" data-zu aria-label="Schließen">×</button>
+  <div class:list={['bild', { gesehen: tier.gesehen }]}>
+    {erstes
+      ? <Foto bild={erstes} gruppe={`tier-${tier.id}`} sizes="(max-width: 48rem) 100vw, 36rem" />
+      : <img src={intern(`/tiere/${tier.id}.webp`)} alt="" loading="lazy" />}
+  </div>
+  <div class="text">
+    <h2 id={`tiername-${tier.id}`}>{trennbar(tier.name)}</h2>
+    <p class="latein" lang="la">{tier.latein}</p>
+    <p class:list={['status', { gesehen: tier.gesehen }]}>
+      {tier.gesehen ? `Gesehen${jahre.length ? ` ${jahre.join(', ')}` : ''}` : 'Noch nicht gesehen'}
+    </p>
+    <p>{tier.text}</p>
+    <p class="leise">Zu Hause in {tier.laender.join(' und ')}</p>
+    {!tier.geheim && tier.reisen.length > 0 && (
+      <ul class="reisen" aria-label="Gesehen auf diesen Reisen">
+        {tier.reisen.map((r) => <li><a href={intern(`/reisen/${r.id}/`)} style={`--farbe:${FARBEN[r.data.farbe]}`}>{r.data.titel}</a></li>)}
+      </ul>
+    )}
+    {tier.gesehen && !erstes && <p class="leise">Ein eigenes Foto folgt.</p>}
+    {weitere.length > 0 && (
+      <div class="weitere">{weitere.map((b) => <Foto bild={b} gruppe={`tier-${tier.id}`} sizes="9rem" />)}</div>
+    )}
+  </div>
+</dialog>
+<style>
+  dialog { width: min(62rem, calc(100vw - 3rem)); max-width: none; max-height: calc(100dvh - 3rem); padding: 0; border: 0; border-radius: 0.5rem; overflow: hidden; background: var(--palme); }
+  dialog[open] { display: grid; grid-template: minmax(min(30rem, calc(100dvh - 3rem)), 1fr) / minmax(0, 1.25fr) minmax(0, 1fr); transition: opacity 0.25s, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @starting-style { dialog[open] { opacity: 0; transform: translateY(1.5rem) scale(0.97); } }
+  .schliessen { position: absolute; z-index: 2; top: 1rem; right: 1rem; }
+  .schliessen:hover { background: var(--sonne); }
+  .bild { position: relative; min-height: 0; display: grid; place-items: center; background: #174a4e; }
+  .bild.gesehen { background: var(--sonne); }
+  .bild > img { width: 72%; height: 72%; object-fit: contain; opacity: 0.45; }
+  .bild.gesehen > img { opacity: 1; }
+  .bild :global(.foto) { position: absolute; inset: 0; height: 100%; }
+  .text { display: flex; flex-direction: column; align-items: start; gap: 0.9rem; min-height: 0; overflow-y: auto; padding: clamp(1.5rem, 3vw, 2.25rem); }
+  h2 { font-size: clamp(1.5rem, 2.6vw, 2.1rem); padding-right: 3rem; hyphens: auto; overflow-wrap: anywhere; }
+  .latein { margin-top: -0.5rem; font-style: italic; color: var(--text-leise); }
+  .status { padding: 0.25rem 0.75rem; border-radius: 0.25rem; background: #174a4e; color: #fff; font-weight: 600; }
+  .status.gesehen { background: var(--sonne); color: var(--text); }
+  .reisen { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .reisen a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.35rem 0.9rem; border-radius: 0.3rem; background: var(--farbe); color: #fff; font-weight: 600; line-height: 1.2; text-decoration: none; }
+  .reisen a:hover { text-decoration: underline; }
+  .weitere { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 0.4rem; width: 100%; }
+  .weitere > :global(*) { aspect-ratio: 1; }
+  @media (max-width: 48rem) {
+    dialog { width: 100vw; height: 100dvh; max-height: none; margin: 0; border-radius: 0; overflow-y: auto; }
+    dialog[open] { grid-template: 48dvh auto / minmax(0, 1fr); align-content: start; }
+    .schliessen { position: fixed; }
+    .text { overflow: visible; }
+    h2 { padding-right: 0; }
+  }
+</style>

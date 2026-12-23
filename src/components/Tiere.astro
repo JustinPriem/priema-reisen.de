@@ -1,0 +1,39 @@
+---
+// Abschnitt auf der Startseite: Fortschritt und eine Reihe Medaillen
+import { intern } from '../lib/intern';
+import { ladeDaten } from '../lib/daten';
+import { trennbar } from '../lib/tiere.mjs';
+import Fortschritt from './Fortschritt.astro';
+import Medaille from './Medaille.astro';
+
+const PLAETZE = 8;
+const LOCKEN = ['elefant', 'giraffe', 'flusspferd', 'erdmaennchen', 'schreiseeadler', 'nilkrokodil', 'oryx', 'wildhund'];
+const { tiere } = await ladeDaten();
+const gesehen = tiere.filter((t) => t.gesehen).sort((a, b) => Number(b.bilder.length > 0) - Number(a.bilder.length > 0));
+const offen = LOCKEN.map((id) => tiere.find((t) => t.id === id)!).filter((t) => !t.gesehen);
+const reihe = [...gesehen, ...offen].slice(0, PLAETZE);
+---
+<Fortschritt tiere={tiere} />
+<ul>
+  {reihe.map((t) => (
+    <li class:list={{ gesehen: t.gesehen }}>
+      <a href={intern(`/tiere/#tier-${t.id}`)}>
+        <Medaille tier={t} />
+        <span>{trennbar(t.name)}</span>
+      </a>
+    </li>
+  ))}
+</ul>
+<a class="knopf" href={intern('/tiere/')}>Alle {tiere.length} Tiere ansehen</a>
+<style>
+  ul { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 1.25rem; margin: 2.5rem 0; }
+  li a { display: block; text-align: center; text-decoration: none; line-height: 1.25; color: #c3dad8; }
+  li a:hover { text-decoration: underline; }
+  li span { display: block; }
+  li a > span:last-child { margin-top: 0.7rem; hyphens: auto; overflow-wrap: anywhere; }
+  .gesehen a { color: var(--sonne); font-weight: 700; }
+  .knopf { background: var(--sonne); color: var(--text); }
+  .knopf:hover { background: #fff; }
+  @media (max-width: 60rem) { ul { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 40rem) { ul { gap: 1.1rem 0.75rem; } li a { font-size: 0.875rem; } }
+</style>

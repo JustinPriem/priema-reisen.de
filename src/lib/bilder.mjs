@@ -10,14 +10,18 @@ export const UNTERWEGS = 'unterwegs';
 
 /**
  * Liest die Bildangaben aus dem Ablageort:
- * …/reisen/<reise>/bilder/<ort>/<sammlung>-<beschreibung>.jpg
+ * …/reisen/<reise>/bilder/<ort>/<sammlung>-<beschreibung> +<tier>.jpg
  */
 export function bildAusPfad(pfad) {
   const treffer = pfad.normalize('NFC').match(/\/reisen\/([^/]+)\/bilder\/([^/]+)\/([^/]+)\.[a-z]+$/i);
   if (!treffer) {
     throw new Error(`Das Bild "${pfad}" liegt nicht in einem Ortsordner. Richtig: bilder/<ort>/<datei>.jpg`);
   }
-  const [, reise, ort, name] = treffer;
+  const [, reise, ort, datei] = treffer;
+  // „+loewe“ ordnet das Foto einem Tier aus tiere.json zu, auch mehrfach und mit Umlaut.
+  const umlaute = { ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' };
+  const tiere = [...datei.matchAll(/\+([\p{L}]+)/gu)].map((t) => t[1].toLowerCase().replace(/[äöüß]/g, (b) => umlaute[b]));
+  const name = datei.replace(/\s*\+[\p{L}]+/gu, '').trim();
   const [erstes, ...rest] = name.split(/[-_\s]+/);
   const kuerzel = erstes.toLowerCase().replace('ö', 'oe');
   const sammlung = SAMMLUNGEN.find((s) => s.id === kuerzel)?.id;
@@ -25,7 +29,7 @@ export function bildAusPfad(pfad) {
   const text = worte.replace(/^\d+\s+|\s+\d+$/g, '').trim();
   // Kameranamen wie IMG_1234 oder P1040512 beschreiben nichts.
   const beschreibung = /^(img|dsc[nf]?|dji|gopr|pxl|p(?=\d))?\d*(\s|$)/i.test(text) ? '' : text;
-  return { reise, ort, sammlung, beschreibung: beschreibung.charAt(0).toUpperCase() + beschreibung.slice(1) };
+  return { reise, ort, sammlung, tiere, beschreibung: beschreibung.charAt(0).toUpperCase() + beschreibung.slice(1) };
 }
 
 /** Anzahl für die Karten auf der Startseite. */

@@ -1,0 +1,161 @@
+---
+import Seite from '../../layouts/Seite.astro';
+import Fortschritt from '../../components/Fortschritt.astro';
+import Medaille from '../../components/Medaille.astro';
+import TierFenster from '../../components/TierFenster.astro';
+import { intern } from '../../lib/intern';
+import { ladeDaten } from '../../lib/daten';
+import { ABZEICHEN, GRUPPEN, stand, trennbar } from '../../lib/tiere.mjs';
+import quellen from '../../data/silhouetten.json';
+
+const { tiere } = await ladeDaten();
+const nach = new Map(tiere.map((t) => [t.id, t]));
+const gesehen = new Set(tiere.filter((t) => t.gesehen).map((t) => t.id));
+const abzeichen = ABZEICHEN.map((a) => ({ ...a, ...stand(a, gesehen) }));
+const gruppen = GRUPPEN.map((g) => {
+  const eigene = tiere.filter((t) => t.gruppe === g.id);
+  return { ...g, tiere: eigene, anzahl: eigene.filter((t) => t.gesehen).length };
+});
+// Gleiche Urheber und Lizenzen zusammenfassen
+const nachweise = Object.values(Object.groupBy(quellen.filter((q) => q.lizenzUrl), (q) => q.von + q.lizenz)) as typeof quellen[];
+---
+<Seite titel="Tiere" beschreibung={`${gesehen.size} von ${tiere.length} Tierarten in Namibia und Botswana haben wir schon gesehen.`}>
+  <div class="tierwelt dunkel">
+    <div class="abschnitt oben">
+      <h1>Unsere Tiersammlung</h1>
+      <p class="einleitung">Namibia und Botswana stecken voller Leben. Hier sammeln wir {tiere.length} Arten: Was wir selbst gesehen haben, leuchtet. Der Rest wartet noch auf uns.</p>
+      <Fortschritt tiere={tiere} />
+    </div>
+
+    <section class="abschnitt abzeichen">
+      <h2>Abzeichen</h2>
+      <ul>
+        {abzeichen.map((a) => (
+          <li class:list={{ fertig: a.fertig }}>
+            <h3>{a.name}</h3>
+            <p>{a.text}</p>
+            <div class="reihe">
+              {a.felder.map((f) => (
+                <button type="button" data-tier={f.id} aria-label={`${nach.get(f.id)!.name}, ${f.gesehen ? 'gesehen' : 'noch nicht gesehen'}`}><Medaille tier={nach.get(f.id)!} sizes="4rem" /></button>
+              ))}
+            </div>
+            <p class="zahl">{a.fertig ? 'Geschafft!' : `${a.anzahl} von ${a.felder.length}`}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="abschnitt arten">
+      <h2>Alle Arten</h2>
+      <div class="filter" role="group" aria-label="Tiere filtern">
+        <button type="button" data-zeige="alle" aria-pressed="true">Alle</button>
+        <button type="button" data-zeige="gesehen" aria-pressed="false">Gesehen</button>
+        <button type="button" data-zeige="offen" aria-pressed="false">Noch offen</button>
+      </div>
+      <nav aria-label="Tiergruppen">{gruppen.map((g) => <a href={`#${g.id}`} data-gruppenlink={g.id}>{g.name}</a>)}</nav>
+      {gruppen.map((g) => (
+        <section id={g.id} data-gruppe>
+          <h3>{g.name} <span>{g.anzahl} von {g.tiere.length}</span></h3>
+          <ul>
+            {g.tiere.map((t) => (
+              <li data-status={t.gesehen ? 'gesehen' : 'offen'}>
+                <button type="button" data-tier={t.id}>
+                  <Medaille tier={t} />
+                  <span class="name">{trennbar(t.name)}</span>
+                  <span class="nur-vorlesen">, {t.gesehen ? 'gesehen' : 'noch nicht gesehen'}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <details>
+        <summary>Bildnachweis der Silhouetten</summary>
+        <p>Die Silhouetten stammen von <a href="https://www.phylopic.org" rel="noopener">PhyloPic</a>, wurden verkleinert und einheitlich eingefärbt. Manche zeigen eine nah verwandte Art. Die meisten sind gemeinfrei, diese stehen unter einer Creative-Commons-Lizenz:</p>
+        <ul>
+          {nachweise.map((n) => (
+            <li>{n.map((q, i) => <>{i > 0 && ', '}<a href={q.url} rel="noopener">{nach.get(q.id)!.name}</a></>)}: {n[0].von}, <a href={n[0].lizenzUrl} rel="noopener">{n[0].lizenz}</a></li>
+          ))}
+        </ul>
+      </details>
+    </section>
+  </div>
+  {tiere.map((t) => <TierFenster tier={t} />)}
+</Seite>
+<style>
+  .tierwelt { background: #123f43; }
+  .oben { padding-bottom: 0; }
+  h1 { font-size: clamp(1.6rem, 6.5vw, 5.5rem); font-stretch: 140%; font-weight: 800; max-width: 14ch; hyphens: auto; }
+  .einleitung { margin-bottom: 2.5rem; font-size: 1.15rem; }
+  button[data-tier] { display: block; width: 100%; padding: 0; border: 0; background: none; }
+  .abzeichen { padding-bottom: 0; }
+  .abzeichen > ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr)); gap: 0.75rem; margin-top: 2rem; }
+  .abzeichen li { display: flex; flex-direction: column; padding: 1.4rem; border-radius: 0.4rem; background: #1b5155; }
+  .abzeichen .fertig { background: var(--sonne); color: var(--text); }
+  .abzeichen .reihe { display: flex; gap: 0.35rem; margin: 1.1rem 0 0.9rem; }
+  .abzeichen .reihe button { flex: 0 1 3.5rem; }
+  .zahl { margin-top: auto; font-weight: 700; color: var(--sonne); }
+  .fertig .zahl { color: inherit; }
+  .filter { display: inline-flex; margin-top: 1.75rem; padding: 0.25rem; border-radius: 0.4rem; background: #0c2f32; }
+  .filter button { min-height: 2.75rem; padding: 0.35rem 1.1rem; border: 0; border-radius: 0.25rem; background: none; }
+  .filter button:hover { color: var(--sonne); }
+  .filter [aria-pressed='true'], .filter [aria-pressed='true']:hover { background: var(--sonne); color: var(--text); font-weight: 600; }
+  nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: 1rem; }
+  nav a { padding: 0.55rem 0; }
+  nav a:hover { color: var(--sonne); }
+  [hidden] { display: none !important; }
+  .arten section { margin-top: 3rem; scroll-margin-top: 1.5rem; }
+  .arten h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1rem; }
+  .arten h3 span { font: 600 1rem 'Figtree Variable', sans-serif; letter-spacing: 0; color: var(--sonne); }
+  .arten section ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 1.75rem 1.25rem; margin-top: 1.5rem; }
+  .arten li button :global(.medaille) { transition: scale 0.2s; }
+  .arten li button:hover :global(.medaille) { scale: 1.06; }
+  .name { display: block; margin-top: 0.7rem; line-height: 1.25; text-align: center; hyphens: auto; overflow-wrap: anywhere; color: #c3dad8; }
+  [data-status='gesehen'] .name { color: var(--sonne); font-weight: 700; }
+  .nur-vorlesen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  details { margin-top: 4rem; font-size: 0.95rem; }
+  summary { padding: 0.6rem 0; cursor: pointer; font-weight: 600; }
+  details p { max-width: 42rem; }
+  details ul { display: grid; gap: 0.4rem; margin-top: 1rem; max-width: 60rem; }
+  @media (max-width: 40rem) {
+    .arten section ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem 0.75rem; }
+    .name { font-size: 0.875rem; }
+  }
+</style>
+<script>
+  const fenster = (id: string) => document.getElementById(`tier-${id}`) as HTMLDialogElement | null;
+  document.addEventListener('click', (e) => {
+    const id = (e.target as Element).closest<HTMLElement>('[data-tier]')?.dataset.tier;
+    if (id) fenster(id)?.showModal();
+  });
+  document.querySelectorAll<HTMLDialogElement>('dialog.tier').forEach((f) => {
+    f.addEventListener('click', (e) => {
+      if (e.target === f || (e.target as Element).closest('[data-zu]')) f.close();
+    });
+    f.addEventListener('close', () => {
+      if (location.hash === `#${f.id}`) history.replaceState(null, '', location.pathname);
+    });
+  });
+  // Link von der Startseite wie /tiere/#tier-loewe
+  function ausAdresse() {
+    if (!location.hash.startsWith('#tier-')) return;
+    const f = fenster(location.hash.slice(6));
+    if (!f || f.open) return;
+    document.querySelector(`.arten [data-tier="${location.hash.slice(6)}"]`)?.scrollIntoView({ behavior: 'instant', block: 'center' });
+    f.showModal();
+  }
+  addEventListener('hashchange', ausAdresse);
+  ausAdresse();
+
+  const knoepfe = document.querySelectorAll<HTMLButtonElement>('[data-zeige]');
+  knoepfe.forEach((k) => k.addEventListener('click', () => {
+    const zeige = k.dataset.zeige;
+    knoepfe.forEach((b) => b.setAttribute('aria-pressed', String(b === k)));
+    document.querySelectorAll<HTMLElement>('[data-gruppe]').forEach((g) => {
+      const felder = [...g.querySelectorAll<HTMLElement>('[data-status]')];
+      felder.forEach((f) => (f.hidden = zeige !== 'alle' && f.dataset.status !== zeige));
+      g.hidden = felder.every((f) => f.hidden);
+      document.querySelector<HTMLElement>(`[data-gruppenlink="${g.id}"]`)!.hidden = g.hidden;
+    });
+  }));
+</script>

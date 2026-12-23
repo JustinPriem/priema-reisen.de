@@ -1,0 +1,25 @@
+---
+// Ein geflochtener Streifen: jede Art ist ein Stich, gesehene leuchten.
+import type { Tier } from '../lib/daten';
+interface Props { tiere: Tier[] }
+const { tiere } = Astro.props;
+const gesehen = tiere.filter((t) => t.gesehen).length;
+const REIHEN = 3;
+const spalten = Math.ceil(tiere.length / REIHEN);
+// Gesehene zuerst, damit der Streifen von links nach rechts wächst.
+const stiche = tiere.map((_, i) => ({ x: Math.floor(i / REIHEN) * 10, y: (i % REIHEN) * 8, an: i < gesehen, rot: (Math.floor(i / REIHEN) + (i % REIHEN)) % 4 === 0 }));
+---
+<div class="fortschritt">
+  <p><strong>{gesehen}</strong> von {tiere.length} Arten gesehen</p>
+  <svg viewBox={`0 0 ${spalten * 10} ${REIHEN * 8}`} preserveAspectRatio="none" aria-hidden="true">
+    {stiche.map((s) => <path class:list={{ an: s.an, rot: s.rot }} d={`M${s.x + 0.6} ${s.y + 1.8}l8.8-1.2v5.8l-8.8 1.2z`} />)}
+  </svg>
+</div>
+<style>
+  p { font-size: 1.15rem; }
+  strong { font: 800 clamp(3rem, 7vw, 5.5rem) / 0.9 var(--breit); font-stretch: 140%; letter-spacing: -0.03em; color: var(--sonne); margin-right: 0.35rem; }
+  svg { display: block; width: 100%; height: clamp(2rem, 4vw, 3rem); margin-top: 1rem; }
+  path { fill: #2c6a6e; }
+  .an { fill: var(--sonne); }
+  .an.rot { fill: #e2703a; }
+</style>

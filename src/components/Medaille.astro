@@ -1,0 +1,26 @@
+---
+import { Image } from 'astro:assets';
+import { intern } from '../lib/intern';
+import type { Tier } from '../lib/daten';
+
+interface Props { tier: Pick<Tier, 'id' | 'gesehen' | 'bilder'>; sizes?: string }
+const { tier, sizes = '10rem' } = Astro.props;
+const foto = tier.bilder[0];
+---
+<span class:list={['medaille', { offen: !tier.gesehen }]}>
+  {tier.gesehen && <img class="rand" src={intern('/korb/wildlife.svg')} alt="" width="200" height="200" loading="lazy" />}
+  <span class="mitte">
+    {foto
+      ? <Image class="foto" src={foto.src} alt="" width={320} height={320} fit="cover" sizes={sizes} />
+      : <img class="form" src={intern(`/tiere/${tier.id}.webp`)} alt="" loading="lazy" />}
+  </span>
+</span>
+<style>
+  .medaille { position: relative; display: block; aspect-ratio: 1; border-radius: 50%; }
+  .rand { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .mitte { position: absolute; inset: 9%; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: var(--sonne); box-shadow: 0 0 0 2px var(--nacht); }
+  .form { width: 66%; height: 66%; object-fit: contain; }
+  .foto { width: 100%; height: 100%; object-fit: cover; }
+  .offen .mitte { background: #2c6a6e; box-shadow: inset 0 0 0 2px #3f8084; }
+  .offen .form { opacity: 0.42; }
+</style>

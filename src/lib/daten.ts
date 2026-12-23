@@ -1,3 +1,4 @@
+import tierdatei from '../content/tiere.json';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { ImageMetadata } from 'astro';
 import { bildAusPfad, UNTERWEGS } from './bilder.mjs';
@@ -8,8 +9,11 @@ export interface Bild {
   reise: string;
   ort: string;
   sammlung?: string;
+  tiere: string[];
   unterschrift: string;
 }
+
+export type Tier = Awaited<ReturnType<typeof ladeDaten>>['tiere'][number];
 
 export interface Aufenthalt {
   reise: CollectionEntry<'reisen'>;
@@ -27,8 +31,15 @@ export async function ladeDaten() {
   const orte = await getCollection('orte');
   const reisen = (await getCollection('reisen')).sort((a, b) => b.data.start.localeCompare(a.data.start));
   const ortNach = new Map(orte.map((o) => [o.id, o]));
+  // Reihenfolge wie in der Datei, bekannte Arten zuerst
+  const platz = new Map(tierdatei.map((t, i) => [t.id, i]));
+  const tierliste = (await getCollection('tiere')).sort((a, b) => platz.get(a.id)! - platz.get(b.id)!);
+  const tierNach = new Map(tierliste.map((t) => [t.id, t]));
 
   for (const reise of reisen) {
+    for (const t of reise.data.tiere) {
+      if (!tierNach.has(t)) throw new Error(`Reise "${reise.id}": Das Tier "${t}" fehlt in src/content/tiere.json.`);
+    }
     for (const s of reise.data.stationen) {
       if (!ortNach.has(s.ort)) {
         throw new Error(`Reise "${reise.id}": Der Ort "${s.ort}" fehlt in src/content/orte.json.`);
@@ -48,6 +59,13 @@ export async function ladeDaten() {
       if (info.ort !== UNTERWEGS && !reise.data.stationen.some((s) => s.ort === info.ort)) {
         throw new Error(`Bild "${pfad}": "${info.ort}" ist keine Station der Reise "${reise.id}".`);
       }
+      for (const t of info.tiere) {
+        const tier = tierNach.get(t);
+        if (!tier) throw new Error(`Bild "${pfad}": Das Tier "+${t}" fehlt in src/content/tiere.json.`);
+        if (tier.data.geheim && info.ort !== UNTERWEGS) {
+          throw new Error(`Bild "${pfad}": Zum Schutz vor Wilderei bitte in den Ordner "${UNTERWEGS}" legen, damit der Fundort nicht erscheint.`);
+        }
+      }
       const ortName = ortNach.get(info.ort)?.data.name ?? 'Unterwegs';
       return {
         src: modul.default,
@@ -55,6 +73,7 @@ export async function ladeDaten() {
         reise: info.reise,
         ort: info.ort,
         sammlung: info.sammlung,
+        tiere: info.tiere,
         unterschrift: `${info.beschreibung ? `${info.beschreibung}. ` : ''}${ortName}, ${reise.data.zeitraum}`,
       };
     });
@@ -71,5 +90,11 @@ export async function ladeDaten() {
         })),
     );
 
-  return { orte, reisen, bilder, ortNach, aufenthalte };
+  const tiere = tierliste.map((t) => {
+    const fotos = bilder.filter((b) => b.tiere.includes(t.id));
+    const auf = reisen.filter((r) => r.data.tiere.includes(t.id) || fotos.some((b) => b.reise === r.id));
+    return { id: t.id, ...t.data, bilder: fotos, reisen: auf, gesehen: t.data.gesehen || auf.length > 0 };
+  });
+
+  return { orte, reisen, bilder, ortNach, aufenthalte, tiere };
 }

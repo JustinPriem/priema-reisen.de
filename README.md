@@ -25,6 +25,16 @@ Beispiel: `src/content/reisen/2025-caprivi-moremi-chobe/bilder/khwai/wildlife-L�
 
 Das große Bild auf der Startseite ist `src/bilder/start.jpg`. Ohne diese Datei erscheint das gezeichnete Panorama.
 
+## Tiere freischalten
+
+Alle Arten stehen in `src/content/tiere.json`, jede mit einer `id` wie `loewe`. Ein Tier gilt als gesehen, sobald eines davon zutrifft:
+
+- **Mit Foto:** `+id` an den Dateinamen hängen, zum Beispiel `wildlife-Löwin am Wasser +loewe.jpg`. Mehrere Tiere: `+steppenzebra +streifengnu`. Das erste Foto wird zum Hauptbild des Tieres.
+- **Ohne Foto, Reise bekannt:** in der `index.md` der Reise eintragen, zum Beispiel `tiere: [loewe, elefant]`.
+- **Ohne Foto, Reise unbekannt:** beim Tier in `tiere.json` `"gesehen": true` ergänzen.
+
+Nashornfotos gehören in den Ordner `unterwegs`, damit kein Fundort erscheint. Sonst bricht der Bau mit einem Hinweis ab. Neue Arten brauchen eine Silhouette in `public/tiere/<id>.webp` und einen Eintrag in `src/data/silhouetten.json`. Die Abzeichen stehen in `src/lib/tiere.mjs`.
+
 ## Neue Reise
 
 1. Ordner `src/content/reisen/<jahr>-<name>/` anlegen und eine `index.md` aus einer anderen Reise hineinkopieren.

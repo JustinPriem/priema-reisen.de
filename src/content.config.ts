@@ -2,6 +2,7 @@ import { defineCollection } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { FARBEN } from './lib/farben.mjs';
+import { GRUPPEN } from './lib/tiere.mjs';
 
 const orte = defineCollection({
   loader: file('src/content/orte.json'),
@@ -11,6 +12,21 @@ const orte = defineCollection({
     info: z.string(),
     lat: z.number().min(-29).max(-16.5),
     lon: z.number().min(11.5).max(29.5),
+  }),
+});
+
+const tiere = defineCollection({
+  loader: file('src/content/tiere.json'),
+  schema: z.object({
+    name: z.string(),
+    latein: z.string(),
+    gruppe: z.enum(GRUPPEN.map((g) => g.id) as [string, ...string[]]),
+    laender: z.array(z.enum(['Namibia', 'Botswana'])).min(1),
+    text: z.string(),
+    // Gesehen, aber ohne Foto und ohne bestimmte Reise
+    gesehen: z.boolean().default(false),
+    // Von Wilderei bedroht: Fundort nie zeigen
+    geheim: z.boolean().default(false),
   }),
 });
 
@@ -32,7 +48,9 @@ const reisen = defineCollection({
     stationen: z
       .array(z.object({ ort: z.string(), text: z.string().optional(), video: z.string().optional() }))
       .default([]),
+    // Auf dieser Reise gesehene Tiere, Kürzel aus tiere.json
+    tiere: z.array(z.string()).default([]),
   }),
 });
 
-export const collections = { orte, reisen };
+export const collections = { orte, reisen, tiere };

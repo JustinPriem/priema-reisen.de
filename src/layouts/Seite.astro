@@ -34,6 +34,7 @@ const {
       <nav aria-label="Hauptmenü">
         <a href={intern('/#reisen')}>Reisen</a>
         <a href={intern('/#karte')}>Karte</a>
+        <a href={intern('/tiere/')}>Tiere</a>
         <a href={intern('/#sammlungen')}>Bilder</a>
       </nav>
     </header>
@@ -64,7 +65,8 @@ const {
   footer li a { display: inline-block; padding: 0.3rem 0; }
   @media (max-width: 40rem) {
     .kopf .marke { font-size: 0.9rem; }
-    nav { font-size: 0.95rem; }
+    .kopf { gap: 0.6rem; }
+    nav { gap: 0.7rem; font-size: 0.9rem; }
     footer { grid-template-columns: 1fr 1fr; }
     footer .marke { grid-column: 1 / -1; }
   }

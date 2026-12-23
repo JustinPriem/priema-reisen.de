@@ -6,8 +6,13 @@ const pfad = (rest) => `/src/content/reisen/2025-x/bilder/${rest}`;
 
 test('liest Reise, Ort, Sammlung und Beschreibung', () => {
   assert.deepEqual(bildAusPfad(pfad('khwai/wildlife-Löwin am Wasser.jpg')), {
-    reise: '2025-x', ort: 'khwai', sammlung: 'wildlife', beschreibung: 'Löwin am Wasser',
+    reise: '2025-x', ort: 'khwai', sammlung: 'wildlife', tiere: [], beschreibung: 'Löwin am Wasser',
   });
+});
+test('liest Tiere aus dem Dateinamen, auch mehrere und mit Umlaut', () => {
+  const b = bildAusPfad(pfad('khwai/wildlife-02-Am Wasserloch +Löwe +steppenzebra.jpg'));
+  assert.deepEqual([b.tiere, b.beschreibung, b.sammlung], [['loewe', 'steppenzebra'], 'Am Wasserloch', 'wildlife']);
+  assert.deepEqual(bildAusPfad(pfad('khwai/IMG_1234+strauß.jpg')).tiere, ['strauss']);
 });
 test('akzeptiert Umlaut in Vögel, auch zerlegt gespeichert', () => {
   assert.equal(bildAusPfad(pfad('khwai/vögel-eisvogel.jpg'.normalize('NFD'))).sammlung, 'voegel');
