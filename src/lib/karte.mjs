@@ -60,13 +60,15 @@ export function buendeln(punkte, k, pixel, abstand = 34) {
 }
 
 /**
- * Verbindet Punkte der Reihe nach mit leichten Bögen. Die Bögen zeigen die
- * Reihenfolge, nicht den Straßenverlauf. Lange Abschnitte bekommen einen Pfeil.
+ * Verbindet Punkte der Reihe nach. `wege[i]` enthält den Straßenverlauf von Punkt i zu
+ * Punkt i + 1. Fehlt er, zeigt ein leichter Bogen nur die Reihenfolge.
+ * Lange Abschnitte bekommen in der Mitte einen Pfeil in Fahrtrichtung.
  */
-export function route(punkte, mindestlaenge = 60) {
+export function route(punkte, wege = [], mindestlaenge = 60) {
   const r = (n) => Math.round(n * 10) / 10;
   let d = '';
   const pfeile = [];
+  const pfeil = (x, y, dx, dy) => pfeile.push({ x: r(x), y: r(y), winkel: r((Math.atan2(dy, dx) * 180) / Math.PI) });
   punkte.forEach((p, i) => {
     if (i === 0) {
       d = `M${r(p.x)} ${r(p.y)}`;
@@ -75,15 +77,47 @@ export function route(punkte, mindestlaenge = 60) {
     const a = punkte[i - 1];
     const dx = p.x - a.x;
     const dy = p.y - a.y;
+    const lang = Math.hypot(dx, dy) >= mindestlaenge;
+    const weg = wege[i - 1];
+    if (weg?.length) {
+      const linie = [a, ...weg, p];
+      d += linie.slice(1).map((q) => `L${r(q.x)} ${r(q.y)}`).join('');
+      if (!lang) return;
+      const bis = [0];
+      for (let j = 1; j < linie.length; j++) bis.push(bis[j - 1] + Math.hypot(linie[j].x - linie[j - 1].x, linie[j].y - linie[j - 1].y));
+      const bei = (s) => {
+        const j = Math.max(1, bis.findIndex((l) => l >= s));
+        const t = (s - bis[j - 1]) / (bis[j] - bis[j - 1] || 1);
+        return { x: linie[j - 1].x + (linie[j].x - linie[j - 1].x) * t, y: linie[j - 1].y + (linie[j].y - linie[j - 1].y) * t };
+      };
+      // Richtung über ein kurzes Stück mitteln, damit kleine Kurven den Pfeil nicht verdrehen.
+      const mitte = bis.at(-1) / 2;
+      const [vor, nach, m] = [bei(mitte - 8), bei(mitte + 8), bei(mitte)];
+      pfeil(m.x, m.y, nach.x - vor.x, nach.y - vor.y);
+      return;
+    }
     const cx = (a.x + p.x) / 2 + dy * 0.14;
     const cy = (a.y + p.y) / 2 - dx * 0.14;
     d += `Q${r(cx)} ${r(cy)} ${r(p.x)} ${r(p.y)}`;
-    if (Math.hypot(dx, dy) < mindestlaenge) return;
-    pfeile.push({
-      x: r((a.x + 2 * cx + p.x) / 4),
-      y: r((a.y + 2 * cy + p.y) / 4),
-      winkel: r((Math.atan2(dy, dx) * 180) / Math.PI),
-    });
+    if (lang) pfeil((a.x + 2 * cx + p.x) / 4, (a.y + 2 * cy + p.y) / 4, dx, dy);
   });
   return { d, pfeile };
+}
+
+/** Entfernt Punkte, die weniger als `toleranz` von der Linie abweichen (Douglas-Peucker). */
+export function vereinfachen(linie, toleranz) {
+  if (linie.length < 3) return linie;
+  const [a, b] = [linie[0], linie.at(-1)];
+  const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+  const l2 = dx * dx + dy * dy;
+  let weit = 0;
+  let index = 0;
+  for (let i = 1; i < linie.length - 1; i++) {
+    const [px, py] = [linie[i][0] - a[0], linie[i][1] - a[1]];
+    const t = l2 ? Math.min(1, Math.max(0, (px * dx + py * dy) / l2)) : 0;
+    const abstand = Math.hypot(px - t * dx, py - t * dy);
+    if (abstand > weit) [weit, index] = [abstand, i];
+  }
+  if (weit <= toleranz) return [a, b];
+  return [...vereinfachen(linie.slice(0, index + 1), toleranz).slice(0, -1), ...vereinfachen(linie.slice(index), toleranz)];
 }

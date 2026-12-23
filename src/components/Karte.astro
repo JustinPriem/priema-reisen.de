@@ -63,6 +63,17 @@ const reiseListe = reisen.filter((r) => r.data.stationen.length > 0).map((r) => 
   farbe: FARBEN[r.data.farbe],
   orte: r.data.stationen.map((s) => ortNach.get(s.ort)!),
 }));
+// Straßenverläufe zwischen den Stationen, geholt mit „npm run strecken“.
+const verlaeufe: Record<string, number[][]> = JSON.parse(readFileSync('src/data/strecken.json', 'utf8'));
+const strecken: Record<string, number[][]> = {};
+for (const r of reiseListe) {
+  r.orte.slice(1).forEach((o, i) => {
+    const [von, nach] = [r.orte[i].id, o.id];
+    const name = [`${von}>${nach}`, `${nach}>${von}`].find((n) => verlaeufe[n]);
+    if (name) strecken[name] = verlaeufe[name].map(([lon, lat]) => aufKarte(lon, lat));
+    else console.warn(`Kein Straßenverlauf für ${von} > ${nach}, die Karte zeigt einen Bogen. Bitte „npm run strecken“ ausführen.`);
+  });
+}
 const jahrVon = new Map(reisen.map((r) => [r.id, r.data.start.slice(0, 4)]));
 const gefunden = tiere.filter((t) => t.fundorte.length > 0);
 ---
@@ -87,8 +98,8 @@ const gefunden = tiere.filter((t) => t.fundorte.length > 0);
   </label>
 )}
 <p class="hinweis" data-fundtext aria-live="polite" hidden></p>
-<p class="hinweis leise" data-hinweis hidden>Die Linie verbindet die Stationen der Reihe nach. Sie zeigt nicht den genauen Straßenverlauf.</p>
-<div class="karte" data-karte data-details={JSON.stringify(details)} data-punkte={JSON.stringify(besucht.map(({ id, x, y, data, stopps }) => ({ id, x, y, name: data.name, reisen: [...new Set(stopps.map((s) => s.reise.id))] })))}>
+<p class="hinweis leise" data-hinweis hidden>Die Linie folgt Straßen und Pisten von Station zu Station. Die Strecken sind berechnet, unterwegs kann die Fahrt anders verlaufen sein. Streckendaten: © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap-Mitwirkende</a></p>
+<div class="karte" data-karte data-strecken={JSON.stringify(strecken)} data-details={JSON.stringify(details)} data-punkte={JSON.stringify(besucht.map(({ id, x, y, data, stopps }) => ({ id, x, y, name: data.name, reisen: [...new Set(stopps.map((s) => s.reise.id))] })))}>
   <div class="flaeche" style={`aspect-ratio:${BREITE}/${HOEHE}`}>
     <svg viewBox={`0 0 ${BREITE} ${HOEHE}`} aria-hidden="true">
       <g data-ebene>
@@ -166,7 +177,7 @@ const gefunden = tiere.filter((t) => t.fundorte.length > 0);
   svg { display: block; width: 100%; height: 100%; }
   .hinweis { margin-top: 1rem; font-size: 0.95rem; }
   .route { position: absolute; inset: 0; pointer-events: none; color: var(--routenfarbe); }
-  .route path { fill: none; stroke-linecap: round; }
+  .route path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .route .saum { stroke: #fff; stroke-width: 7; }
   .route .linie { stroke: currentColor; stroke-width: 3.5; }
   .route :global(g path) { fill: currentColor; stroke: #fff; stroke-width: 2; paint-order: stroke; }
@@ -247,10 +258,15 @@ const gefunden = tiere.filter((t) => t.fundorte.length > 0);
   const ansichten = document.querySelectorAll<HTMLButtonElement>('[data-ansicht]');
   let punkte = allePunkte;
   let stationen: Punkt[] = [];
+  const strecken: Record<string, [number, number][]> = JSON.parse(karte.dataset.strecken!);
+  /** Straßenverlauf in Fahrtrichtung, auch wenn er nur für die Gegenrichtung gespeichert ist. */
+  const verlauf = (von: string, nach: string) => strecken[`${von}>${nach}`] ?? strecken[`${nach}>${von}`]?.slice().reverse();
 
   function zeichneRoute() {
     const je = flaeche.clientWidth / BREITE;
-    const { d, pfeile } = route(stationen.map((p) => ({ x: (p.x * sicht.k + sicht.x) * je, y: (p.y * sicht.k + sicht.y) * je })));
+    const lage = (x: number, y: number) => ({ x: (x * sicht.k + sicht.x) * je, y: (y * sicht.k + sicht.y) * je });
+    const wege = stationen.slice(1).map((p, i) => verlauf(stationen[i].id, p.id)?.map(([x, y]) => lage(x, y)));
+    const { d, pfeile } = route(stationen.map((p) => lage(p.x, p.y)), wege);
     routenbild.style.display = stationen.length > 1 ? '' : 'none';
     routenbild.querySelectorAll(':scope > path').forEach((p) => p.setAttribute('d', d));
     routenbild.querySelector('g')!.innerHTML = pfeile

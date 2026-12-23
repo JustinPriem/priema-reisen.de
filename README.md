@@ -81,6 +81,8 @@ ffmpeg -i "Aufnahme.ogg" -map 0:a:0 -map_metadata -1 -ac 1 -c:a aac -b:a 64k "kh
 
 Die Reihenfolge unter `stationen` ist zugleich die Route auf der Karte. Ein Ort darf mehrfach vorkommen.
 
+Die Linien folgen echten Straßen und Pisten. Nach neuen oder umgestellten Stationen einmal `npm run strecken` ausführen, das holt die fehlenden Verläufe von OpenStreetMap-Routendiensten nach `src/data/strecken.json`. Ohne diesen Schritt zeigt die Karte dort einen einfachen Bogen. Haben sich Koordinaten in `orte.json` geändert, holt `npm run strecken -- --neu` alle Strecken noch einmal. Führt eine Etappe durch das falsche Parktor, hilft ein Zwischenpunkt unter `UEBER` in `scripts/strecken.mjs`. Google Maps ist keine Quelle, weil Google seine Routen nur auf eigenen Karten erlaubt.
+
 Timeline, Karte, „Bilder nach Themen“ und „Bilder nach Reisen“ aktualisieren sich selbst.
 
 ## Detailkarte
