@@ -1,0 +1,53 @@
+# Priema Reisen
+
+Website über die Afrika-Reisen, gebaut mit [Astro](https://astro.build).
+
+```powershell
+npm install
+npm run dev
+```
+
+`npm run dev` zeigt die Seite unter http://localhost:4321. `npm run build` erzeugt die fertige Website im Ordner `dist`, `npm test` prüft Bilderlogik und Karte. `npm run preview` zeigt die fertig gebaute Seite.
+
+Erscheint eine Änderung am Aussehen nicht, `npm run dev` mit Strg+C beenden und neu starten.
+
+## Bilder hinzufügen
+
+Ablage: `src/content/reisen/<reise>/bilder/<ort>/<sammlung>-<beschreibung>.jpg`
+
+Beispiel: `src/content/reisen/2025-caprivi-moremi-chobe/bilder/khwai/wildlife-Löwin am Wasser.jpg`
+
+- **Ortsordner:** heißt wie die `id` in `src/content/orte.json`, der Ort muss eine Station der Reise sein. Bilder ohne festen Ort kommen in den Ordner `unterwegs`.
+- **Sammlung:** `wildlife`, `voegel`, `landschaft` oder `camps`. Ohne diesen Anfang erscheint das Bild nur bei der Reise und beim Ort.
+- **Beschreibung:** wird zur Bildunterschrift. Kameranamen wie `IMG_1234` werden ignoriert.
+- **Reihenfolge:** nach Dateiname. Nummern wie `wildlife-01-…` sortieren und erscheinen nicht im Text.
+- **Formate:** JPG, PNG, WebP oder AVIF. iPhone-Fotos im Format HEIC vorher als JPG exportieren.
+
+Das große Bild auf der Startseite ist `src/bilder/start.jpg`. Ohne diese Datei erscheint das gezeichnete Panorama.
+
+## Neue Reise
+
+1. Ordner `src/content/reisen/<jahr>-<name>/` anlegen und eine `index.md` aus einer anderen Reise hineinkopieren.
+2. Angaben oben in der Datei anpassen. `start` bestimmt die Reihenfolge in der Timeline. Ein Reisebericht kann unter dem zweiten `---` stehen.
+3. Neue Orte in `src/content/orte.json` mit Koordinaten eintragen (Rechtsklick in Google Maps zeigt `lat, lon`).
+
+4. Dem Urlaub mit `farbe` eine eigene Farbe geben: `rot`, `tuerkis`, `violett`, `gruen`, `blau`, `pink`, `schwarz` oder `grau`. Sie gilt für Karte, Pop-ups und Timeline.
+
+Die Reihenfolge unter `stationen` ist zugleich die Route auf der Karte. Ein Ort darf mehrfach vorkommen.
+
+Timeline, Karte und Sammlungen aktualisieren sich selbst.
+
+## Bewegung
+
+Startbild, Geländewagen und Routen bewegen sich, außer das Gerät des Besuchers wünscht reduzierte Bewegung. Der Knopf unten rechts im Startbild schaltet alles an oder aus. Die Zeltfarbe des Wagens folgt der `farbe` der Reise.
+
+## Veröffentlichen
+
+Jeder Push auf `main` baut die Seite und veröffentlicht sie über GitHub Pages: https://justinpriem.github.io/priema-reisen.de/
+
+Interne Links im Code immer mit `intern('/…')` aus `src/lib/intern.ts` schreiben, sonst fehlt auf GitHub Pages der Basispfad. Nach dem Eintragen einer eigenen Domain den Workflow einmal neu starten.
+
+## Noch offen
+
+- Impressum und Datenschutz ausfüllen (gelb markiert)
+- Kommentare in den `index.md` von 2024 und 2025 klären

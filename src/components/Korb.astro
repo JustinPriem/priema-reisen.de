@@ -1,0 +1,5 @@
+---
+import { intern } from '../lib/intern';
+interface Props { muster: string }
+---
+<img class="korb" src={intern(`/korb/${Astro.props.muster}.svg`)} alt="" width="200" height="200" loading="lazy" />

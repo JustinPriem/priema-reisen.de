@@ -1,0 +1,59 @@
+<dialog id="lichtbox" aria-label="Bildansicht">
+  <figure><img alt="" /><figcaption></figcaption></figure>
+  <div class="leiste">
+    <button type="button" data-weiter="-1">Zurück</button>
+    <button type="button" data-weiter="1">Weiter</button>
+    <button type="button" data-zu>Schließen</button>
+  </div>
+</dialog>
+<style>
+  dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #1f110c; color: #fff; }
+  dialog[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+  figure { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+  img { width: 100%; height: 100%; object-fit: contain; }
+  figcaption { padding: 0.75rem 1rem 0; text-align: center; }
+  .leiste { display: flex; justify-content: center; gap: 0.5rem; padding: 0.75rem; }
+  .leiste button { min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid #b48a68; border-radius: 0.3rem; background: none; }
+  .leiste button:hover { background: var(--rinde); }
+  .leiste button[hidden] { display: none; }
+</style>
+<script>
+  const box = document.querySelector<HTMLDialogElement>('#lichtbox')!;
+  const img = box.querySelector('img')!;
+  const text = box.querySelector('figcaption')!;
+  const pfeile = box.querySelectorAll<HTMLElement>('[data-weiter]');
+  let reihe: HTMLElement[] = [];
+  let nr = 0;
+
+  function zeige(i: number) {
+    nr = (i + reihe.length) % reihe.length;
+    const { gross, alt, text: unterschrift } = reihe[nr].dataset;
+    img.src = gross!;
+    img.alt = alt ?? '';
+    text.textContent = `${unterschrift} (${nr + 1} von ${reihe.length})`;
+  }
+  document.addEventListener('click', (e) => {
+    const foto = (e.target as Element).closest<HTMLElement>('[data-foto]');
+    if (!foto) return;
+    reihe = [...document.querySelectorAll<HTMLElement>('[data-foto]')].filter((f) => f.dataset.foto === foto.dataset.foto);
+    pfeile.forEach((p) => (p.hidden = reihe.length < 2));
+    zeige(reihe.indexOf(foto));
+    box.showModal();
+  });
+  box.addEventListener('click', (e) => {
+    const ziel = e.target as HTMLElement;
+    if (ziel.dataset.weiter) zeige(nr + Number(ziel.dataset.weiter));
+    if ('zu' in ziel.dataset) box.close();
+  });
+  box.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') zeige(nr + 1);
+    if (e.key === 'ArrowLeft') zeige(nr - 1);
+  });
+  box.addEventListener('close', () => reihe[nr]?.focus());
+  let startX = 0;
+  box.addEventListener('touchstart', (e) => (startX = e.changedTouches[0].clientX), { passive: true });
+  box.addEventListener('touchend', (e) => {
+    const weg = e.changedTouches[0].clientX - startX;
+    if (Math.abs(weg) > 60) zeige(nr + (weg < 0 ? 1 : -1));
+  });
+</script>

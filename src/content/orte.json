@@ -1,0 +1,17 @@
+[
+  { "id": "windhoek", "name": "Windhoek", "land": "Namibia", "lat": -22.565, "lon": 17.07, "info": "Hauptstadt Namibias und Startpunkt für viele Rundreisen." },
+  { "id": "okahandja", "name": "Okahandja", "land": "Namibia", "lat": -21.98, "lon": 16.91, "info": "Kleinstadt nördlich von Windhoek, an der Straße in den Norden." },
+  { "id": "otjiwarongo", "name": "Otjiwarongo", "land": "Namibia", "lat": -20.46, "lon": 16.65, "info": "Stadt auf halbem Weg in den Norden, bekannt für ihre Krokodilfarm." },
+  { "id": "hoba", "name": "Hoba-Meteorit", "land": "Namibia", "lat": -19.592, "lon": 17.934, "info": "Der größte bekannte Meteorit der Erde liegt bei Grootfontein, noch genau dort, wo er eingeschlagen ist." },
+  { "id": "popa-falls", "name": "Nunda River Lodge und Popa Falls", "land": "Namibia", "lat": -18.118, "lon": 21.585, "info": "Stromschnellen im Okavango südlich von Divundu, ganz in der Nähe der Lodge." },
+  { "id": "buffalo-park", "name": "Buffalo Park", "land": "Namibia", "lat": -18.17, "lon": 21.69, "info": "Schutzgebiet am Ostufer des Okavango, Teil des Bwabwata-Nationalparks." },
+  { "id": "bwabwata", "name": "Bwabwata-Nationalpark", "land": "Namibia", "lat": -17.87, "lon": 22.6, "info": "Der Park zieht sich durch den Caprivi-Streifen, vom Okavango bis zum Kwando." },
+  { "id": "mukolo", "name": "Mukolo Campsite", "land": "Namibia", "lat": -17.876, "lon": 23.341, "info": "Campingplatz am Kwando, südlich von Kongola." },
+  { "id": "mudumu", "name": "Mudumu-Nationalpark", "land": "Namibia", "lat": -18.13, "lon": 23.45, "info": "Nationalpark am Ostufer des Kwando, an der Grenze zu Botswana." },
+  { "id": "xakanaxa", "name": "Moremi, Xakanaxa", "land": "Botswana", "lat": -19.183, "lon": 23.417, "info": "Lagunengebiet im Moremi-Wildreservat, am Rand des Okavango-Deltas." },
+  { "id": "khwai", "name": "Khwai", "land": "Botswana", "lat": -19.147, "lon": 23.755, "info": "Gebiet am Khwai-Fluss, an der Nordgrenze des Moremi-Wildreservats." },
+  { "id": "ihaha", "name": "Chobe Riverfront, Ihaha", "land": "Botswana", "lat": -17.841, "lon": 24.879, "info": "Campingplatz im Chobe-Nationalpark, direkt am Ufer des Chobe." },
+  { "id": "senyati", "name": "Senyati Safari Camp", "land": "Botswana", "lat": -17.872, "lon": 25.236, "info": "Camp bei Kazungula, nahe dem Vierländereck." },
+  { "id": "victoriafaelle", "name": "Victoriafälle", "land": "Simbabwe", "lat": -17.924, "lon": 25.857, "info": "Hier stürzt der Sambesi auf rund 1,7 Kilometern Breite in die Tiefe." },
+  { "id": "kalahari", "name": "Central Kalahari Game Reserve", "land": "Botswana", "lat": -21.41, "lon": 23.79, "info": "Eines der größten Wildschutzgebiete Afrikas, mitten in Botswana." }
+]

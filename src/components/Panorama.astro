@@ -1,0 +1,162 @@
+---
+// Von den Dünen der Namib über die Salzpfanne bis zu den Palmen am Okavango.
+let samen = 7;
+const zufall = () => ((samen = (samen * 16807) % 2147483647) / 2147483647);
+const z = (n: number) => n.toFixed(1);
+
+/** Abgestorbener Kameldornbaum wie im Deadvlei. */
+function ast(x: number, y: number, winkel: number, laenge: number, dicke: number): string {
+  if (laenge < 7) return '';
+  const knick = winkel + (zufall() - 0.5) * 0.5;
+  const mx = x + Math.cos(winkel) * laenge * 0.55;
+  const my = y + Math.sin(winkel) * laenge * 0.55;
+  const ex = mx + Math.cos(knick) * laenge * 0.45;
+  const ey = my + Math.sin(knick) * laenge * 0.45;
+  let d = `<path d="M${z(x)} ${z(y)}Q${z(mx)} ${z(my)} ${z(ex)} ${z(ey)}" stroke-width="${z(dicke)}"/>`;
+  const zweige = laenge > 38 ? 3 : 2;
+  for (let i = 0; i < zweige; i++) {
+    const w = knick + (i - (zweige - 1) / 2) * (0.62 + zufall() * 0.4) + (zufall() - 0.5) * 0.25;
+    d += ast(ex, ey, w, laenge * (0.6 + zufall() * 0.18), dicke * 0.62);
+  }
+  return d;
+}
+const baeume = [[245, 842, 62, 11], [470, 806, 34, 6], [90, 812, 38, 7]]
+  .map(([x, y, l, d]) => ast(x, y, -Math.PI / 2 + 0.08, l, d)).join('');
+
+/** Makalani-Palme mit Fächerblättern. */
+function palme(x: number, y: number, hoehe: number): string {
+  const kx = x + hoehe * 0.07;
+  const ky = y - hoehe;
+  let d = `<path d="M${x} ${y}Q${z(x - hoehe * 0.03)} ${z(y - hoehe * 0.5)} ${z(kx)} ${z(ky)}" stroke-width="${z(hoehe * 0.035)}"/>`;
+  d += `<g class="krone" style="transform-origin:${z(kx)}px ${z(ky)}px">`;
+  // Blattfächer: oben aufrecht, seitlich hängend
+  for (let i = 0; i < 13; i++) {
+    const w = -Math.PI * 1.17 + (i / 12) * Math.PI * 1.34;
+    const l = hoehe * (0.07 + zufall() * 0.045);
+    const fx = kx + Math.cos(w) * l;
+    const fy = ky + Math.sin(w) * l;
+    d += `<path d="M${z(kx)} ${z(ky)}L${z(fx)} ${z(fy)}" stroke-width="2"/>`;
+    for (let j = -4; j <= 4; j++) {
+      const b = w + j * 0.21;
+      const blatt = hoehe * (0.135 - Math.abs(j) * 0.012 + zufall() * 0.02);
+      const ex = fx + Math.cos(b) * blatt;
+      const ey = fy + Math.sin(b) * blatt;
+      d += `<path d="M${z(fx)} ${z(fy)}Q${z((fx + ex) / 2)} ${z((fy + ey) / 2 - 2)} ${z(ex)} ${z(ey + blatt * 0.22)}" stroke-width="${z(hoehe * 0.0125)}"/>`;
+    }
+  }
+  return `${d}</g>`;
+}
+const palmen = [[1290, 822, 215], [1362, 830, 158], [1500, 826, 250]].map(([x, y, h]) => palme(x, y, h)).join('');
+
+// Schilf in fünf Büscheln, die der Wind nacheinander erfasst
+const schilf = ['', '', '', '', ''];
+for (let x = 1130, i = 0; x < 1620; x += 5, i++) {
+  const h = 18 + zufall() * 34;
+  schilf[i % 5] += `M${x} 885Q${z(x + 2)} ${z(880 - h / 2)} ${z(x + (zufall() - 0.4) * 14)} ${z(872 - h)}`;
+}
+const voegel = [[0, 0], [-34, 13], [-30, -15], [-66, 27], [-62, -28], [-97, 40], [-108, -36]];
+---
+<svg class="panorama" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="himmel" x2="0" y2="1">
+      <stop stop-color="#35131f" /><stop offset=".34" stop-color="#7a2420" /><stop offset=".56" stop-color="#b5431f" />
+      <stop offset=".72" stop-color="#e98132" /><stop offset=".84" stop-color="#f8c25c" />
+    </linearGradient>
+    <linearGradient id="licht" x2=".6" y2="1"><stop stop-color="#f08a3c" /><stop offset="1" stop-color="#c04f22" /></linearGradient>
+    <linearGradient id="schatten" x2="0" y2="1"><stop stop-color="#5a1a17" /><stop offset="1" stop-color="#8f2d1c" /></linearGradient>
+    <linearGradient id="fluss" x2="0" y2="1"><stop stop-color="#fbd27c" /><stop offset="1" stop-color="#2d7d80" /></linearGradient>
+  </defs>
+  <path fill="url(#himmel)" d="M0 0H1600V900H0z" />
+  <path class="nacht" fill="#3d0d1c" d="M0 0H1600V900H0z" />
+  <g class="sonne"><circle cx="1085" cy="655" r="82" fill="#ffe3a1" /><circle class="glut" cx="1085" cy="655" r="82" fill="#ff8a3a" /></g>
+  <g class="schwarm" fill="none" stroke="#2b1a14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    {voegel.map(([x, y], i) => <g transform={`translate(${x} ${y})`}><path class="vogel" style={`animation-delay:-${(i * 0.17).toFixed(2)}s`} d="M-13-5Q-6-7 0 0 6-7 13-5" /></g>)}
+  </g>
+  <path class="ebene-4" fill="#a5492a" d="M560 770C700 700 800 668 905 690S1130 735 1240 728 1480 716 1600 726V900H560z" />
+  <g class="ebene-3">
+    <path fill="url(#licht)" d="M330 800C480 690 590 590 712 556 830 610 980 730 1280 792V900H330z" />
+    <path fill="url(#schatten)" d="M712 556C690 610 742 640 716 690 694 732 748 756 726 800H330C480 690 590 590 712 556z" />
+  </g>
+  <g class="ebene-2">
+    <path fill="url(#licht)" d="M-20 720C90 640 200 525 322 486 450 560 640 750 960 842V900H-20z" />
+    <path fill="url(#schatten)" d="M322 486C288 545 356 590 322 645 292 700 352 740 330 810H-20V720C90 640 200 525 322 486z" />
+  </g>
+  <g class="ebene-1">
+    <path fill="#f1d6a8" d="M-20 806C160 790 420 786 620 800S820 822 860 834L700 900H-20z" />
+    <g fill="none" stroke="#2b1a14" stroke-linecap="round" set:html={baeume} />
+  </g>
+  <path fill="#5a2a18" d="M540 900C680 850 800 806 1000 790S1400 770 1600 768V900z" />
+  <path fill="url(#fluss)" d="M1600 800C1430 802 1300 812 1210 826S980 850 850 900H1290C1330 872 1450 858 1600 852z" />
+  <path fill="#2b1a14" d="M1240 830C1300 812 1420 822 1530 824L1600 818V838C1470 842 1340 844 1240 830z" />
+  <g fill="none" stroke="#2b1a14" stroke-linecap="round">
+    <g set:html={palmen} />
+    {schilf.map((d, i) => <path class="schilf" style={`animation-delay:-${i * 0.7}s`} d={d} stroke-width="2.6" />)}
+  </g>
+  <path fill="#2b1a14" d="M1090 900C1200 868 1400 872 1600 862V900zM-20 900V884C120 874 260 880 380 900z" />
+  <path class="daemmerung" fill="#1d0b1f" d="M0 0H1600V900H0z" />
+</svg>
+<button class="pause" type="button" data-pause>Bewegung anhalten</button>
+<style>
+  /* --fahrt läuft beim Scrollen von 0 bis 1. Ferne Ebenen bleiben zurück, so entsteht Tiefe. */
+  .sonne { transform: translateY(calc(var(--fahrt, 0) * 190px)); }
+  .ebene-4 { transform: translateY(calc(var(--fahrt, 0) * 105px)); }
+  .ebene-3 { transform: translateY(calc(var(--fahrt, 0) * 72px)); }
+  .ebene-2 { transform: translateY(calc(var(--fahrt, 0) * 42px)); }
+  .ebene-1 { transform: translateY(calc(var(--fahrt, 0) * 18px)); }
+  .nacht { opacity: calc(var(--fahrt, 0) * 0.8); }
+  .glut { opacity: calc(var(--fahrt, 0) * 1.5); }
+  .daemmerung { opacity: calc(var(--fahrt, 0) * 0.3); }
+  .schilf { transform-origin: 1370px 885px; }
+  :global([data-bewegung='an']) .schilf { animation: wind 3.8s ease-in-out infinite alternate; }
+  :global([data-bewegung='an']) .panorama :global(.krone) { animation: wiegen 5.5s ease-in-out infinite alternate; }
+  .schwarm { transform: translate(900px, 400px); }
+  :global([data-bewegung='an']) .schwarm { animation: ziehen 46s linear infinite; }
+  .vogel { transform-origin: 0 0; }
+  :global([data-bewegung='an']) .vogel { animation: schlagen 0.55s ease-in-out infinite alternate; }
+  @keyframes wind { from { transform: skewX(-3deg); } to { transform: skewX(5deg); } }
+  @keyframes wiegen { from { transform: rotate(-1.6deg); } to { transform: rotate(2.2deg); } }
+  @keyframes ziehen { 0% { transform: translate(-60px, 500px); } 55%, 100% { transform: translate(1760px, 330px); } }
+  @keyframes schlagen { from { transform: scaleY(1); } to { transform: scaleY(-0.7); } }
+  .panorama:global(.still) :is(.schilf, .schwarm, .vogel), .panorama:global(.still) :global(.krone) { animation-play-state: paused !important; }
+  .pause { position: absolute; right: var(--rand); bottom: 1rem; min-height: 2.75rem; padding: 0.4rem 0.9rem; border: 0; border-radius: 0.3rem; background: rgb(43 26 20 / 0.72); color: #fff; font-size: 0.9rem; }
+  .pause:hover { background: var(--nacht); }
+  .panorama { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
+  /* Am Handy den Ausschnitt mit Sonne und Palmen zeigen */
+  @media (max-aspect-ratio: 4/5) { .panorama { width: auto; aspect-ratio: 16 / 9; max-width: none; translate: -58%; } }
+</style>
+<script>
+  const bild = document.querySelector<SVGSVGElement>('.panorama');
+  const knopf = document.querySelector<HTMLButtonElement>('[data-pause]');
+  if (bild && knopf) {
+    const seite = document.documentElement;
+    const laeuft = () => seite.dataset.bewegung === 'an';
+    let sichtbar = true;
+    let wartet = false;
+
+    const fahre = () => {
+      wartet = false;
+      const anteil = laeuft() ? Math.min(1, Math.max(0, scrollY / bild.clientHeight)) : 0;
+      bild.style.setProperty('--fahrt', anteil.toFixed(3));
+    };
+    const zeige = () => {
+      knopf.textContent = laeuft() ? 'Bewegung anhalten' : 'Bewegung starten';
+      fahre();
+    };
+    knopf.addEventListener('click', () => {
+      seite.dataset.bewegung = laeuft() ? 'aus' : 'an';
+      zeige();
+      document.dispatchEvent(new Event('bewegung'));
+    });
+    addEventListener('scroll', () => {
+      if (wartet || !sichtbar) return;
+      wartet = true;
+      requestAnimationFrame(fahre);
+    }, { passive: true });
+    // Außerhalb des Bildschirms ruht alles, das schont den Akku.
+    new IntersectionObserver(([e]) => {
+      sichtbar = e.isIntersecting;
+      bild.classList.toggle('still', !sichtbar);
+    }).observe(bild);
+    zeige();
+  }
+</script>

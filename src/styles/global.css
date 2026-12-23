@@ -1,0 +1,53 @@
+:root {
+  --nacht: #2b1a14;
+  --rinde: #5a3020;
+  --sand: #efd0a0;
+  --palme: #fbf0da;
+  --duene: #a83a1a;
+  --abend: #ee8a3a;
+  --sonne: #f8c25c;
+  --text: #2b1a14;
+  --text-leise: #69402c;
+  --rand: clamp(1.15rem, 4.5vw, 4.5rem);
+  --breit: 'Anybody Variable', 'Arial Black', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--sand);
+  color: var(--text);
+  font: 400 1.0625rem/1.6 'Figtree Variable', system-ui, sans-serif;
+}
+h1, h2, h3, p, ol, ul, figure { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
+h1, h2, h3 { font-family: var(--breit); font-stretch: 125%; font-weight: 750; line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; }
+h2 { font-size: clamp(1.75rem, 4.2vw, 3.25rem); }
+h3 { font-size: clamp(1.25rem, 2.1vw, 1.65rem); }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--abend); outline-offset: 3px; }
+.dunkel { background: var(--nacht); color: var(--palme); }
+.leise { color: var(--text-leise); }
+.dunkel .leise { color: #e6c9a2; }
+.dunkel dialog .leise { color: var(--text-leise); }
+.abschnitt { padding: clamp(3.5rem, 9vw, 7.5rem) var(--rand); }
+.einleitung { max-width: 38rem; margin-top: 1rem; }
+.springen { position: absolute; left: -999px; }
+.springen:focus { left: 1rem; top: 1rem; z-index: 9; background: #fff; color: var(--text); padding: 0.6rem 1rem; }
+.knopf {
+  display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.5rem 1.15rem;
+  border: 0; border-radius: 0.3rem; background: var(--duene); color: #fff; font-weight: 600; text-decoration: none;
+}
+.knopf:hover { background: #7f2812; }
+dialog { color: var(--text); }
+dialog::backdrop { background: rgb(30 14 10 / 0.8); }
+html:has(dialog[open]) { overflow: hidden; }
+.schliessen {
+  display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%;
+  background: var(--sand); font-size: 1.5rem; line-height: 1;
+}
+html[data-bewegung='an'] { scroll-behavior: smooth; }
+html:not([data-bewegung='an']) :is(*, *::before, *::after) { transition-duration: 0s !important; }

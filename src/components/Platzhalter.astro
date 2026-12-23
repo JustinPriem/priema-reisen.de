@@ -1,0 +1,13 @@
+---
+import { SAMMLUNGEN } from '../lib/bilder.mjs';
+import Korb from './Korb.astro';
+interface Props { text: string }
+const { text } = Astro.props;
+// Gleicher Text, gleiches Muster: so wechseln die Körbe ab, ohne bei jedem Bauen zu springen.
+const nr = [...text].reduce((s, b) => s + b.charCodeAt(0), 0) % SAMMLUNGEN.length;
+---
+<div class="platzhalter"><Korb muster={SAMMLUNGEN[nr].id} /><p>{text}</p></div>
+<style>
+  .platzhalter { position: relative; display: grid; align-items: center; min-height: 9rem; height: 100%; padding: 1rem 11rem 1rem 1.1rem; overflow: hidden; background: #f7e3bf; color: var(--text-leise); line-height: 1.35; }
+  .platzhalter :global(.korb) { position: absolute; right: -2.5rem; top: 50%; width: 12.5rem; max-width: none; translate: 0 -50%; }
+</style>

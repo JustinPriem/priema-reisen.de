@@ -1,0 +1,41 @@
+---
+import { intern } from '../lib/intern';
+import { Image } from 'astro:assets';
+import { ladeDaten } from '../lib/daten';
+import Korb from './Korb.astro';
+import { SAMMLUNGEN } from '../lib/bilder.mjs';
+const { bilder } = await ladeDaten();
+const alle = SAMMLUNGEN.map((s) => ({ ...s, bilder: bilder.filter((b) => b.sammlung === s.id) }));
+---
+<ul>
+  {alle.map((s) => (
+    <li>
+      <a href={intern(`/sammlungen/${s.id}/`)}>
+        {s.bilder[0]
+          ? <Image src={s.bilder[0].src} alt="" widths={[500, 900]} sizes="(max-width: 44rem) 95vw, 50vw" />
+          : <Korb muster={s.id} />}
+        <div class:list={{ schild: !s.bilder.length }}>
+        <h3>{s.name}</h3>
+        <p>{s.text}</p>
+        <p>{s.bilder.length === 0 ? 'Fotos folgen' : s.bilder.length === 1 ? '1 Bild' : `${s.bilder.length} Bilder`}</p>
+        </div>
+      </a>
+    </li>
+  ))}
+</ul>
+<style>
+  ul { display: grid; grid-template-columns: 1.5fr 1fr; gap: 0.5rem; margin-top: 2.5rem; }
+  li:nth-child(4n + 1), li:nth-child(4n) { min-height: clamp(14rem, 27vw, 24rem); }
+  a { position: relative; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; min-height: 13rem; padding: clamp(1rem, 2.5vw, 1.75rem); overflow: hidden; isolation: isolate; color: #fff; text-decoration: none; background: var(--flaeche); }
+  li { --flaeche: var(--rinde); }
+  li:nth-child(2) { --flaeche: var(--duene); }
+  li:nth-child(3) { --flaeche: #1f6367; }
+  li:nth-child(4) { --flaeche: var(--nacht); }
+  a:has(img:not(.korb))::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 25%, rgb(30 14 10 / 0.88)); }
+  img:not(.korb) { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+  a :global(.korb) { position: absolute; z-index: -1; right: -14%; top: 50%; width: auto; height: 125%; max-width: none; translate: 0 -50%; }
+  h3 { font-size: clamp(1.4rem, 3vw, 2.3rem); margin-bottom: 0.4rem; }
+  .schild { align-self: flex-start; margin: 0 0 calc(clamp(1rem, 2.5vw, 1.75rem) * -1) calc(clamp(1rem, 2.5vw, 1.75rem) * -1); padding: 1.1rem clamp(1rem, 2.5vw, 1.75rem) clamp(1rem, 2.5vw, 1.75rem); background: var(--flaeche); }
+  a:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; }
+  @media (max-width: 44rem) { ul { grid-template-columns: minmax(0, 1fr); } li:nth-child(n) { min-height: 0; } }
+</style>

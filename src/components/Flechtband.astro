@@ -1,0 +1,12 @@
+---
+import { band } from '../lib/korb.mjs';
+const B = 7;
+const H = 5;
+const stiche = band().map(({ x, y, farbe }) => `<path d="M${x * B + 0.4} ${y * H + 1.1}l${B - 0.9} -.7v${H - 1}l-${B - 0.9} .7z" fill="${farbe}"/>`).join('');
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${16 * B}" height="${11 * H}"><path d="M0 0H${16 * B}V${11 * H}H0z" fill="#8a5a33"/>${stiche}</svg>`;
+---
+<div class="band" aria-hidden="true" style={`background-image:url("data:image/svg+xml,${encodeURIComponent(svg)}")`}></div>
+<style>
+  .band { height: 55px; background-repeat: repeat-x; background-position: center; }
+  @media (max-width: 44rem) { .band { height: 40px; background-size: auto 100%; } }
+</style>

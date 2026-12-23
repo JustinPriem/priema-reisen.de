@@ -1,0 +1,71 @@
+---
+import { intern } from '../lib/intern';
+import '@fontsource-variable/anybody/wdth.css';
+import '@fontsource-variable/figtree';
+import '../styles/global.css';
+import Flechtband from '../components/Flechtband.astro';
+import Lichtbox from '../components/Lichtbox.astro';
+
+interface Props { titel?: string; beschreibung?: string; hell?: boolean }
+const {
+  titel,
+  beschreibung = 'Unsere Reisen durch Namibia und Botswana: Safaris, Vögel und Landschaften in der Regenzeit.',
+  hell = true,
+} = Astro.props;
+---
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titel ? `${titel} | Priema Reisen` : 'Priema Reisen: Safaris in Namibia und Botswana'}</title>
+    <meta name="description" content={beschreibung} />
+    <meta name="theme-color" content="#35131f" />
+    <script is:inline>
+      // Bewegung läuft, außer das Gerät wünscht es ruhiger. Der Knopf im Startbild schaltet um.
+      document.documentElement.dataset.bewegung = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'aus' : 'an';
+    </script>
+    <link rel="icon" href={intern('/favicon.svg')} type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="springen" href="#inhalt">Zum Inhalt springen</a>
+    <header class:list={['kopf', { hell }]}>
+      <a class="marke" href={intern('/')}>Priema Reisen</a>
+      <nav aria-label="Hauptmenü">
+        <a href={intern('/#reisen')}>Reisen</a>
+        <a href={intern('/#karte')}>Karte</a>
+        <a href={intern('/#sammlungen')}>Bilder</a>
+      </nav>
+    </header>
+    <main id="inhalt"><slot /></main>
+    <Flechtband />
+    <footer class="dunkel">
+      <p class="marke">Priema Reisen</p>
+      <ul>
+        <li><a href="https://www.youtube.com/@priema_reisen" rel="noopener">YouTube</a></li>
+        <li><a href="https://www.instagram.com/priema_reisen/" rel="noopener">Instagram</a></li>
+      </ul>
+      <ul>
+        <li><a href={intern('/impressum/')}>Impressum</a></li>
+        <li><a href={intern('/datenschutz/')}>Datenschutz</a></li>
+      </ul>
+    </footer>
+    <Lichtbox />
+  </body>
+</html>
+<style>
+  .kopf { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem var(--rand); }
+  .kopf:not(.hell) { position: absolute; inset: 0 0 auto; z-index: 2; color: #fff; }
+  .marke { font-family: var(--breit); font-stretch: 125%; font-weight: 750; text-decoration: none; letter-spacing: -0.01em; }
+  nav { display: flex; gap: clamp(0.9rem, 3vw, 2rem); }
+  nav a { text-decoration: none; padding: 0.6rem 0; }
+  nav a:hover { text-decoration: underline; }
+  footer { display: grid; grid-template-columns: 1fr auto auto; gap: 2rem clamp(2rem, 6vw, 5rem); padding: 3.5rem var(--rand); }
+  footer li a { display: inline-block; padding: 0.3rem 0; }
+  @media (max-width: 40rem) {
+    .kopf .marke { font-size: 0.9rem; }
+    nav { font-size: 0.95rem; }
+    footer { grid-template-columns: 1fr 1fr; }
+    footer .marke { grid-column: 1 / -1; }
+  }
+</style>

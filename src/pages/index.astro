@@ -1,0 +1,52 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Seite from '../layouts/Seite.astro';
+import Timeline from '../components/Timeline.astro';
+import Flechtband from '../components/Flechtband.astro';
+import Panorama from '../components/Panorama.astro';
+import Karte from '../components/Karte.astro';
+import Sammlungen from '../components/Sammlungen.astro';
+
+// Optionales Titelbild: src/bilder/start.jpg
+const start = Object.values(import.meta.glob<{ default: ImageMetadata }>('/src/bilder/start.{jpg,jpeg,png,webp}', { eager: true }))[0]?.default;
+---
+<Seite hell={false}>
+  <section class="himmel">
+    {start && <Image class="bild" src={start} alt="" widths={[800, 1400, 2200]} sizes="100vw" loading="eager" fetchpriority="high" />}
+    {!start && <Panorama />}
+    <div class="text">
+      <h1>Priema Reisen</h1>
+      <p>Mit Geländewagen und Kamera durch Namibia und Botswana, mitten in der Regenzeit.</p>
+      <a class="knopf" href="#karte">Orte auf der Karte ansehen</a>
+    </div>
+  </section>
+  <Flechtband />
+  <section class="abschnitt" id="reisen">
+    <h2>Unsere Reisen</h2>
+    <Timeline />
+  </section>
+  <section class="abschnitt dunkel" id="karte">
+    <h2>Wo wir überall waren</h2>
+    <p class="einleitung leise">Wähle einen Ort und sieh dir an, wann wir dort waren und was wir erlebt haben. Jede Farbe steht für einen Urlaub. Wähle einen aus, um die Route zu sehen. Kreise mit Zahl fassen nahe Orte zusammen, ein Klick zeigt sie näher.</p>
+    <Karte />
+  </section>
+  <section class="abschnitt" id="sammlungen">
+    <h2>Bilder nach Themen</h2>
+    <Sammlungen />
+  </section>
+</Seite>
+<style>
+  .himmel {
+    position: relative; display: flex; align-items: flex-start; min-height: min(100svh, 62rem); overflow: hidden; isolation: isolate; color: #fff;
+    padding: clamp(6rem, 15vh, 9rem) var(--rand) clamp(16rem, 35vh, 24rem); background: #7a2420;
+  }
+  .bild { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+  .bild ~ .text { text-shadow: 0 1px 1.5rem rgb(30 14 10 / 0.8); }
+  .himmel:has(.bild)::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(30 14 10 / 0.7), rgb(30 14 10 / 0.15) 75%); }
+  .text { width: 100%; }
+  h1 { font-size: clamp(2.9rem, min(10.5vw, 17vh), 11rem); font-weight: 850; font-stretch: 150%; line-height: 0.86; letter-spacing: -0.045em; margin-left: -0.04em; }
+  .text p { max-width: 34rem; margin: clamp(1rem, 2.5vh, 1.75rem) 0 clamp(1.25rem, 3vh, 2rem); font-size: clamp(1.15rem, 1.8vw, 1.4rem); line-height: 1.45; text-wrap: balance; }
+  .knopf { background: var(--sonne); color: var(--text); text-shadow: none; }
+  .knopf:hover { background: #fff; }
+</style>

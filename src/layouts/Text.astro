@@ -1,0 +1,14 @@
+---
+import Seite from './Seite.astro';
+const { titel } = Astro.props;
+---
+<Seite titel={titel}>
+  <div class="abschnitt text"><h1>{titel}</h1><slot /></div>
+</Seite>
+<style>
+  .text { max-width: calc(44rem + var(--rand) * 2); }
+  h1 { font-size: clamp(1.8rem, 6vw, 3.25rem); margin-bottom: 2rem; }
+  .text :global(h2) { font-size: 1.3rem; margin: 2.25rem 0 0.5rem; }
+  .text :global(p + p) { margin-top: 0.8rem; }
+  .text :global(mark) { background: var(--sonne); padding: 0 0.25em; }
+</style>

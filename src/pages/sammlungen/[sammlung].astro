@@ -1,0 +1,44 @@
+---
+import { intern } from '../../lib/intern';
+import Seite from '../../layouts/Seite.astro';
+import Foto from '../../components/Foto.astro';
+import Platzhalter from '../../components/Platzhalter.astro';
+import { ladeDaten } from '../../lib/daten';
+import { SAMMLUNGEN } from '../../lib/bilder.mjs';
+
+export function getStaticPaths() {
+  return SAMMLUNGEN.map((s) => ({ params: { sammlung: s.id }, props: { s } }));
+}
+const { s } = Astro.props;
+const { bilder, reisen } = await ladeDaten();
+const jeReise = reisen
+  .map((reise) => ({ reise, bilder: bilder.filter((b) => b.sammlung === s.id && b.reise === reise.id) }))
+  .filter((g) => g.bilder.length > 0);
+---
+<Seite titel={s.name} beschreibung={`${s.name}: ${s.text}. Bilder von unseren Reisen durch Namibia und Botswana.`}>
+  <div class="abschnitt">
+    <h1>{s.name}</h1>
+    <p class="einleitung">{s.text}</p>
+    {jeReise.length === 0 && <div class="leer"><Platzhalter text="Fotos für diese Sammlung folgen." /></div>}
+    {jeReise.map((g) => (
+      <section>
+        <h2><a href={intern(`/reisen/${g.reise.id}/`)}>{g.reise.data.titel}</a></h2>
+        <p class="leise">{g.reise.data.zeitraum}</p>
+        <div class="bilder">{g.bilder.map((b) => <Foto bild={b} gruppe={s.id} />)}</div>
+      </section>
+    ))}
+    <nav aria-label="Weitere Sammlungen">
+      {SAMMLUNGEN.filter((a) => a.id !== s.id).map((a) => <a href={intern(`/sammlungen/${a.id}/`)}>{a.name}</a>)}
+    </nav>
+  </div>
+</Seite>
+<style>
+  h1 { font-size: clamp(2.2rem, 8vw, 6.5rem); font-stretch: 140%; font-weight: 800; }
+  h2 { font-size: 1.5rem; }
+  h2 a { text-decoration: none; }
+  section, .leer { margin-top: 3rem; }
+  .bilder { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 45%), 1fr)); gap: 0.4rem; margin-top: 1rem; }
+  .bilder > :global(*) { aspect-ratio: 3 / 2; }
+  nav { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin-top: 4rem; font-weight: 600; }
+  nav a { padding: 0.5rem 0; }
+</style>

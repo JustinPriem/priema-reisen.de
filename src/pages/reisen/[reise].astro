@@ -1,0 +1,92 @@
+---
+import { intern } from '../../lib/intern';
+import { render } from 'astro:content';
+import Seite from '../../layouts/Seite.astro';
+import Foto from '../../components/Foto.astro';
+import Platzhalter from '../../components/Platzhalter.astro';
+import Video from '../../components/Video.astro';
+import { ladeDaten } from '../../lib/daten';
+import { FARBEN } from '../../lib/farben.mjs';
+import { UNTERWEGS } from '../../lib/bilder.mjs';
+
+export async function getStaticPaths() {
+  const { reisen } = await ladeDaten();
+  return reisen.map((reise, i) => ({ params: { reise: reise.id }, props: { reise, neuer: reisen[i - 1], aelter: reisen[i + 1] } }));
+}
+const { reise, neuer, aelter } = Astro.props;
+const { ortNach, bilder } = await ladeDaten();
+const { Content } = await render(reise);
+const eigene = bilder.filter((b) => b.reise === reise.id);
+const unterwegs = eigene.filter((b) => b.ort === UNTERWEGS);
+const d = reise.data;
+---
+<Seite titel={d.titel} beschreibung={d.kurz}>
+  <div class="oben abschnitt dunkel" style={`--farbe:${FARBEN[d.farbe]}`}>
+    <h1>{d.titel}</h1>
+    <p class="zeit">{d.zeitraum}</p>
+    <p class="kurz">{d.kurz}</p>
+  </div>
+  {reise.body?.trim() && <div class="abschnitt bericht"><Content /></div>}
+  <section class="abschnitt">
+    <h2>Stationen</h2>
+    {d.stationen.length > 1 && <p class="zur-route"><a class="knopf" href={intern(`/#route-${reise.id}`)}>Route auf der Karte ansehen</a></p>}
+    <ol>
+      {d.stationen.map((s) => {
+        const ort = ortNach.get(s.ort)!;
+        const fotos = eigene.filter((b) => b.ort === s.ort);
+        return (
+          <li>
+            <div>
+              <h3>{ort.data.name}</h3>
+              <p class="leise">{ort.data.land}</p>
+              {s.text && <p class="text">{s.text}</p>}
+              <a href={intern(`/#ort-${s.ort}`)}>Auf der Karte zeigen</a>
+            </div>
+            {fotos.length ? (
+              <div class="bilder">{fotos.map((b) => <Foto bild={b} gruppe={reise.id} sizes="(max-width: 50rem) 45vw, 30vw" />)}</div>
+            ) : <Platzhalter text={`Fotos folgen: ${ort.data.name}`} />}
+          </li>
+        );
+      })}
+    </ol>
+    {unterwegs.length > 0 && (
+      <>
+        <h3 class="mehr">Unterwegs</h3>
+        <div class="bilder">{unterwegs.map((b) => <Foto bild={b} gruppe={reise.id} />)}</div>
+      </>
+    )}
+  </section>
+  {d.videos.length > 0 && (
+    <section class="abschnitt videos">
+      <h2>{d.videos.length > 1 ? 'Videos' : 'Video'} zur Reise</h2>
+      <div class="raster">{d.videos.map((v) => <Video {...v} />)}</div>
+    </section>
+  )}
+  <nav class="abschnitt weiter" aria-label="Weitere Reisen">
+    {neuer && <a href={intern(`/reisen/${neuer.id}/`)}><span>Neuere Reise</span><strong>{neuer.data.titel}</strong></a>}
+    {aelter && <a href={intern(`/reisen/${aelter.id}/`)}><span>Ältere Reise</span><strong>{aelter.data.titel}</strong></a>}
+  </nav>
+</Seite>
+<style>
+  .oben { background: linear-gradient(180deg, #35131f, #7a2420 55%, #b5431f 100%); border-bottom: 0.9rem solid var(--farbe); }
+  h1 { font-size: clamp(2rem, 6.5vw, 5.5rem); font-stretch: 140%; font-weight: 800; max-width: 16ch; }
+  .zeit { margin-top: 1.25rem; font-weight: 600; color: var(--sonne); }
+  .kurz { max-width: 36rem; margin-top: 0.5rem; font-size: 1.2rem; }
+  .bericht { max-width: calc(42rem + var(--rand) * 2); padding-bottom: 0; }
+  .bericht :global(p + p) { margin-top: 1rem; }
+  ol { margin-top: 2.5rem; display: grid; gap: clamp(2.5rem, 5vw, 4rem); }
+  li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(1rem, 4vw, 3.5rem); }
+  .zur-route { margin-top: 1.25rem; }
+  .text { margin: 0.8rem 0; }
+  .bilder { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 45%), 1fr)); gap: 0.4rem; }
+  .bilder > :global(*) { aspect-ratio: 3 / 2; }
+  .bilder > :global(:only-child) { max-width: 40rem; }
+  .mehr { margin: 4rem 0 1rem; }
+  .videos { padding-top: 0; }
+  .raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr)); gap: 1rem 0.75rem; margin-top: 2rem; }
+  .raster > :global(:only-child) { max-width: 48rem; }
+  .weiter { display: flex; flex-wrap: wrap; gap: 1.5rem 4rem; padding-top: 0; }
+  .weiter span, .weiter strong { display: block; }
+  .weiter strong { font-size: 1.2rem; }
+  @media (max-width: 50rem) { li { grid-template-columns: minmax(0, 1fr); } }
+</style>
