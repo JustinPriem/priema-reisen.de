@@ -115,10 +115,10 @@ const gefunden = tiere.filter((t) => t.fundorte.length > 0);
   </div>
   <div class="liste">
     {reiseListe.map((r) => (
-      <section data-reise={r.id}>
-        <h3><i style={`background:${r.farbe}`}></i>{r.jahr}</h3>
+      <details data-reise={r.id}>
+        <summary><i style={`background:${r.farbe}`}></i>{r.jahr}<span>{r.orte.length} {r.orte.length === 1 ? 'Ort' : 'Orte'}</span></summary>
         <ol>{r.orte.map((o) => <li><button type="button" data-ort={o.id}>{o.data.name}</button></li>)}</ol>
-      </section>
+      </details>
     ))}
   </div>
 </div>
@@ -201,9 +201,14 @@ const gefunden = tiere.filter((t) => t.fundorte.length > 0);
   .zoom button { min-width: 2.75rem; height: 2.75rem; padding: 0 0.8rem; border: 0; border-radius: 0.3rem; background: var(--palme); color: var(--text); font-weight: 600; }
   .zoom button:hover { background: var(--sonne); }
   .zoom button:disabled { opacity: 0.45; cursor: default; background: var(--palme); }
-  .liste { display: grid; gap: 1.5rem; }
-  .liste section[hidden] { display: none; }
-  .liste h3 { display: flex; align-items: center; gap: 0.65rem; font-size: 1.15rem; margin-bottom: 0.35rem; }
+  .liste { display: grid; gap: 0.5rem; }
+  .liste details[hidden] { display: none; }
+  .liste summary { display: flex; align-items: center; gap: 0.65rem; min-height: 2.75rem; font-family: var(--breit); font-size: 1.15rem; font-stretch: 125%; font-weight: 750; cursor: pointer; list-style: none; }
+  .liste summary::-webkit-details-marker { display: none; }
+  .liste summary span { font-size: 0.95rem; font-stretch: 100%; font-weight: 400; }
+  .liste summary::after { content: '+'; margin-left: auto; font-size: 1.4rem; color: var(--sonne); }
+  .liste details[open] summary::after { content: '−'; }
+  .liste summary:hover { color: var(--sonne); }
   .liste ol { counter-reset: station; }
   .liste:global(.einzeln) li { display: grid; grid-template-columns: 1.7rem 1fr; align-items: start; counter-increment: station; }
   .liste:global(.einzeln) li::before { content: counter(station) '.'; font-weight: 700; color: var(--sonne); line-height: 1.35; padding-top: 0.35rem; }
@@ -382,7 +387,11 @@ const gefunden = tiere.filter((t) => t.fundorte.length > 0);
       const ort = li.querySelector<HTMLElement>('[data-ort]')!.dataset.ort;
       li.hidden = !funde.some((f) => f.ort === ort && f.reise === reise);
     });
-    karte.querySelectorAll<HTMLElement>('[data-reise]').forEach((s) => (s.hidden = !s.querySelector('li:not([hidden])')));
+    karte.querySelectorAll<HTMLDetailsElement>('[data-reise]').forEach((s) => {
+      s.hidden = !s.querySelector('li:not([hidden])');
+      s.open = !s.hidden;
+      s.querySelector<HTMLElement>('summary span')!.hidden = true;
+    });
     const offen = wahl.dataset.offen;
     fundtext.textContent = `${wahl.textContent}: ${punkte.length === 1 ? 'ein Fundort' : `${punkte.length} Fundorte`}.${offen ? ` Auch ${offen} gesehen, der genaue Ort ist nicht bekannt.` : ''}`;
     fundtext.hidden = false;
@@ -397,7 +406,11 @@ const gefunden = tiere.filter((t) => t.fundorte.length > 0);
     fundtext.hidden = true;
     listeneintraege.forEach((li) => (li.hidden = false));
     filter.forEach((g) => g.setAttribute('aria-pressed', String(g === f)));
-    karte.querySelectorAll<HTMLElement>('[data-reise]').forEach((s) => (s.hidden = id !== '' && s.dataset.reise !== id));
+    karte.querySelectorAll<HTMLDetailsElement>('[data-reise]').forEach((s) => {
+      s.hidden = id !== '' && s.dataset.reise !== id;
+      s.open = s.dataset.reise === id;
+      s.querySelector<HTMLElement>('summary span')!.hidden = false;
+    });
     punkte = id ? allePunkte.filter((p) => p.reisen.includes(id)).map((p) => ({ ...p, reisen: [id] })) : allePunkte;
     stationen = (f.dataset.stationen ?? '').split(' ').filter(Boolean).map((ort) => allePunkte.find((p) => p.id === ort)!);
     hinweis.hidden = stationen.length < 2;

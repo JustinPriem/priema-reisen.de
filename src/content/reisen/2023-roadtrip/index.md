@@ -1,10 +1,27 @@
 ---
-titel: Roadtrip 2023
-# Sobald der Monat bekannt ist: "2023-MM"
-start: "2023"
+titel: Quer durch Namibia
+start: "2023-02"
 farbe: gruen
-zeitraum: "2023"
-kurz: Die Geschichte dieser Reise folgt.
-# Sobald hier Orte stehen, erscheint die Reise auch auf der Karte. Beispiele in den anderen Reisen.
-stationen: []
+zeitraum: Februar 2023
+kurz: Von der Kalahari in den tiefen Süden, durch die Namib an die Küste und zurück über Etosha.
+# Reihenfolge = Route auf der Karte, belegt durch Aufnahmezeit und GPS der Fotos.
+stationen:
+  - ort: windhoek
+  - ort: bagatelle
+  - ort: keetmanshoop
+  - ort: fish-river-canyon
+  - ort: aus
+  - ort: luederitz
+  - ort: namtib
+  - ort: sesriem
+  - ort: solitaire
+  - ort: swakopmund
+  - ort: cape-cross
+  - ort: spitzkoppe
+  - ort: brandberg
+  - ort: ondundu
+  - ort: etosha
+  - ort: otjiwarongo
+  - ort: waterberg
+  - ort: mount-etjo
 ---

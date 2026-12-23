@@ -1,10 +1,25 @@
 ---
-titel: Roadtrip 2019
-# Sobald der Monat bekannt ist: "2019-MM"
-start: "2019"
+titel: Vom Fish River Canyon bis Etosha
+start: "2019-03"
 farbe: pink
-zeitraum: "2019"
-kurz: Die Geschichte dieser Reise folgt.
-# Sobald hier Orte stehen, erscheint die Reise auch auf der Karte. Beispiele in den anderen Reisen.
-stationen: []
+zeitraum: März und April 2019
+kurz: Einmal durch Namibia, vom Fish River Canyon im Süden über die Namib und die Küste bis nach Etosha.
+# Reihenfolge = Route auf der Karte, belegt durch Aufnahmezeit und GPS der Fotos.
+stationen:
+  - ort: windhoek
+  - ort: keetmanshoop
+  - ort: fish-river-canyon
+  - ort: ai-ais
+  - ort: luederitz
+  - ort: aus
+  - ort: namtib
+  - ort: sesriem
+  - ort: solitaire
+  - ort: walvis-bay
+  - ort: swakopmund
+  - ort: spitzkoppe
+  - ort: vingerklip
+  - ort: etosha
+  - ort: otjiwarongo
+  - ort: waterberg
 ---
