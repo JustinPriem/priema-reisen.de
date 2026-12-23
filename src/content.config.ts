@@ -23,7 +23,7 @@ const reisen = defineCollection({
   schema: z.object({
     titel: z.string(),
     // Bestimmt die Reihenfolge in der Timeline
-    start: z.string().regex(/^\d{4}-\d{2}$/, 'Bitte als "JJJJ-MM" in Anführungszeichen schreiben'),
+    start: z.string().regex(/^\d{4}(-\d{2})?$/, 'Bitte als "JJJJ-MM" oder "JJJJ" in Anführungszeichen schreiben'),
     // Farbe des Urlaubs auf Karte und Timeline, siehe src/lib/farben.mjs
     farbe: z.enum(Object.keys(FARBEN) as [keyof typeof FARBEN]),
     zeitraum: z.string(),
@@ -31,7 +31,7 @@ const reisen = defineCollection({
     videos: z.array(z.object({ id: z.string(), titel: z.string() })).default([]),
     stationen: z
       .array(z.object({ ort: z.string(), text: z.string().optional(), video: z.string().optional() }))
-      .min(1),
+      .default([]),
   }),
 });
 

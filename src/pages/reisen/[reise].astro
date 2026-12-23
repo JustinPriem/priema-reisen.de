@@ -23,12 +23,13 @@ const d = reise.data;
 <Seite titel={d.titel} beschreibung={d.kurz}>
   <div class="oben abschnitt dunkel" style={`--farbe:${FARBEN[d.farbe]}`}>
     <h1>{d.titel}</h1>
-    <p class="zeit">{d.zeitraum}</p>
+    {d.zeitraum !== d.start && <p class="zeit">{d.zeitraum}</p>}
     <p class="kurz">{d.kurz}</p>
   </div>
   {reise.body?.trim() && <div class="abschnitt bericht"><Content /></div>}
   <section class="abschnitt">
     <h2>Stationen</h2>
+    {d.stationen.length === 0 && <div class="offen"><Platzhalter text="Die Stationen dieser Reise folgen." /></div>}
     {d.stationen.length > 1 && <p class="zur-route"><a class="knopf" href={intern(`/#route-${reise.id}`)}>Route auf der Karte ansehen</a></p>}
     <ol>
       {d.stationen.map((s) => {
@@ -74,6 +75,7 @@ const d = reise.data;
   .kurz { max-width: 36rem; margin-top: 0.5rem; font-size: 1.2rem; }
   .bericht { max-width: calc(42rem + var(--rand) * 2); padding-bottom: 0; }
   .bericht :global(p + p) { margin-top: 1rem; }
+  .offen { max-width: 40rem; margin-top: 2rem; }
   ol { margin-top: 2.5rem; display: grid; gap: clamp(2.5rem, 5vw, 4rem); }
   li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(1rem, 4vw, 3.5rem); }
   .zur-route { margin-top: 1.25rem; }

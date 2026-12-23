@@ -28,7 +28,7 @@ Das große Bild auf der Startseite ist `src/bilder/start.jpg`. Ohne diese Datei 
 ## Neue Reise
 
 1. Ordner `src/content/reisen/<jahr>-<name>/` anlegen und eine `index.md` aus einer anderen Reise hineinkopieren.
-2. Angaben oben in der Datei anpassen. `start` bestimmt die Reihenfolge in der Timeline. Ein Reisebericht kann unter dem zweiten `---` stehen.
+2. Angaben oben in der Datei anpassen. `start` (`"JJJJ-MM"` oder nur `"JJJJ"`) bestimmt die Reihenfolge in der Timeline. Ohne `stationen` erscheint die Reise in der Timeline, aber noch nicht auf der Karte. Ein Reisebericht kann unter dem zweiten `---` stehen.
 3. Neue Orte in `src/content/orte.json` mit Koordinaten eintragen (Rechtsklick in Google Maps zeigt `lat, lon`).
 
 4. Dem Urlaub mit `farbe` eine eigene Farbe geben: `rot`, `tuerkis`, `violett`, `gruen`, `blau`, `pink`, `schwarz` oder `grau`. Sie gilt für Karte, Pop-ups und Timeline.
@@ -36,6 +36,10 @@ Das große Bild auf der Startseite ist `src/bilder/start.jpg`. Ohne diese Datei 
 Die Reihenfolge unter `stationen` ist zugleich die Route auf der Karte. Ein Ort darf mehrfach vorkommen.
 
 Timeline, Karte, „Bilder nach Themen“ und „Bilder nach Reisen“ aktualisieren sich selbst.
+
+## Detailkarte
+
+Über der Karte lässt sich zwischen „Übersicht“ und „Städte und Straßen“ umschalten. Städte und Straßennummern stehen in `src/data/staedte.mjs`, Straßen und Flüsse in `src/data/kartendetails.json` (Natural Earth, gemeinfrei). Namen erscheinen nur, wo Platz ist, beim Vergrößern kommen weitere dazu.
 
 ## Pop-ups der Karte
 

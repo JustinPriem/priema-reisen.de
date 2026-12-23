@@ -21,16 +21,16 @@ const { reisen, bilder, ortNach } = await ladeDaten();
         </svg>
         <article>
           <h3><a href={intern(`/reisen/${r.id}/`)}>{r.data.titel}</a></h3>
-          <p class="leise">{r.data.zeitraum}</p>
+          {r.data.zeitraum !== r.data.start && <p class="leise">{r.data.zeitraum}</p>}
           <p class="kurz">{r.data.kurz}</p>
           <div class:list={['bilder', { leer: !fotos.length }]}>
             {fotos.length
               ? fotos.map((b) => <Foto bild={b} gruppe={`timeline-${r.id}`} />)
               : <Platzhalter text="Fotos dieser Reise folgen." />}
           </div>
-          <p class="stationen"><strong>Stationen:</strong> {r.data.stationen.map((s, i) => (
+          {r.data.stationen.length > 0 && <p class="stationen"><strong>Stationen:</strong> {r.data.stationen.map((s, i) => (
             <>{i > 0 && ', '}<a href={intern(`/#ort-${s.ort}`)}>{ortNach.get(s.ort)!.data.name}</a></>
-          ))}</p>
+          ))}</p>}
           <a class="knopf" href={intern(`/reisen/${r.id}/`)}>Reise ansehen</a>
         </article>
       </li>
@@ -42,8 +42,8 @@ const { reisen, bilder, ortNach } = await ladeDaten();
       <path d="M50 16C48 45 20 50 8 92M50 16C50 50 38 60 34 96M50 16C52 50 62 60 64 97M50 16C54 42 82 52 93 90" />
     </svg>
     <article>
-      <h3>Und davor?</h3>
-      <p class="kurz">2026 war bereits der sechste Roadtrip durch Afrika. Die früheren Reisen tragen wir hier noch nach.</p>
+      <h3>So fing alles an</h3>
+      <p class="kurz">2019 war der erste von bisher sechs Roadtrips durch Afrika.</p>
     </article>
   </li>
 </ol>

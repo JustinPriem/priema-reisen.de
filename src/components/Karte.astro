@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { ladeDaten } from '../lib/daten';
 import { FARBEN } from '../lib/farben.mjs';
 import { BREITE, HOEHE } from '../lib/karte.mjs';
+import { STAEDTE, STRASSEN } from '../data/staedte.mjs';
 import OrtFenster from './OrtFenster.astro';
 
 const { orte, reisen, aufenthalte, ortNach } = await ladeDaten();
@@ -30,6 +31,22 @@ const finger = [
   [[22.4, -18.82], [22.45, -19.15], [22.55, -19.5], [22.75, -19.85], [22.85, -20.15]],
 ].map(linie);
 
+// Detailkarte: echte Straßen und Flüsse
+const daten = JSON.parse(readFileSync('src/data/kartendetails.json', 'utf8'));
+const feinpfad = geoPath(projektion).digits(2);
+const linien = (coordinates: number[][][]) => feinpfad({ type: 'MultiLineString', coordinates } as any)!;
+const strassenpunkte: number[][] = [...daten.hauptstrassen, ...daten.nebenstrassen].flat();
+const aufKarte = (lon: number, lat: number) => projektion([lon, lat])!.map((n) => Math.round(n * 100) / 100);
+const details = [
+  ...STAEDTE.map(({ lon, lat, ...stadt }) => ({ ...stadt, art: 'stadt', p: aufKarte(lon, lat) })),
+  ...STRASSEN.map(({ name, lon, lat }) => {
+    const weit = ([a, b]: number[]) => Math.hypot(a - lon, b - lat);
+    const [a, b] = strassenpunkte.reduce((n, q) => (weit(q) < weit(n) ? q : n));
+    if (weit([a, b]) > 0.6) throw new Error(`Bei der Straßennummer ${name} (${lon}, ${lat}) liegt keine Straße.`);
+    return { name, art: 'strasse', p: aufKarte(a, b) };
+  }),
+];
+
 const beschriftung = [
   { name: 'Namibia', lon: 16.4, lat: -23.7 },
   { name: 'Botswana', lon: 23.6, lat: -22.75 },
@@ -48,7 +65,8 @@ const besucht = orte
     return { ...o, x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100, stopps: aufenthalte(o.id) };
   })
   .filter((o) => o.stopps.length > 0);
-const reiseListe = reisen.map((r) => ({
+// Reisen ohne eingetragene Orte haben auf der Karte noch nichts zu zeigen.
+const reiseListe = reisen.filter((r) => r.data.stationen.length > 0).map((r) => ({
   id: r.id,
   jahr: r.data.start.slice(0, 4),
   titel: r.data.titel,
@@ -62,19 +80,32 @@ const reiseListe = reisen.map((r) => ({
     <button type="button" id={`route-${r.id}`} data-filter={r.id} data-stationen={r.orte.map((o) => o.id).join(' ')} data-farbe={r.farbe} aria-pressed="false"><i style={`background:${r.farbe}`}></i>{r.jahr}: {r.titel}</button>
   ))}
 </div>
+<div class="ansicht" role="group" aria-label="Kartenansicht">
+  <button type="button" data-ansicht="einfach" aria-pressed="true">Übersicht</button>
+  <button type="button" data-ansicht="detail" aria-pressed="false">Städte und Straßen</button>
+</div>
 <p class="hinweis leise" data-hinweis hidden>Die Linie verbindet die Stationen der Reihe nach. Sie zeigt nicht den genauen Straßenverlauf.</p>
-<div class="karte" data-karte data-punkte={JSON.stringify(besucht.map(({ id, x, y, data, stopps }) => ({ id, x, y, name: data.name, reisen: [...new Set(stopps.map((s) => s.reise.id))] })))}>
+<div class="karte" data-karte data-details={JSON.stringify(details)} data-punkte={JSON.stringify(besucht.map(({ id, x, y, data, stopps }) => ({ id, x, y, name: data.name, reisen: [...new Set(stopps.map((s) => s.reise.id))] })))}>
   <div class="flaeche" style={`aspect-ratio:${BREITE}/${HOEHE}`}>
     <svg viewBox={`0 0 ${BREITE} ${HOEHE}`} aria-hidden="true">
       <g data-ebene>
         {laender.map((l: any) => <path d={l.d} class={l.art} />)}
-        {finger.map((d) => <path d={d} class="wasser fein" />)}
-        <path d={okavango} class="wasser" />
+        <g class="nur-einfach">
+          {finger.map((d) => <path d={d} class="wasser fein" />)}
+          <path d={okavango} class="wasser" />
+        </g>
+        <g class="nur-detail">
+          <path d={linien(daten.fluesse)} class="wasser fein" />
+          <path d={linien(daten.nebenstrassen)} class="neben" />
+          <path d={linien(daten.hauptstrassen)} class="haupt rand" />
+          <path d={linien(daten.hauptstrassen)} class="haupt" />
+        </g>
       </g>
     </svg>
     <div class="laendernamen" aria-hidden="true">
       {beschriftung.map((b) => <span class:list={{ klein: b.klein }} data-x={b.x} data-y={b.y} style={`left:${b.x / BREITE * 100}%;top:${b.y / HOEHE * 100}%`}>{b.name}</span>)}
     </div>
+    <div class="details" data-detailnamen aria-hidden="true"></div>
     <svg class="route" data-route aria-hidden="true"><path class="saum" pathLength="1" /><path class="linie" pathLength="1" /><g></g></svg>
     <div class="marker" data-marker></div>
     <div class="zoom">
@@ -95,6 +126,32 @@ const reiseListe = reisen.map((r) => ({
 {besucht.map((o) => <OrtFenster ort={o} stopps={o.stopps} />)}
 
 <style>
+  .ansicht { display: inline-flex; margin-top: 1rem; padding: 0.25rem; border-radius: 0.4rem; background: var(--rinde); }
+  .ansicht button { min-height: 2.75rem; padding: 0.35rem 1.1rem; border: 0; border-radius: 0.25rem; background: none; }
+  .ansicht button:hover { color: var(--sonne); }
+  .ansicht [aria-pressed='true'], .ansicht [aria-pressed='true']:hover { background: var(--sonne); color: var(--text); font-weight: 600; }
+  .nur-detail, .detail .nur-einfach { display: none; }
+  .detail .nur-detail { display: inline; }
+  .detail .namibia { fill: #f0bd84; }
+  .detail .botswana { fill: #f6deb0; }
+  .haupt, .neben { fill: none; stroke-linecap: round; }
+  .haupt { stroke: #fff6e0; stroke-width: 2; }
+  .haupt.rand { stroke: #9c4a22; stroke-width: 4; }
+  .neben { stroke: #b87a4b; stroke-width: 1; }
+  .detail .laendernamen span { opacity: 0.55; }
+  .details :global(span) { position: absolute; width: 0; height: 0; font-size: 0.8125rem; font-weight: 600; line-height: 1.15; color: #3a2016; pointer-events: none; }
+  .details :global(b) { position: absolute; font-weight: inherit; white-space: nowrap; padding: 0 0.25rem; border-radius: 0.2rem; background: rgb(252 236 208 / 0.85); }
+  .details :global(.stadt::before) { content: ''; position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border: 2px solid #3a2016; border-radius: 50%; background: #fff; }
+  .details :global(.haupt::before) { border-radius: 0; background: #3a2016; }
+  .details :global(.haupt b) { font-size: 0.95rem; font-weight: 750; }
+  .details :global(.aussen) { color: #f3d9b4; }
+  .details :global(.aussen b) { background: rgb(75 45 32 / 0.85); }
+  .details :global(.aussen::before) { border-color: #f3d9b4; background: #4b2d20; }
+  .details :global([data-seite='rechts'] b) { left: 8px; translate: 0 -50%; }
+  .details :global([data-seite='links'] b) { right: 8px; translate: 0 -50%; }
+  .details :global([data-seite='oben'] b) { bottom: 6px; translate: -50% 0; }
+  .details :global([data-seite='unten'] b) { top: 6px; translate: -50% 0; }
+  .details :global(.strasse b) { left: 0; top: 0; translate: -50% -50%; padding: 0.1rem 0.3rem; border-radius: 0.2rem; background: #9c4a22; color: #fff; font-size: 0.75rem; }
   .karte { display: grid; grid-template-columns: minmax(0, 1fr) 16rem; gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; margin-top: 1.25rem; }
   .legende { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2rem; }
   .legende button { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding: 0.4rem 1rem; border: 2px solid #8a5f45; border-radius: 0.3rem; background: none; text-align: left; line-height: 1.25; }
@@ -176,6 +233,10 @@ const reiseListe = reisen.map((r) => ({
   const reisejahr = new Map([...filter].map((f) => [f.dataset.filter!, f.textContent!.trim().slice(0, 4)]));
   const routenbild = karte.querySelector<SVGSVGElement>('[data-route]')!;
   const hinweis = document.querySelector<HTMLElement>('[data-hinweis]')!;
+  interface Detail { name: string; art: 'stadt' | 'strasse'; p: [number, number]; ab?: number; ort?: string; haupt?: boolean; aussen?: boolean }
+  const details: Detail[] = JSON.parse(karte.dataset.details!);
+  const detailnamen = karte.querySelector<HTMLElement>('[data-detailnamen]')!;
+  const ansichten = document.querySelectorAll<HTMLButtonElement>('[data-ansicht]');
   let punkte = allePunkte;
   let stationen: Punkt[] = [];
 
@@ -213,6 +274,33 @@ const reiseListe = reisen.map((r) => ({
       });
       if (!passt) knopf.dataset.seite = '';
     }
+    return belegt;
+  }
+
+  /** Städte und Straßennummern: nur was neben den Reisezielen noch Platz hat, Wichtiges zuerst. */
+  function zeichneDetails(belegt: DOMRect[]) {
+    detailnamen.replaceChildren();
+    if (!karte.classList.contains('detail')) return;
+    const rahmen = flaeche.getBoundingClientRect();
+    for (const d of details) {
+      if (sicht.k < (d.ab ?? 1) || (d.ort && marker.querySelector(`[data-ort="${d.ort}"]`))) continue;
+      const el = document.createElement('span');
+      const text = document.createElement('b');
+      el.className = [d.art, d.haupt && 'haupt', d.aussen && 'aussen'].filter(Boolean).join(' ');
+      text.textContent = d.name;
+      el.append(text);
+      platziere(el, ...d.p);
+      detailnamen.append(el);
+      const passt = (d.art === 'stadt' ? ['rechts', 'links', 'oben', 'unten'] : ['mitte']).some((seite) => {
+        el.dataset.seite = seite;
+        const r = text.getBoundingClientRect();
+        const frei = r.left > rahmen.left && r.right < rahmen.right && r.top > rahmen.top && r.bottom < rahmen.bottom
+          && !belegt.some((b) => r.left < b.right + 3 && r.right > b.left - 3 && r.top < b.bottom && r.bottom > b.top);
+        if (frei) belegt.push(r);
+        return frei;
+      });
+      if (!passt) el.remove();
+    }
   }
 
   function zeichne() {
@@ -249,7 +337,7 @@ const reiseListe = reisen.map((r) => ({
     });
     zeichneRoute();
     marker.replaceChildren(...knoepfe);
-    beschrifte(knoepfe);
+    zeichneDetails(beschrifte(knoepfe));
     zoomKnoepfe.forEach((k) => {
       const f = Number(k.dataset.zoom);
       k.disabled = f > 1 ? sicht.k >= MAX_ZOOM : sicht.k <= 1;
@@ -264,6 +352,12 @@ const reiseListe = reisen.map((r) => ({
   zoomKnoepfe.forEach((k) => k.addEventListener('click', () => {
     const f = Number(k.dataset.zoom);
     setze(f ? zoomen(sicht, f) : { ...START });
+  }));
+
+  ansichten.forEach((a) => a.addEventListener('click', () => {
+    ansichten.forEach((b) => b.setAttribute('aria-pressed', String(a === b)));
+    karte.classList.toggle('detail', a.dataset.ansicht === 'detail');
+    zeichne();
   }));
 
   // Auswahl eines Urlaubs: nur dessen Orte zeigen und passend heranzoomen.
