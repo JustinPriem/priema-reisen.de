@@ -30,3 +30,16 @@ export function bildAusPfad(pfad) {
 
 /** Anzahl für die Karten auf der Startseite. */
 export const bildzahl = (n) => (n === 0 ? 'Fotos folgen' : n === 1 ? '1 Bild' : `${n} Bilder`);
+
+/** Teilt Bilder in Reihen: das erste groß, danach zwei oder drei nebeneinander, nie eins allein am Ende. */
+export function reihen(bilder) {
+  if (bilder.length < 3) return bilder.length ? [bilder] : [];
+  const ergebnis = [bilder.slice(0, 1)];
+  for (let i = 1; i < bilder.length; ) {
+    const rest = bilder.length - i;
+    const anzahl = rest === 2 || rest === 4 ? 2 : 3;
+    ergebnis.push(bilder.slice(i, i + anzahl));
+    i += anzahl;
+  }
+  return ergebnis;
+}

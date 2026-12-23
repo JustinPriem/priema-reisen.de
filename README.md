@@ -37,6 +37,15 @@ Die Reihenfolge unter `stationen` ist zugleich die Route auf der Karte. Ein Ort 
 
 Timeline, Karte, „Bilder nach Themen“ und „Bilder nach Reisen“ aktualisieren sich selbst.
 
+## Pop-ups der Karte
+
+Jeder Ort hat ein eigenes Pop-up. Es füllt sich aus diesen Angaben:
+
+- **Kurzinfo zum Ort:** `info` in `src/content/orte.json`.
+- **Text zum Aufenthalt:** `text` bei der Station in der `index.md` der Reise. Für mehrere Absätze `text: |` schreiben und den Text eingerückt darunter setzen.
+- **Video:** `video` bei der Station, die Kennung muss auch oben unter `videos` stehen.
+- **Fotos:** aus dem Ordner `bilder/<ort>/`. Das erste Foto erscheint groß, ab zwei Fotos ist es auch das Titelbild.
+
 ## Bewegung
 
 Startbild, Geländewagen und Routen bewegen sich, außer das Gerät des Besuchers wünscht reduzierte Bewegung. Der Knopf unten rechts im Startbild schaltet alles an oder aus. Die Zeltfarbe des Wagens folgt der `farbe` der Reise.
