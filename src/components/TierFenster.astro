@@ -4,11 +4,15 @@ import type { Tier } from '../lib/daten';
 import { trennbar } from '../lib/tiere.mjs';
 import { FARBEN } from '../lib/farben.mjs';
 import Foto from './Foto.astro';
+import Ton from './Ton.astro';
 
-interface Props { tier: Tier }
-const { tier } = Astro.props;
+interface Props { tier: Tier; ortsname: (id: string) => string }
+const { tier, ortsname } = Astro.props;
 const [erstes, ...weitere] = tier.bilder;
 const jahre = [...new Set(tier.reisen.map((r) => r.data.start.slice(0, 4)))].reverse();
+const orte = [...new Set(tier.fundorte.map((f) => f.ort))];
+// Ort unbekannt: wenigstens die Reise zeigen, sofern sie auf der Karte ist.
+const nurReise = orte.length === 0 ? tier.reisen.find((r) => tier.ohneOrt.includes(r.id) && r.data.stationen.length > 0) : undefined;
 ---
 <dialog class="tier" id={`tier-${tier.id}`} aria-labelledby={`tiername-${tier.id}`}>
   <button class="schliessen" type="button" data-zu aria-label="Schließen">×</button>
@@ -30,6 +34,19 @@ const jahre = [...new Set(tier.reisen.map((r) => r.data.start.slice(0, 4)))].rev
         {tier.reisen.map((r) => <li><a href={intern(`/reisen/${r.id}/`)} style={`--farbe:${FARBEN[r.data.farbe]}`}>{r.data.titel}</a></li>)}
       </ul>
     )}
+    {orte.length > 0 && (
+      <>
+        <p>Gesehen {orte.length > 1 ? 'an diesen Orten' : 'hier'}: {orte.map(ortsname).join(', ')}</p>
+        <a class="knopf" href={intern(`/#fundorte-${tier.id}`)}>Auf der Karte zeigen</a>
+      </>
+    )}
+    {nurReise && (
+      <>
+        <p>Der genaue Ort ist nicht bekannt.</p>
+        <a class="knopf" href={intern(`/#route-${nurReise.id}`)}>Reise auf der Karte zeigen</a>
+      </>
+    )}
+    {erstes?.ton && <Ton src={erstes.ton} titel="Die Geschichte zum Bild" />}
     {tier.gesehen && !erstes && <p class="leise">Ein eigenes Foto folgt.</p>}
     {weitere.length > 0 && (
       <div class="weitere">{weitere.map((b) => <Foto bild={b} gruppe={`tier-${tier.id}`} sizes="9rem" />)}</div>

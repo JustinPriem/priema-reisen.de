@@ -35,6 +35,36 @@ Alle Arten stehen in `src/content/tiere.json`, jede mit einer `id` wie `loewe`. 
 
 Nashornfotos gehören in den Ordner `unterwegs`, damit kein Fundort erscheint. Sonst bricht der Bau mit einem Hinweis ab. Neue Arten brauchen eine Silhouette in `public/tiere/<id>.webp` und einen Eintrag in `src/data/silhouetten.json`. Die Abzeichen stehen in `src/lib/tiere.mjs`.
 
+### Fundorte auf der Karte
+
+Der Ort ist freiwillig. Er ergibt sich aus dem Ortsordner des Fotos oder aus `tiere` bei einer Station:
+
+```yaml
+stationen:
+  - ort: khwai
+    tiere: [wildhund, letschwe]
+```
+
+Wisst ihr den Ort nicht mehr, kommt das Foto in den Ordner `unterwegs` oder das Tier in die Liste `tiere` der ganzen Reise. Dann erscheint nur die Reise. Nashörner nie bei einer Station eintragen, sie haben auf der Karte keinen Fundort.
+
+## Sprachnachrichten
+
+Bis eine Aufnahme da ist, erscheint ein Platzhalter. Es gibt drei Plätze:
+
+| Aufnahme zu | Ablage in `src/content/reisen/<reise>/` |
+|---|---|
+| ganzer Reise | `ton/reise.m4a` |
+| einem Aufenthalt | `ton/<ort>.m4a`, zum Beispiel `ton/khwai.m4a` |
+| einem Foto | neben dem Foto mit genau demselben Namen: `bilder/khwai/wildlife-Löwin +loewe.m4a` |
+
+Erlaubt sind M4A und MP3. **Jede Aufnahme vorher umwandeln:** Handys schreiben oft den Aufnahmeort in die Datei, und das Repository ist öffentlich. Dieser Befehl entfernt die Angaben, verkleinert die Datei und wandelt auch WhatsApp-Sprachnachrichten um:
+
+```powershell
+ffmpeg -i "Aufnahme.ogg" -map 0:a:0 -map_metadata -1 -ac 1 -c:a aac -b:a 64k "khwai.m4a"
+```
+
+`npm test` meldet Aufnahmen, die noch solche Angaben enthalten.
+
 ## Neue Reise
 
 1. Ordner `src/content/reisen/<jahr>-<name>/` anlegen und eine `index.md` aus einer anderen Reise hineinkopieren.

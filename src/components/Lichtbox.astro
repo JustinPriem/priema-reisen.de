@@ -1,5 +1,9 @@
+---
+import Ton from './Ton.astro';
+---
 <dialog id="lichtbox" aria-label="Bildansicht">
   <figure><img alt="" /><figcaption></figcaption></figure>
+  <div class="hoerleiste" hidden><Ton src="#" titel="Die Geschichte zum Bild" /></div>
   <div class="leiste">
     <button type="button" data-weiter="-1">Zurück</button>
     <button type="button" data-weiter="1">Weiter</button>
@@ -8,11 +12,13 @@
 </dialog>
 <style>
   dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #1f110c; color: #fff; }
-  dialog[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+  dialog[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; }
   figure { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
   img { width: 100%; height: 100%; object-fit: contain; }
   figcaption { padding: 0.75rem 1rem 0; text-align: center; }
-  .leiste { display: flex; justify-content: center; gap: 0.5rem; padding: 0.75rem; }
+  .hoerleiste { grid-row: 2; display: flex; justify-content: center; padding: 0.75rem 0.75rem 0; }
+  .hoerleiste[hidden] { display: none; }
+  .leiste { grid-row: 3; display: flex; justify-content: center; gap: 0.5rem; padding: 0.75rem; }
   .leiste button { min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid #b48a68; border-radius: 0.3rem; background: none; }
   .leiste button:hover { background: var(--rinde); }
   .leiste button[hidden] { display: none; }
@@ -22,12 +28,17 @@
   const img = box.querySelector('img')!;
   const text = box.querySelector('figcaption')!;
   const pfeile = box.querySelectorAll<HTMLElement>('[data-weiter]');
+  const hoerleiste = box.querySelector<HTMLElement>('.hoerleiste')!;
+  const spieler = hoerleiste.querySelector<HTMLElement>('[data-ton]')!;
   let reihe: HTMLElement[] = [];
   let nr = 0;
 
   function zeige(i: number) {
     nr = (i + reihe.length) % reihe.length;
-    const { gross, alt, text: unterschrift } = reihe[nr].dataset;
+    const { gross, alt, text: unterschrift, fototon } = reihe[nr].dataset;
+    document.dispatchEvent(new Event('tonstopp'));
+    hoerleiste.hidden = !fototon;
+    spieler.dataset.ton = fototon ?? '';
     img.src = gross!;
     img.alt = alt ?? '';
     text.textContent = `${unterschrift} (${nr + 1} von ${reihe.length})`;
@@ -46,13 +57,15 @@
     if ('zu' in ziel.dataset) box.close();
   });
   box.addEventListener('keydown', (e) => {
+    if ((e.target as Element).matches('input')) return;
     if (e.key === 'ArrowRight') zeige(nr + 1);
     if (e.key === 'ArrowLeft') zeige(nr - 1);
   });
   box.addEventListener('close', () => reihe[nr]?.focus());
-  let startX = 0;
-  box.addEventListener('touchstart', (e) => (startX = e.changedTouches[0].clientX), { passive: true });
+  let startX: number | null = 0;
+  box.addEventListener('touchstart', (e) => (startX = (e.target as Element).closest('.hoerleiste') ? null : e.changedTouches[0].clientX), { passive: true });
   box.addEventListener('touchend', (e) => {
+    if (startX === null) return;
     const weg = e.changedTouches[0].clientX - startX;
     if (Math.abs(weg) > 60) zeige(nr + (weg < 0 ? 1 : -1));
   });

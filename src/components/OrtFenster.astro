@@ -7,6 +7,9 @@ import { SAMMLUNGEN, reihen } from '../lib/bilder.mjs';
 import { FARBEN } from '../lib/farben.mjs';
 import Foto from './Foto.astro';
 import Korb from './Korb.astro';
+import Medaille from './Medaille.astro';
+import Ton from './Ton.astro';
+import { trennbar } from '../lib/tiere.mjs';
 import Platzhalter from './Platzhalter.astro';
 import Video from './Video.astro';
 
@@ -46,6 +49,7 @@ const abschnitt = (i: number) => `aufenthalt-${ort.id}-${i}`;
           <p>{s.reise.data.titel}</p>
         </div>
         {s.text && <p class="text">{s.text}</p>}
+        <Ton src={s.ton} titel={`Wir erzählen: ${ort.data.name}`} />
         {s.bilder.length > 0 ? (
           <div class="bilder">
             {reihen(s.bilder).map((reihe) => (
@@ -60,6 +64,14 @@ const abschnitt = (i: number) => `aufenthalt-${ort.id}-${i}`;
           </div>
         ) : (
           <Platzhalter text="Fotos von diesem Aufenthalt folgen." />
+        )}
+        {s.tiere.length > 0 && (
+          <div class="tiere">
+            <h4>Hier gesehen</h4>
+            <div class="medaillen">
+              {s.tiere.map((t) => <a href={intern(`/tiere/#tier-${t.id}`)}><Medaille tier={t} sizes="6rem" /><span>{trennbar(t.name)}</span></a>)}
+            </div>
+          </div>
         )}
         {s.video && <Video {...s.video} />}
         <a class="knopf" href={intern(`/reisen/${s.reise.id}/`)}>Ganze Reise ansehen</a>
@@ -99,6 +111,11 @@ const abschnitt = (i: number) => `aufenthalt-${ort.id}-${i}`;
   .reihe { display: flex; gap: 0.5rem; aspect-ratio: var(--v); max-height: 30rem; width: 100%; }
   .reihe > div { flex: var(--v) 1 0; min-width: 0; }
   .bilder :global(.foto) { height: 100%; border-radius: 0.25rem; }
+  h4 { font-size: 1.15rem; }
+  .medaillen { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: 1rem 0.75rem; margin-top: 0.9rem; }
+  .medaillen a { text-align: center; text-decoration: none; font-weight: 600; font-size: 0.95rem; line-height: 1.25; }
+  .medaillen a:hover { text-decoration: underline; }
+  .medaillen a > span:last-child { display: block; margin-top: 0.5rem; }
   section > .knopf { justify-self: start; }
 
   @media (max-width: 52rem) {

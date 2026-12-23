@@ -8,7 +8,7 @@ import { ladeDaten } from '../../lib/daten';
 import { ABZEICHEN, GRUPPEN, stand, trennbar } from '../../lib/tiere.mjs';
 import quellen from '../../data/silhouetten.json';
 
-const { tiere } = await ladeDaten();
+const { tiere, ortNach } = await ladeDaten();
 const nach = new Map(tiere.map((t) => [t.id, t]));
 const gesehen = new Set(tiere.filter((t) => t.gesehen).map((t) => t.id));
 const abzeichen = ABZEICHEN.map((a) => ({ ...a, ...stand(a, gesehen) }));
@@ -80,7 +80,7 @@ const nachweise = Object.values(Object.groupBy(quellen.filter((q) => q.lizenzUrl
       </details>
     </section>
   </div>
-  {tiere.map((t) => <TierFenster tier={t} />)}
+  {tiere.map((t) => <TierFenster tier={t} ortsname={(id) => ortNach.get(id)!.data.name} />)}
 </Seite>
 <style>
   .tierwelt { background: #123f43; }

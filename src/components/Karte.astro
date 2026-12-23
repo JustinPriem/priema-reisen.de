@@ -8,7 +8,7 @@ import { BREITE, HOEHE } from '../lib/karte.mjs';
 import { STAEDTE, STRASSEN } from '../data/staedte.mjs';
 import OrtFenster from './OrtFenster.astro';
 
-const { orte, reisen, aufenthalte, ortNach } = await ladeDaten();
+const { orte, reisen, aufenthalte, ortNach, tiere } = await ladeDaten();
 const welt = JSON.parse(readFileSync('node_modules/world-atlas/countries-10m.json', 'utf8'));
 
 const projektion = geoMercator().fitExtent(
@@ -63,6 +63,8 @@ const reiseListe = reisen.filter((r) => r.data.stationen.length > 0).map((r) => 
   farbe: FARBEN[r.data.farbe],
   orte: r.data.stationen.map((s) => ortNach.get(s.ort)!),
 }));
+const jahrVon = new Map(reisen.map((r) => [r.id, r.data.start.slice(0, 4)]));
+const gefunden = tiere.filter((t) => t.fundorte.length > 0);
 ---
 <div class="legende" role="group" aria-label="Urlaub auswählen">
   <button type="button" data-filter="" aria-pressed="true">Alle Urlaube</button>
@@ -74,6 +76,17 @@ const reiseListe = reisen.filter((r) => r.data.stationen.length > 0).map((r) => 
   <button type="button" data-ansicht="einfach" aria-pressed="true">Übersicht</button>
   <button type="button" data-ansicht="detail" aria-pressed="false">Städte und Straßen</button>
 </div>
+{gefunden.length > 0 && (
+  <label class="tierwahl">Tier suchen
+    <select data-tierwahl>
+      <option value="">Alle Orte</option>
+      {gefunden.map((t) => (
+        <option id={`fundorte-${t.id}`} value={t.id} data-orte={JSON.stringify(t.fundorte)} data-offen={[...new Set(t.ohneOrt.map((r) => jahrVon.get(r)))].join(', ')}>{t.name}</option>
+      ))}
+    </select>
+  </label>
+)}
+<p class="hinweis" data-fundtext aria-live="polite" hidden></p>
 <p class="hinweis leise" data-hinweis hidden>Die Linie verbindet die Stationen der Reihe nach. Sie zeigt nicht den genauen Straßenverlauf.</p>
 <div class="karte" data-karte data-details={JSON.stringify(details)} data-punkte={JSON.stringify(besucht.map(({ id, x, y, data, stopps }) => ({ id, x, y, name: data.name, reisen: [...new Set(stopps.map((s) => s.reise.id))] })))}>
   <div class="flaeche" style={`aspect-ratio:${BREITE}/${HOEHE}`}>
@@ -116,6 +129,10 @@ const reiseListe = reisen.filter((r) => r.data.stationen.length > 0).map((r) => 
   .ansicht button { min-height: 2.75rem; padding: 0.35rem 1.1rem; border: 0; border-radius: 0.25rem; background: none; }
   .ansicht button:hover { color: var(--sonne); }
   .ansicht [aria-pressed='true'], .ansicht [aria-pressed='true']:hover { background: var(--sonne); color: var(--text); font-weight: 600; }
+  .tierwahl { display: inline-flex; align-items: center; gap: 0.75rem; margin: 1rem 0 0 1rem; font-weight: 600; }
+  .tierwahl select { min-height: 3.25rem; max-width: 15rem; padding: 0.35rem 1rem; border: 2px solid #8a5f45; border-radius: 0.4rem; background: var(--nacht); color: inherit; font: inherit; font-weight: 400; }
+  .tierwahl select:hover { border-color: var(--sonne); }
+  @media (max-width: 40rem) { .tierwahl { display: flex; margin-left: 0; } .tierwahl select { flex: 1; max-width: none; } }
   .nur-detail { display: none; }
   .detail .nur-detail { display: inline; }
   .detail .namibia { fill: #f0bd84; }
@@ -346,9 +363,39 @@ const reiseListe = reisen.filter((r) => r.data.stationen.length > 0).map((r) => 
     zeichne();
   }));
 
+  // Fundorte eines Tieres: nur dessen Orte, in den Farben der Reisen.
+  const tierwahl = document.querySelector<HTMLSelectElement>('[data-tierwahl]');
+  const fundtext = document.querySelector<HTMLElement>('[data-fundtext]')!;
+  const listeneintraege = karte.querySelectorAll<HTMLElement>('.liste li');
+  function waehleTier(id: string) {
+    const wahl = [...(tierwahl?.options ?? [])].find((o) => o.value === id);
+    if (!id || !wahl) { waehle(filter[0]); return; }
+    const funde: { ort: string; reise: string }[] = JSON.parse(wahl.dataset.orte!);
+    waehle(filter[0]);
+    tierwahl!.value = id;
+    filter[0].setAttribute('aria-pressed', 'false');
+    punkte = allePunkte
+      .map((p) => ({ ...p, reisen: funde.filter((f) => f.ort === p.id).map((f) => f.reise) }))
+      .filter((p) => p.reisen.length > 0);
+    listeneintraege.forEach((li) => {
+      const reise = li.closest<HTMLElement>('[data-reise]')!.dataset.reise;
+      const ort = li.querySelector<HTMLElement>('[data-ort]')!.dataset.ort;
+      li.hidden = !funde.some((f) => f.ort === ort && f.reise === reise);
+    });
+    karte.querySelectorAll<HTMLElement>('[data-reise]').forEach((s) => (s.hidden = !s.querySelector('li:not([hidden])')));
+    const offen = wahl.dataset.offen;
+    fundtext.textContent = `${wahl.textContent}: ${punkte.length === 1 ? 'ein Fundort' : `${punkte.length} Fundorte`}.${offen ? ` Auch ${offen} gesehen, der genaue Ort ist nicht bekannt.` : ''}`;
+    fundtext.hidden = false;
+    setze(ausschnitt(punkte, flaeche.clientWidth / BREITE));
+  }
+  tierwahl?.addEventListener('change', () => waehleTier(tierwahl.value));
+
   // Auswahl eines Urlaubs: nur dessen Orte zeigen und passend heranzoomen.
   function waehle(f: HTMLButtonElement) {
     const id = f.dataset.filter!;
+    if (tierwahl) tierwahl.value = '';
+    fundtext.hidden = true;
+    listeneintraege.forEach((li) => (li.hidden = false));
     filter.forEach((g) => g.setAttribute('aria-pressed', String(g === f)));
     karte.querySelectorAll<HTMLElement>('[data-reise]').forEach((s) => (s.hidden = id !== '' && s.dataset.reise !== id));
     punkte = id ? allePunkte.filter((p) => p.reisen.includes(id)).map((p) => ({ ...p, reisen: [id] })) : allePunkte;
@@ -395,6 +442,11 @@ const reiseListe = reisen.filter((r) => r.data.stationen.length > 0).map((r) => 
     const gewaehlt = [...filter].find((f) => f.id && location.hash === `#${f.id}`);
     if (gewaehlt) {
       waehle(gewaehlt);
+      return;
+    }
+    if (location.hash.startsWith('#fundorte-')) {
+      waehleTier(location.hash.slice(10));
+      karte.scrollIntoView({ behavior: 'instant', block: 'center' });
       return;
     }
     if (!location.hash.startsWith('#ort-')) return;

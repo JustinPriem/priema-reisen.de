@@ -7,10 +7,13 @@ const { bild, sizes = '(max-width: 40rem) 90vw, 33vw', gruppe } = Astro.props;
 const gross = await getImage({ src: bild.src, width: Math.min(2000, bild.src.width), format: 'webp' });
 const widths = [400, 800, 1200].filter((w) => w < bild.src.width);
 ---
-<button class="foto" type="button" data-foto={gruppe} data-gross={gross.src} data-text={bild.unterschrift} data-alt={bild.alt} aria-label={`Bild vergrößern: ${bild.alt}`}>
+<button class="foto" type="button" data-foto={gruppe} data-gross={gross.src} data-text={bild.unterschrift} data-fototon={bild.ton} data-alt={bild.alt} aria-label={`Bild vergrößern${bild.ton ? ' und anhören' : ''}: ${bild.alt}`}>
   <Image src={bild.src} alt="" widths={widths.length ? widths : [bild.src.width]} sizes={sizes} />
+  {bild.ton && <span class="hoeren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9zm11.5-1.2v8.4a5 5 0 0 0 0-8.4zm0-4.3v2.1a7 7 0 0 1 0 12.8v2.1a9 9 0 0 0 0-17z" /></svg></span>}
 </button>
 <style>
-  .foto { display: block; width: 100%; padding: 0; border: 0; background: var(--rinde); overflow: hidden; }
+  .foto { position: relative; display: block; width: 100%; padding: 0; border: 0; background: var(--rinde); overflow: hidden; }
   .foto img { width: 100%; height: 100%; object-fit: cover; }
+  .hoeren { position: absolute; left: 0.6rem; bottom: 0.6rem; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--sonne); color: var(--nacht); }
+  .hoeren svg { width: 1.4rem; fill: currentColor; }
 </style>

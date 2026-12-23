@@ -16,7 +16,7 @@ test('alle internen Links und Bilder führen zu vorhandenen Dateien und Sprungzi
   const fehlt = [];
   for (const seite of globSync('dist/**/*.html')) {
     const html = readFileSync(seite, 'utf8');
-    const ziele = [...html.matchAll(/\s(?:href|src|data-gross)="([^"]+)"/g)].map((m) => m[1]);
+    const ziele = [...html.matchAll(/\s(?:href|src|data-gross|data-ton|data-fototon)="([^"]+)"/g)].map((m) => m[1]);
     for (const m of html.matchAll(/srcset="([^"]+)"/g)) ziele.push(...m[1].split(/,\s+/).map((t) => t.replace(/\s+\d+w$/, '')));
     for (const ziel of ziele.filter((z) => z.startsWith('/'))) {
       if (!ziel.startsWith(`${basis}/`)) { fehlt.push(`${seite}: ${ziel} ohne Basispfad`); continue; }
@@ -26,4 +26,13 @@ test('alle internen Links und Bilder führen zu vorhandenen Dateien und Sprungzi
     }
   }
   assert.deepEqual(fehlt, []);
+});
+
+test('keine Sprachnachricht verrät Titel oder Aufnahmeort', () => {
+  const verdaechtig = ['©nam', '©xyz', 'TIT2', 'TXXX', 'loci'].map((t) => Buffer.from(t, 'latin1'));
+  const funde = globSync('src/content/reisen/**/*.{mp3,m4a,MP3,M4A}').filter((d) => {
+    const inhalt = readFileSync(d);
+    return verdaechtig.some((v) => inhalt.includes(v));
+  });
+  assert.deepEqual(funde, [], 'Bitte mit dem ffmpeg-Befehl aus der README umwandeln');
 });

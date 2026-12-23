@@ -4,6 +4,7 @@ import { render } from 'astro:content';
 import Seite from '../../layouts/Seite.astro';
 import Foto from '../../components/Foto.astro';
 import Platzhalter from '../../components/Platzhalter.astro';
+import Ton from '../../components/Ton.astro';
 import Video from '../../components/Video.astro';
 import { ladeDaten } from '../../lib/daten';
 import { FARBEN } from '../../lib/farben.mjs';
@@ -14,7 +15,7 @@ export async function getStaticPaths() {
   return reisen.map((reise, i) => ({ params: { reise: reise.id }, props: { reise, neuer: reisen[i - 1], aelter: reisen[i + 1] } }));
 }
 const { reise, neuer, aelter } = Astro.props;
-const { ortNach, bilder } = await ladeDaten();
+const { ortNach, bilder, aufenthalte, reiseTon } = await ladeDaten();
 const { Content } = await render(reise);
 const eigene = bilder.filter((b) => b.reise === reise.id);
 const unterwegs = eigene.filter((b) => b.ort === UNTERWEGS);
@@ -27,6 +28,7 @@ const d = reise.data;
     <p class="kurz">{d.kurz}</p>
   </div>
   {reise.body?.trim() && <div class="abschnitt bericht"><Content /></div>}
+  <div class="abschnitt erzaehlt"><Ton src={reiseTon(reise.id)} titel={`Wir erzählen: ${d.titel}`} /></div>
   <section class="abschnitt">
     <h2>Stationen</h2>
     {d.stationen.length === 0 && <div class="offen"><Platzhalter text="Die Stationen dieser Reise folgen." /></div>}
@@ -34,6 +36,7 @@ const d = reise.data;
     <ol>
       {d.stationen.map((s) => {
         const ort = ortNach.get(s.ort)!;
+        const ton = aufenthalte(s.ort).find((a) => a.reise.id === reise.id)?.ton;
         const fotos = eigene.filter((b) => b.ort === s.ort);
         return (
           <li>
@@ -41,6 +44,7 @@ const d = reise.data;
               <h3>{ort.data.name}</h3>
               <p class="leise">{ort.data.land}</p>
               {s.text && <p class="text">{s.text}</p>}
+              {ton && <div class="ortston"><Ton src={ton} titel={`Wir erzählen: ${ort.data.name}`} /></div>}
               <a href={intern(`/#ort-${s.ort}`)}>Auf der Karte zeigen</a>
             </div>
             {fotos.length ? (
@@ -75,6 +79,9 @@ const d = reise.data;
   .kurz { max-width: 36rem; margin-top: 0.5rem; font-size: 1.2rem; }
   .bericht { max-width: calc(42rem + var(--rand) * 2); padding-bottom: 0; }
   .bericht :global(p + p) { margin-top: 1rem; }
+  .erzaehlt { padding-bottom: 0; }
+  .erzaehlt :global(.ton), .ortston :global(.ton) { background: var(--palme); }
+  .ortston { margin: 0.8rem 0; }
   .offen { max-width: 40rem; margin-top: 2rem; }
   ol { margin-top: 2.5rem; display: grid; gap: clamp(2.5rem, 5vw, 4rem); }
   li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(1rem, 4vw, 3.5rem); }

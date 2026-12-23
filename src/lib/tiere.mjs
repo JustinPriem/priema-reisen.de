@@ -33,3 +33,26 @@ const WORTTEILE = /(?<=\p{L}{3})(?<!Schab)(?=(?:nashorn|hyäne|schakal|männchen
 
 /** Setzt weiche Trennstellen, damit lange Tiernamen am Handy sinnvoll umbrechen. */
 export const trennbar = (name) => name.replace(WORTTEILE, '\u00AD').replace('Afrikanische', 'Afrika\u00ADnische');
+
+/**
+ * Wo wurde ein Tier gesehen? `orte` sind belegte Fundorte, `ohneOrt` Reisen, bei denen der Ort offen ist.
+ * reisen: [{ id, tiere, stationen: [{ ort, tiere }] }], bilder: [{ reise, ort, tiere }]
+ */
+export function fundorte(tier, reisen, bilder, unterwegs = 'unterwegs') {
+  const orte = [];
+  const ohneOrt = [];
+  if (tier.geheim) return { orte, ohneOrt };
+  for (const r of reisen) {
+    const fotos = bilder.filter((b) => b.reise === r.id && b.tiere.includes(tier.id));
+    const hier = new Set([
+      ...r.stationen.filter((s) => s.tiere.includes(tier.id)).map((s) => s.ort),
+      ...fotos.map((b) => b.ort).filter((o) => o !== unterwegs),
+    ]);
+    // Hatte die Reise nur eine Station, steht der Ort auch ohne weitere Angabe fest.
+    const stationen = new Set(r.stationen.map((s) => s.ort));
+    if (!hier.size && r.tiere.includes(tier.id) && stationen.size === 1) hier.add([...stationen][0]);
+    if (hier.size) orte.push(...[...hier].map((ort) => ({ ort, reise: r.id })));
+    else if (fotos.length || r.tiere.includes(tier.id)) ohneOrt.push(r.id);
+  }
+  return { orte, ohneOrt };
+}

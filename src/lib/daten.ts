@@ -2,6 +2,8 @@ import tierdatei from '../content/tiere.json';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { ImageMetadata } from 'astro';
 import { bildAusPfad, UNTERWEGS } from './bilder.mjs';
+import { fundorte } from './tiere.mjs';
+import { GANZE_REISE, ohneEndung, tonAusPfad } from './ton.mjs';
 
 export interface Bild {
   src: ImageMetadata;
@@ -10,6 +12,7 @@ export interface Bild {
   ort: string;
   sammlung?: string;
   tiere: string[];
+  ton?: string;
   unterschrift: string;
 }
 
@@ -20,11 +23,18 @@ export interface Aufenthalt {
   text?: string;
   video?: { id: string; titel: string };
   bilder: Bild[];
+  tiere: Tier[];
+  ton?: string;
 }
 
 const dateien = import.meta.glob<{ default: ImageMetadata }>(
   '/src/content/reisen/*/bilder/**/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP}',
   { eager: true },
+);
+
+const tondateien = import.meta.glob<string>(
+  '/src/content/reisen/*/{ton,bilder/*}/*.{mp3,m4a,ogg,opus,oga,aac,wav,amr,MP3,M4A,OGG,OPUS,AAC,WAV}',
+  { eager: true, query: '?url', import: 'default' },
 );
 
 export async function ladeDaten() {
@@ -41,12 +51,37 @@ export async function ladeDaten() {
       if (!tierNach.has(t)) throw new Error(`Reise "${reise.id}": Das Tier "${t}" fehlt in src/content/tiere.json.`);
     }
     for (const s of reise.data.stationen) {
+      for (const t of s.tiere) {
+        const tier = tierNach.get(t);
+        if (!tier) throw new Error(`Reise "${reise.id}", "${s.ort}": Das Tier "${t}" fehlt in src/content/tiere.json.`);
+        if (tier.data.geheim) {
+          throw new Error(`Reise "${reise.id}", "${s.ort}": "${t}" zum Schutz vor Wilderei bitte nur bei der ganzen Reise eintragen, nicht bei einer Station.`);
+        }
+      }
       if (!ortNach.has(s.ort)) {
         throw new Error(`Reise "${reise.id}": Der Ort "${s.ort}" fehlt in src/content/orte.json.`);
       }
       if (s.video && !reise.data.videos.some((v) => v.id === s.video)) {
         throw new Error(`Reise "${reise.id}": Das Video "${s.video}" bei "${s.ort}" fehlt in der Liste "videos".`);
       }
+    }
+  }
+
+  const tonZuFoto = new Map<string, string>();
+  const tonZuOrt = new Map<string, string>();
+  for (const [pfad, url] of Object.entries(tondateien)) {
+    const t = tonAusPfad(pfad);
+    if (t.foto) {
+      if (!Object.keys(dateien).some((d) => ohneEndung(d) === t.foto)) {
+        throw new Error(`Sprachnachricht "${pfad}": Daneben fehlt ein Foto mit genau demselben Namen.`);
+      }
+      tonZuFoto.set(t.foto, url);
+    } else {
+      const reise = reisen.find((r) => r.id === t.reise);
+      if (!reise || (t.ort !== GANZE_REISE && !reise.data.stationen.some((s) => s.ort === t.ort))) {
+        throw new Error(`Sprachnachricht "${pfad}": "${t.ort}" ist keine Station der Reise. Für die ganze Reise bitte "${GANZE_REISE}" nennen.`);
+      }
+      tonZuOrt.set(`${t.reise}/${t.ort}`, url);
     }
   }
 
@@ -74,6 +109,7 @@ export async function ladeDaten() {
         ort: info.ort,
         sammlung: info.sammlung,
         tiere: info.tiere,
+        ton: tonZuFoto.get(ohneEndung(pfad)),
         unterschrift: `${info.beschreibung ? `${info.beschreibung}. ` : ''}${ortName}, ${reise.data.zeitraum}`,
       };
     });
@@ -87,14 +123,20 @@ export async function ladeDaten() {
           text: s.text,
           video: reise.data.videos.find((v) => v.id === s.video),
           bilder: bilder.filter((b) => b.reise === reise.id && b.ort === ortId),
+          tiere: tiere.filter((t) => t.fundorte.some((f) => f.reise === reise.id && f.ort === ortId)),
+          ton: tonZuOrt.get(`${reise.id}/${ortId}`),
         })),
     );
 
+  const reisedaten = reisen.map((r) => ({ id: r.id, tiere: r.data.tiere, stationen: r.data.stationen }));
   const tiere = tierliste.map((t) => {
     const fotos = bilder.filter((b) => b.tiere.includes(t.id));
-    const auf = reisen.filter((r) => r.data.tiere.includes(t.id) || fotos.some((b) => b.reise === r.id));
-    return { id: t.id, ...t.data, bilder: fotos, reisen: auf, gesehen: t.data.gesehen || auf.length > 0 };
+    const auf = reisen.filter((r) => r.data.tiere.includes(t.id) || r.data.stationen.some((s) => s.tiere.includes(t.id)) || fotos.some((b) => b.reise === r.id));
+    const { orte: gefunden, ohneOrt } = fundorte({ id: t.id, geheim: t.data.geheim }, reisedaten, bilder, UNTERWEGS);
+    return { id: t.id, ...t.data, fundorte: gefunden, ohneOrt, bilder: fotos, reisen: auf, gesehen: t.data.gesehen || auf.length > 0 };
   });
 
-  return { orte, reisen, bilder, ortNach, aufenthalte, tiere };
+  const reiseTon = (reiseId: string) => tonZuOrt.get(`${reiseId}/${GANZE_REISE}`);
+
+  return { reiseTon, orte, reisen, bilder, ortNach, aufenthalte, tiere };
 }
