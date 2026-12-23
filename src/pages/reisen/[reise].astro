@@ -3,7 +3,8 @@ import { intern } from '../../lib/intern';
 import { render } from 'astro:content';
 import Seite from '../../layouts/Seite.astro';
 import Foto from '../../components/Foto.astro';
-import Platzhalter from '../../components/Platzhalter.astro';
+import MotivReihe from '../../components/MotivReihe.astro';
+import { motivwahl, reisemotive } from '../../lib/motive.mjs';
 import Ton from '../../components/Ton.astro';
 import Video from '../../components/Video.astro';
 import { ladeDaten } from '../../lib/daten';
@@ -31,7 +32,7 @@ const d = reise.data;
   <div class="abschnitt erzaehlt"><Ton src={reiseTon(reise.id)} titel={`Wir erzählen: ${d.titel}`} /></div>
   <section class="abschnitt">
     <h2>Stationen</h2>
-    {d.stationen.length === 0 && <div class="offen"><Platzhalter text="Die Stationen dieser Reise folgen." /></div>}
+    {d.stationen.length === 0 && <div class="offen"><MotivReihe motive={reisemotive(reise, ortNach)} text="Die Stationen dieser Reise folgen. Bis dahin gibt es Symbolbilder." /></div>}
     {d.stationen.length > 1 && <p class="zur-route"><a class="knopf" href={intern(`/#route-${reise.id}`)}>Route auf der Karte ansehen</a></p>}
     <ol>
       {d.stationen.map((s) => {
@@ -49,7 +50,7 @@ const d = reise.data;
             </div>
             {fotos.length ? (
               <div class="bilder">{fotos.map((b) => <Foto bild={b} gruppe={reise.id} sizes="(max-width: 50rem) 45vw, 30vw" />)}</div>
-            ) : <Platzhalter text={`Fotos folgen: ${ort.data.name}`} />}
+            ) : <MotivReihe motive={motivwahl(`${s.ort}-${reise.id}`, ort.data.motiv ? [ort.data.motiv] : [])} />}
           </li>
         );
       })}
@@ -82,7 +83,7 @@ const d = reise.data;
   .erzaehlt { padding-bottom: 0; }
   .erzaehlt :global(.ton), .ortston :global(.ton) { background: var(--palme); }
   .ortston { margin: 0.8rem 0; }
-  .offen { max-width: 40rem; margin-top: 2rem; }
+  .offen { max-width: 54rem; margin-top: 2rem; }
   ol { margin-top: 2.5rem; display: grid; gap: clamp(2.5rem, 5vw, 4rem); }
   li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(1rem, 4vw, 3.5rem); }
   .zur-route { margin-top: 1.25rem; }

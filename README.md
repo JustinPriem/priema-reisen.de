@@ -25,6 +25,10 @@ Beispiel: `src/content/reisen/2025-caprivi-moremi-chobe/bilder/khwai/wildlife-L�
 
 Das große Bild auf der Startseite ist `src/bilder/start.jpg`. Ohne diese Datei erscheint das gezeichnete Panorama.
 
+### Symbolbilder
+
+Wo Fotos fehlen, erscheinen gezeichnete Symbolbilder. Sie verschwinden von selbst, sobald an der Stelle ein Foto liegt. Welches Motiv zu einem Ort gehört, steht als `motiv` in `src/content/orte.json`, zum Beispiel `"motiv": "delta"`. Die Zeichnungen stehen in `src/lib/motive.mjs`, zur Wahl stehen: `savanne`, `elefanten`, `giraffen`, `voegel`, `duenen`, `camp`, `delta`, `flusspferde`, `krokodil`, `steppe`, `regenzeit`, `piste`, `wasserfall`, `schnellen`, `stadt`, `meteorit`.
+
 ## Tiere freischalten
 
 Alle Arten stehen in `src/content/tiere.json`, jede mit einer `id` wie `loewe`. Ein Tier gilt als gesehen, sobald eines davon zutrifft:

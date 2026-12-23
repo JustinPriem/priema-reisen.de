@@ -1,0 +1,10 @@
+---
+// Gezeichnetes Symbolbild, solange an dieser Stelle ein Foto fehlt.
+import { intern } from '../lib/intern';
+interface Props { name: string; class?: string }
+const { name, class: klasse } = Astro.props;
+---
+<img class:list={['motivbild', klasse]} src={intern(`/motiv/${name}.svg`)} alt="" width="1200" height="800" loading="lazy" />
+<style>
+  .motivbild { width: 100%; height: 100%; object-fit: cover; }
+</style>

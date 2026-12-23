@@ -3,31 +3,32 @@ import { Image } from 'astro:assets';
 import { intern } from '../lib/intern';
 import type { CollectionEntry } from 'astro:content';
 import type { Aufenthalt, Bild } from '../lib/daten';
-import { SAMMLUNGEN, reihen } from '../lib/bilder.mjs';
+import { reihen } from '../lib/bilder.mjs';
 import { FARBEN } from '../lib/farben.mjs';
 import Foto from './Foto.astro';
-import Korb from './Korb.astro';
 import Medaille from './Medaille.astro';
 import Ton from './Ton.astro';
 import { trennbar } from '../lib/tiere.mjs';
-import Platzhalter from './Platzhalter.astro';
+import Motiv from './Motiv.astro';
+import MotivReihe from './MotivReihe.astro';
+import { motivwahl } from '../lib/motive.mjs';
 import Video from './Video.astro';
 
 interface Props { ort: Pick<CollectionEntry<'orte'>, 'id' | 'data'>; stopps: Aufenthalt[] }
 const { ort, stopps } = Astro.props;
 const bilder = stopps.flatMap((s) => s.bilder);
-// Ein einzelnes Foto soll nicht doppelt zu sehen sein, dann bleibt links der Korb.
+// Ein einzelnes Foto soll nicht doppelt zu sehen sein, dann bleibt links das Symbolbild.
 const titelbild = bilder.length > 1 ? bilder[0] : undefined;
-const muster = SAMMLUNGEN[[...ort.id].reduce((s, b) => s + b.charCodeAt(0), 0) % SAMMLUNGEN.length].id;
+const motive = motivwahl(ort.id, ort.data.motiv ? [ort.data.motiv] : []);
 const format = (b: Bild) => b.src.width / b.src.height;
 const abschnitt = (i: number) => `aufenthalt-${ort.id}-${i}`;
 ---
 <dialog class="ort" id={`ort-${ort.id}`} aria-labelledby={`titel-${ort.id}`}>
   <button class="schliessen" type="button" data-zu aria-label="Schließen">×</button>
-  <header class:list={{ mitbild: titelbild }}>
+  <header>
     {titelbild
       ? <Image class="titelbild" src={titelbild.src} alt="" widths={[600, 1000, 1400]} sizes="(max-width: 52rem) 100vw, 31rem" />
-      : <Korb muster={muster} />}
+      : <Motiv class="titelbild" name={motive[0]} />}
     <div class="name">
       <h2 id={`titel-${ort.id}`}>{ort.data.name}</h2>
       <p class="land">{ort.data.land}</p>
@@ -63,7 +64,7 @@ const abschnitt = (i: number) => `aufenthalt-${ort.id}-${i}`;
             ))}
           </div>
         ) : (
-          <Platzhalter text="Fotos von diesem Aufenthalt folgen." />
+          <MotivReihe motive={motivwahl(`${ort.id}-${s.reise.id}`, motive.slice(0, 1), 4).slice(1)} />
         )}
         {s.tiere.length > 0 && (
           <div class="tiere">
@@ -87,11 +88,9 @@ const abschnitt = (i: number) => `aufenthalt-${ort.id}-${i}`;
   .schliessen:hover { background: var(--sonne); }
 
   header { position: relative; isolation: isolate; display: flex; align-items: end; min-height: 0; overflow: hidden; background: var(--nacht); color: var(--palme); }
-  .titelbild { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
-  .mitbild::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 20%, rgb(43 26 20 / 0.88) 62%, var(--nacht)); }
-  header :global(.korb) { position: absolute; z-index: -1; top: -5rem; left: -5rem; width: 27rem; max-width: none; }
+  header :global(.titelbild) { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+  header::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 20%, rgb(43 26 20 / 0.88) 62%, var(--nacht)); }
   .name { width: 100%; padding: clamp(1.25rem, 3vw, 2.25rem); }
-  header:not(.mitbild) .name { padding-top: 5rem; background: linear-gradient(transparent, var(--nacht) 4.5rem); }
   h2 { font-size: clamp(1.55rem, 2.6vw, 2.25rem); overflow-wrap: anywhere; hyphens: auto; }
   .land { margin: 0.5rem 0 0.9rem; color: var(--sonne); font-weight: 600; }
   ul { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.4rem; }
@@ -122,9 +121,7 @@ const abschnitt = (i: number) => `aufenthalt-${ort.id}-${i}`;
     dialog { width: 100vw; height: 100dvh; max-height: none; margin: 0; border-radius: 0; overflow-y: auto; }
     dialog[open] { grid-template: auto auto / minmax(0, 1fr); align-content: start; }
     .schliessen { position: fixed; right: 1rem; }
-    header { min-height: 21rem; }
-    header.mitbild { min-height: 62dvh; }
-    header :global(.korb) { width: 20rem; top: -6rem; left: -4rem; }
+    header { min-height: 62dvh; }
     .aufenthalte { overflow: visible; }
     section:first-child .kopf { margin-right: 0; }
   }

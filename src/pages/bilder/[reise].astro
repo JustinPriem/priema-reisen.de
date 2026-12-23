@@ -2,7 +2,8 @@
 import { intern } from '../../lib/intern';
 import Seite from '../../layouts/Seite.astro';
 import Foto from '../../components/Foto.astro';
-import Platzhalter from '../../components/Platzhalter.astro';
+import MotivReihe from '../../components/MotivReihe.astro';
+import { reisemotive } from '../../lib/motive.mjs';
 import { ladeDaten } from '../../lib/daten';
 import { UNTERWEGS } from '../../lib/bilder.mjs';
 
@@ -23,7 +24,7 @@ const jeOrt = [...new Set([...reise.data.stationen.map((s) => s.ort), UNTERWEGS]
     <h1>{reise.data.titel}</h1>
     <p class="einleitung">Alle Bilder der Reise, {reise.data.zeitraum}</p>
     <p class="zur-reise"><a class="knopf" href={intern(`/reisen/${reise.id}/`)}>Zur Reise</a></p>
-    {jeOrt.length === 0 && <div class="leer"><Platzhalter text="Fotos dieser Reise folgen." /></div>}
+    {jeOrt.length === 0 && <div class="leer"><MotivReihe motive={reisemotive(reise, ortNach, 6)} /></div>}
     {jeOrt.map((g) => (
       <section>
         <h2>{g.name}</h2>

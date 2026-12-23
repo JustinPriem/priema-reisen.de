@@ -2,6 +2,7 @@ import { defineCollection } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { FARBEN } from './lib/farben.mjs';
+import { MOTIVE } from './lib/motive.mjs';
 import { GRUPPEN } from './lib/tiere.mjs';
 
 const orte = defineCollection({
@@ -10,6 +11,8 @@ const orte = defineCollection({
     name: z.string(),
     land: z.enum(['Namibia', 'Botswana', 'Simbabwe']),
     info: z.string(),
+    // Symbolbild, solange Fotos fehlen
+    motiv: z.enum(MOTIVE as [string, ...string[]]).optional(),
     lat: z.number().min(-29).max(-16.5),
     lon: z.number().min(11.5).max(29.5),
   }),

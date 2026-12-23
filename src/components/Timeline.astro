@@ -4,7 +4,8 @@ import { ladeDaten } from '../lib/daten';
 import { FARBEN } from '../lib/farben.mjs';
 import { ABSCHNITT } from '../lib/fluss.mjs';
 import Foto from './Foto.astro';
-import Platzhalter from './Platzhalter.astro';
+import MotivReihe from './MotivReihe.astro';
+import { reisemotive } from '../lib/motive.mjs';
 import Wagen from './Wagen.astro';
 
 const { reisen, bilder, ortNach } = await ladeDaten();
@@ -26,7 +27,7 @@ const { reisen, bilder, ortNach } = await ladeDaten();
           <div class:list={['bilder', { leer: !fotos.length }]}>
             {fotos.length
               ? fotos.map((b) => <Foto bild={b} gruppe={`timeline-${r.id}`} />)
-              : <Platzhalter text="Fotos dieser Reise folgen." />}
+              : <MotivReihe motive={reisemotive(r, ortNach)} />}
           </div>
           {r.data.stationen.length > 0 && <p class="stationen"><strong>Stationen:</strong> {r.data.stationen.map((s, i) => (
             <>{i > 0 && ', '}<a href={intern(`/#ort-${s.ort}`)}>{ortNach.get(s.ort)!.data.name}</a></>

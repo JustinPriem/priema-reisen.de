@@ -2,7 +2,8 @@
 import { intern } from '../../lib/intern';
 import Seite from '../../layouts/Seite.astro';
 import Foto from '../../components/Foto.astro';
-import Platzhalter from '../../components/Platzhalter.astro';
+import MotivReihe from '../../components/MotivReihe.astro';
+import { motiveDerSammlung } from '../../lib/motive.mjs';
 import { ladeDaten } from '../../lib/daten';
 import { SAMMLUNGEN } from '../../lib/bilder.mjs';
 
@@ -19,7 +20,7 @@ const jeReise = reisen
   <div class="abschnitt">
     <h1>{s.name}</h1>
     <p class="einleitung">{s.text}</p>
-    {jeReise.length === 0 && <div class="leer"><Platzhalter text="Fotos für diese Sammlung folgen." /></div>}
+    {jeReise.length === 0 && <div class="leer"><MotivReihe motive={motiveDerSammlung(s.id)} /></div>}
     {jeReise.map((g) => (
       <section>
         <h2><a href={intern(`/reisen/${g.reise.id}/`)}>{g.reise.data.titel}</a></h2>
