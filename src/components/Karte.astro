@@ -21,16 +21,6 @@ const alle = (feature(welt, welt.objects.countries) as any).features;
 const nummern: Record<string, string> = { '516': 'namibia', '072': 'botswana', '716': 'nachbar', '894': 'nachbar', '024': 'nachbar', '710': 'nachbar' };
 const laender = alle.filter((l: any) => nummern[l.id]).map((l: any) => ({ d: pfad(l), art: nummern[l.id] }));
 
-// Vereinfachte Gewässer zur Orientierung
-const linie = (coordinates: number[][]) => pfad({ type: 'LineString', coordinates } as any);
-const okavango = linie([[18.4, -17.39], [19.2, -17.85], [19.8, -17.9], [20.4, -17.88], [21, -17.95], [21.45, -18.03], [21.6, -18.15], [21.75, -18.35], [21.85, -18.55], [22.1, -18.72], [22.4, -18.82]]);
-const finger = [
-  [[22.4, -18.82], [22.75, -18.88], [23.1, -19.02], [23.45, -19.12], [23.8, -19.13]],
-  [[22.4, -18.82], [22.7, -19.0], [23.0, -19.2], [23.3, -19.45], [23.5, -19.65]],
-  [[22.4, -18.82], [22.6, -19.1], [22.85, -19.4], [23.1, -19.7], [23.4, -19.98]],
-  [[22.4, -18.82], [22.45, -19.15], [22.55, -19.5], [22.75, -19.85], [22.85, -20.15]],
-].map(linie);
-
 // Detailkarte: echte Straßen und Flüsse
 const daten = JSON.parse(readFileSync('src/data/kartendetails.json', 'utf8'));
 const feinpfad = geoPath(projektion).digits(2);
@@ -90,10 +80,6 @@ const reiseListe = reisen.filter((r) => r.data.stationen.length > 0).map((r) => 
     <svg viewBox={`0 0 ${BREITE} ${HOEHE}`} aria-hidden="true">
       <g data-ebene>
         {laender.map((l: any) => <path d={l.d} class={l.art} />)}
-        <g class="nur-einfach">
-          {finger.map((d) => <path d={d} class="wasser fein" />)}
-          <path d={okavango} class="wasser" />
-        </g>
         <g class="nur-detail">
           <path d={linien(daten.fluesse)} class="wasser fein" />
           <path d={linien(daten.nebenstrassen)} class="neben" />
@@ -130,7 +116,7 @@ const reiseListe = reisen.filter((r) => r.data.stationen.length > 0).map((r) => 
   .ansicht button { min-height: 2.75rem; padding: 0.35rem 1.1rem; border: 0; border-radius: 0.25rem; background: none; }
   .ansicht button:hover { color: var(--sonne); }
   .ansicht [aria-pressed='true'], .ansicht [aria-pressed='true']:hover { background: var(--sonne); color: var(--text); font-weight: 600; }
-  .nur-detail, .detail .nur-einfach { display: none; }
+  .nur-detail { display: none; }
   .detail .nur-detail { display: inline; }
   .detail .namibia { fill: #f0bd84; }
   .detail .botswana { fill: #f6deb0; }
