@@ -18,7 +18,7 @@ interface Props { ort: Pick<CollectionEntry<'orte'>, 'id' | 'data'>; stopps: Auf
 const { ort, stopps } = Astro.props;
 const bilder = stopps.flatMap((s) => s.bilder);
 // Ein einzelnes Foto soll nicht doppelt zu sehen sein, dann bleibt links das Symbolbild.
-const titelbild = bilder.length > 1 ? bilder[0] : undefined;
+const titelbild = bilder.length > 1 ? bilder.find((b) => b.titelbild) ?? bilder[0] : undefined;
 const motive = motivwahl(ort.id, ort.data.motiv ? [ort.data.motiv] : []);
 const format = (b: Bild) => b.src.width / b.src.height;
 const abschnitt = (i: number) => `aufenthalt-${ort.id}-${i}`;

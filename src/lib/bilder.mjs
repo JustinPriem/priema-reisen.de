@@ -32,6 +32,9 @@ export function bildAusPfad(pfad) {
   return { reise, ort, sammlung, tiere, beschreibung: beschreibung.charAt(0).toUpperCase() + beschreibung.slice(1) };
 }
 
+/** Fotos mit der Nummer 00 sind Titelbilder und stehen überall vorn. */
+export const istTitelbild = (pfad) => /\/(?:[^/\d\s_-]+[-_\s])?00[-_\s][^/]*$/.test(pfad);
+
 /** Anzahl für die Karten auf der Startseite. */
 export const bildzahl = (n) => (n === 0 ? 'Fotos folgen' : n === 1 ? '1 Bild' : `${n} Bilder`);
 

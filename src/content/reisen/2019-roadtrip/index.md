@@ -17,6 +17,7 @@ stationen:
   - ort: solitaire
   - ort: walvis-bay
   - ort: swakopmund
+  - ort: cape-cross
   - ort: spitzkoppe
   - ort: vingerklip
   - ort: etosha

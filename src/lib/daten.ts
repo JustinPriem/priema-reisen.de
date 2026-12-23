@@ -1,7 +1,7 @@
 import tierdatei from '../content/tiere.json';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { ImageMetadata } from 'astro';
-import { bildAusPfad, UNTERWEGS } from './bilder.mjs';
+import { bildAusPfad, istTitelbild, UNTERWEGS } from './bilder.mjs';
 import { fundorte } from './tiere.mjs';
 import { GANZE_REISE, ohneEndung, tonAusPfad } from './ton.mjs';
 
@@ -11,6 +11,7 @@ export interface Bild {
   reise: string;
   ort: string;
   sammlung?: string;
+  titelbild: boolean;
   tiere: string[];
   ton?: string;
   unterschrift: string;
@@ -86,7 +87,7 @@ export async function ladeDaten() {
   }
 
   const bilder: Bild[] = Object.entries(dateien)
-    .sort(([a], [b]) => a.localeCompare(b, 'de', { numeric: true }))
+    .sort(([a], [b]) => Number(istTitelbild(b)) - Number(istTitelbild(a)) || a.localeCompare(b, 'de', { numeric: true }))
     .map(([pfad, modul]) => {
       const info = bildAusPfad(pfad);
       const reise = reisen.find((r) => r.id === info.reise);
@@ -108,6 +109,7 @@ export async function ladeDaten() {
         reise: info.reise,
         ort: info.ort,
         sammlung: info.sammlung,
+        titelbild: istTitelbild(pfad),
         tiere: info.tiere,
         ton: tonZuFoto.get(ohneEndung(pfad)),
         unterschrift: `${info.beschreibung ? `${info.beschreibung}. ` : ''}${ortName}, ${reise.data.zeitraum}`,
