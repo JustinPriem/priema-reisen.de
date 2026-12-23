@@ -1,48 +1,70 @@
 ---
+import { Image } from 'astro:assets';
 import { intern } from '../../lib/intern';
 import Seite from '../../layouts/Seite.astro';
-import Foto from '../../components/Foto.astro';
+import Galerie from '../../components/Galerie.astro';
+import Motiv from '../../components/Motiv.astro';
 import MotivReihe from '../../components/MotivReihe.astro';
+import ReiseBilder from '../../components/ReiseBilder.astro';
 import { reisemotive } from '../../lib/motive.mjs';
 import { ladeDaten } from '../../lib/daten';
-import { UNTERWEGS } from '../../lib/bilder.mjs';
+import { bildzahl } from '../../lib/bilder.mjs';
+import { nachRoute } from '../../lib/galerie.mjs';
+import { FARBEN } from '../../lib/farben.mjs';
 
 export async function getStaticPaths() {
   const { reisen } = await ladeDaten();
   return reisen.map((reise) => ({ params: { reise: reise.id }, props: { reise } }));
 }
 const { reise } = Astro.props;
-const { bilder, reisen, ortNach } = await ladeDaten();
+const { bilder, ortNach } = await ladeDaten();
 const eigene = bilder.filter((b) => b.reise === reise.id);
-// Ein Ort kann mehrfach Station sein, seine Bilder erscheinen hier nur einmal.
-const jeOrt = [...new Set([...reise.data.stationen.map((s) => s.ort), UNTERWEGS])]
-  .map((ort) => ({ name: ortNach.get(ort)?.data.name ?? 'Unterwegs', bilder: eigene.filter((b) => b.ort === ort) }))
-  .filter((g) => g.bilder.length > 0);
+const route = nachRoute(eigene, reise.data.stationen);
+const motive = reisemotive(reise, ortNach, 7);
 ---
 <Seite titel={`Bilder: ${reise.data.titel}`} beschreibung={`Alle Bilder der Reise „${reise.data.titel}“, ${reise.data.zeitraum}.`}>
   <div class="abschnitt">
-    <h1>{reise.data.titel}</h1>
-    <p class="einleitung">Alle Bilder der Reise, {reise.data.zeitraum}</p>
-    <p class="zur-reise"><a class="knopf" href={intern(`/reisen/${reise.id}/`)}>Zur Reise</a></p>
-    {jeOrt.length === 0 && <div class="leer"><MotivReihe motive={reisemotive(reise, ortNach, 6)} /></div>}
-    {jeOrt.map((g) => (
-      <section>
-        <h2>{g.name}</h2>
-        <div class="bilder">{g.bilder.map((b) => <Foto bild={b} gruppe={reise.id} />)}</div>
-      </section>
-    ))}
-    <nav aria-label="Bilder anderer Reisen">
-      {reisen.filter((r) => r.id !== reise.id).map((r) => <a href={intern(`/bilder/${r.id}/`)}>{r.data.titel}</a>)}
-    </nav>
+    <div class="buch" style={`--farbe:${FARBEN[reise.data.farbe]}`}>
+      <div class="bildseite">
+        {eigene[0]
+          ? <Image src={eigene[0].src} alt={eigene[0].alt} widths={[600, 1000, 1500]} sizes="(max-width: 52rem) 90vw, 46vw" loading="eager" fetchpriority="high" />
+          : <Motiv name={motive[0]} />}
+      </div>
+      <div class="textseite">
+        <h1>{reise.data.titel}</h1>
+        <p class="kurz">{reise.data.kurz}</p>
+        <p>{reise.data.zeitraum}<br />{bildzahl(eigene.length)}</p>
+        <p><a class="knopf" href={intern(`/reisen/${reise.id}/`)}>Zur Reise</a></p>
+      </div>
+    </div>
+    <div class="bilder">
+      {route.length ? <Galerie bilder={route} gruppe={reise.id} /> : <MotivReihe motive={motive.slice(1)} />}
+    </div>
+    <section>
+      <h2>Weitere Fotobücher</h2>
+      <ReiseBilder ohne={reise.id} />
+      <p class="alle"><a class="knopf" href={intern('/bilder/')}>Alle Bilder in einer Galerie</a></p>
+    </section>
   </div>
 </Seite>
 <style>
-  h1 { font-size: clamp(1.3rem, 7vw, 5.5rem); font-stretch: 140%; font-weight: 800; max-width: 16ch; }
-  h2 { font-size: 1.5rem; }
-  .zur-reise { margin-top: 1.25rem; }
-  section, .leer { margin-top: 3rem; }
-  .bilder { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 45%), 1fr)); gap: 0.4rem; margin-top: 1rem; }
-  .bilder > :global(*) { aspect-ratio: 3 / 2; }
-  nav { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin-top: 4rem; font-weight: 600; }
-  nav a { padding: 0.5rem 0; }
+  .abschnitt { padding-top: clamp(1.5rem, 3vw, 2.5rem); }
+  /* Aufgeschlagenes Buch: Leineneinband außen, zwei Seiten, Schatten im Falz. */
+  .buch { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 0.7rem 0.8rem; border-radius: 0.35rem; background: var(--farbe); box-shadow: 0 1.6rem 2rem -1.2rem rgb(43 26 20 / 0.55); }
+  .bildseite, .textseite { min-width: 0; background: #fffaf0; }
+  .buch::after { content: ''; position: absolute; inset: 0.7rem calc(50% - 3.5rem); background: linear-gradient(90deg, transparent, rgb(43 26 20 / 0.1) 30%, rgb(43 26 20 / 0.42) 50%, rgb(43 26 20 / 0.1) 60%, transparent); pointer-events: none; }
+  .bildseite { min-height: clamp(20rem, 38vw, 34rem); position: relative; }
+  .bildseite > :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .textseite { display: flex; flex-direction: column; justify-content: center; gap: 1.1rem; padding: clamp(1.5rem, 4vw, 4rem); padding-left: clamp(2rem, 5.5vw, 5.5rem); container-type: inline-size; }
+  h1 { font-size: clamp(1.4rem, 8.4cqi, 3.4rem); font-weight: 800; hyphens: auto; }
+  .kurz { max-width: 30rem; font-size: 1.15rem; }
+  .bilder { margin-top: clamp(1.5rem, 4vw, 3rem); }
+  section { margin-top: clamp(4rem, 8vw, 7rem); }
+  .alle { margin-top: 2.5rem; }
+  @media (max-width: 52rem) {
+    .buch { grid-template-columns: minmax(0, 1fr); }
+    .buch::after { display: none; }
+    .bildseite { min-height: 0; aspect-ratio: 3 / 2; }
+    .textseite { padding: 1.5rem 1.25rem; }
+  }
 </style>

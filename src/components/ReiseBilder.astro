@@ -1,4 +1,5 @@
 ---
+// Regal mit einem Fotobuch je Reise. Mehr Bilder machen das Buch dicker.
 import { Image } from 'astro:assets';
 import { intern } from '../lib/intern';
 import Motiv from './Motiv.astro';
@@ -7,39 +8,99 @@ import { ladeDaten } from '../lib/daten';
 import { bildzahl } from '../lib/bilder.mjs';
 import { FARBEN } from '../lib/farben.mjs';
 
+interface Props { ohne?: string }
+const { ohne } = Astro.props;
 const { reisen, bilder, ortNach } = await ladeDaten();
 
-const alle = reisen.map((r) => ({
-  id: r.id,
-  ...r.data,
-  bilder: bilder.filter((b) => b.reise === r.id),
-  motiv: reisemotive(r, ortNach)[0],
-}));
+const buecher = reisen.filter((r) => r.id !== ohne).map((r) => {
+  const eigene = bilder.filter((b) => b.reise === r.id);
+  return {
+    id: r.id,
+    ...r.data,
+    jahr: r.data.start.slice(0, 4),
+    anzahl: eigene.length,
+    titelbild: eigene[0],
+    innen: eigene.slice(1).filter((b) => b.src.width > b.src.height).slice(0, 2),
+    motive: reisemotive(r, ortNach, 3),
+    dicke: Math.min(18, 7 + eigene.length / 4),
+  };
+});
 ---
-<ul>
-  {alle.map((r) => (
+<ul class:list={{ klein: ohne }}>
+  {buecher.map((r) => (
     <li>
-      <a href={intern(`/bilder/${r.id}/`)} style={`--farbe:${FARBEN[r.farbe]}`}>
-        <div class="motiv">
-          {r.bilder[0]
-            ? <Image src={r.bilder[0].src} alt="" widths={[500, 900]} sizes="(max-width: 44rem) 95vw, 33vw" />
-            : <Motiv name={r.motiv} />}
+      <a href={intern(`/bilder/${r.id}/`)} style={`--farbe:${FARBEN[r.farbe]};--dicke:${r.dicke}px`}>
+        <div class="platz" aria-hidden="true">
+          <div class="buch">
+            <div class="ruecken"></div>
+            <div class="block"></div>
+            <div class="seite">
+              {r.innen.length === 2
+                ? r.innen.map((b) => <Image src={b.src} alt="" widths={[400]} sizes="16rem" />)
+                : r.motive.slice(1).map((m) => <Motiv name={m} />)}
+            </div>
+            <div class="deckel">
+              <div class="einband">
+                {r.titelbild
+                  ? <Image src={r.titelbild.src} alt="" widths={[400, 800]} sizes="(max-width: 52rem) 42vw, 24vw" />
+                  : <Motiv name={r.motive[0]} />}
+              </div>
+              <span class="jahr">{r.jahr}</span>
+            </div>
+          </div>
         </div>
+        <div class="brett"></div>
         <div class="schild">
           <h3>{r.titel}</h3>
           <p>{r.zeitraum}</p>
-          <p>{bildzahl(r.bilder.length)}</p>
+          <p>{bildzahl(r.anzahl)}</p>
         </div>
       </a>
     </li>
   ))}
 </ul>
 <style>
-  ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr)); gap: 0.5rem; margin-top: 2.5rem; }
-  a { display: flex; flex-direction: column; height: 100%; color: #fff; text-decoration: none; background: var(--farbe); }
-  .motiv { aspect-ratio: 3 / 2; overflow: hidden; background: rgb(30 14 10 / 0.22); }
-  .motiv img { width: 100%; height: 100%; object-fit: cover; }
-  .schild { padding: 1.1rem clamp(1rem, 2.5vw, 1.75rem) clamp(1rem, 2.5vw, 1.75rem); }
-  h3 { margin-bottom: 0.4rem; hyphens: auto; overflow-wrap: anywhere; }
+  ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 2.5rem; }
+  .klein { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  /* Buch, Brett und Schild teilen sich die Zeilen, so läuft das Regalbrett durch. */
+  li, a { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+  a { text-decoration: none; }
+  .platz { display: flex; align-items: flex-end; justify-content: center; padding: 0 12%; }
+  .buch { position: relative; width: 100%; aspect-ratio: 1 / 1.16; perspective: 1400px; }
+  /* Echte Bücher sind nicht alle gleich groß. */
+  li:nth-child(3n + 2) .buch { width: 92%; }
+  li:nth-child(4n + 3) .buch { width: 96%; }
+  .ruecken, .block, .seite, .deckel { position: absolute; }
+  .ruecken { inset: 0; border-radius: 2px 4px 4px 2px; background: color-mix(in srgb, var(--farbe) 72%, #000); }
+  .block { inset: 1.6% 3px 1.6% 0; background: repeating-linear-gradient(90deg, #fffaf0 0 1px, #d9c7a8 1px 2px); }
+  .seite {
+    inset: 1.6% var(--dicke) 1.6% 0; display: grid; grid-template-rows: 1fr 1fr; gap: 4%; padding: 9% 7% 9% 14%;
+    background: linear-gradient(90deg, #cdb891, #fffaf0 14%);
+  }
+  .seite :global(img) { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+  .deckel {
+    inset: 0 var(--dicke) 0 0; display: flex; flex-direction: column; padding: 9% 8% 6% 15%; container-type: inline-size;
+    border-radius: 2px 3px 3px 2px; transform-origin: left; transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    /* Falz am Buchrücken über einem Leinengewebe */
+    background:
+      linear-gradient(90deg, rgb(0 0 0 / 0.28), transparent 3%, transparent 6%, rgb(0 0 0 / 0.32) 7.5%, rgb(255 255 255 / 0.16) 9%, transparent 11%),
+      repeating-linear-gradient(0deg, rgb(255 255 255 / 0.07) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgb(0 0 0 / 0.1) 0 1px, transparent 1px 3px),
+      var(--farbe);
+  }
+  .einband { flex: 1; min-height: 0; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25), 0 1px 0 2px rgb(255 255 255 / 0.12); }
+  .einband :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .jahr { margin-top: 5cqi; color: #ffe3a6; font: 800 24cqi/0.9 var(--breit); font-stretch: 140%; letter-spacing: -0.04em; }
+  a:is(:hover, :focus-visible) .deckel { transform: rotateY(-34deg); }
+  .brett { height: 0.9rem; background: linear-gradient(#8a5332 0 0.2rem, var(--rinde) 0.2rem); box-shadow: 0 0.6rem 0.8rem -0.4rem rgb(43 26 20 / 0.45); }
+  .schild { padding: 1.2rem 12% clamp(2.5rem, 5vw, 4rem); }
+  h3 { margin-bottom: 0.35rem; hyphens: auto; overflow-wrap: anywhere; }
   a:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; }
+  .klein h3 { font-size: 1.05rem; font-stretch: 110%; }
+  @media (max-width: 52rem) {
+    ul, .klein { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .platz, .schild { padding-inline: 6%; }
+    h3, .klein h3 { font-size: 1rem; font-stretch: 105%; }
+    .schild { font-size: 0.95rem; line-height: 1.45; }
+  }
 </style>

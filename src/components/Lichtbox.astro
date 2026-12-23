@@ -46,7 +46,7 @@ import Ton from './Ton.astro';
   document.addEventListener('click', (e) => {
     const foto = (e.target as Element).closest<HTMLElement>('[data-foto]');
     if (!foto) return;
-    reihe = [...document.querySelectorAll<HTMLElement>('[data-foto]')].filter((f) => f.dataset.foto === foto.dataset.foto);
+    reihe = [...document.querySelectorAll<HTMLElement>('[data-foto]')].filter((f) => f.dataset.foto === foto.dataset.foto && !f.closest('li[hidden]'));
     pfeile.forEach((p) => (p.hidden = reihe.length < 2));
     zeige(reihe.indexOf(foto));
     box.showModal();

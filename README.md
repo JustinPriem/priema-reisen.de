@@ -85,6 +85,10 @@ Die Linien folgen echten Straßen und Pisten. Nach neuen oder umgestellten Stati
 
 Timeline, Karte, „Bilder nach Themen“ und „Bilder nach Reisen“ aktualisieren sich selbst.
 
+## Fotobücher und Galerie
+
+Jede Reise ist auf der Startseite ein Fotobuch in ihrer `farbe`. Vorn ist das Titelbild (Nummer `00`), mit mehr Fotos wird das Buch dicker. Die Seite dahinter zeigt alle Fotos der Reise, `/bilder/` die Fotos aller Reisen. Filter und Sortierung entstehen aus Sammlung, Ortsordner und Reihenfolge der `stationen`.
+
 ## Detailkarte
 
 Über der Karte lässt sich zwischen „Übersicht“ und „Städte und Straßen“ umschalten. Städte und Straßennummern stehen in `src/data/staedte.mjs`, Straßen und Flüsse in `src/data/kartendetails.json` (Natural Earth, gemeinfrei). Namen erscheinen nur, wo Platz ist, beim Vergrößern kommen weitere dazu.

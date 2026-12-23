@@ -1,0 +1,143 @@
+---
+// Große Galerie in bündigen Reihen, mit Themenfilter und Sortierung.
+import Foto from './Foto.astro';
+import type { Bild } from '../lib/daten';
+import { ladeDaten } from '../lib/daten';
+import { SAMMLUNGEN } from '../lib/bilder.mjs';
+
+interface Props { bilder: Bild[]; gruppe: string; alleReisen?: boolean }
+const { bilder, gruppe, alleReisen = false } = Astro.props;
+const { ortNach, reisen } = await ladeDaten();
+const jahr = new Map(reisen.map((r) => [r.id, r.data.start.slice(0, 4)]));
+const themen = SAMMLUNGEN.map((s) => ({ ...s, anzahl: bilder.filter((b) => b.sammlung === s.id).length })).filter((s) => s.anzahl);
+const jahre = reisen.filter((r) => bilder.some((b) => b.reise === r.id));
+const sortierungen = [
+  ['folge', alleReisen ? 'Neueste Reise zuerst' : 'Reiseverlauf'],
+  ['rueckwaerts', alleReisen ? 'Älteste Reise zuerst' : 'Ende der Reise zuerst'],
+  ['thema', 'Thema'],
+  ['ort', 'Ort von A bis Z'],
+];
+const eintraege = bilder.map((b, nr) => {
+  const ort = ortNach.get(b.ort)?.data.name ?? 'Unterwegs';
+  const platz = SAMMLUNGEN.findIndex((s) => s.id === b.sammlung);
+  return { bild: b, nr, ort, thema: platz < 0 ? SAMMLUNGEN.length : platz, form: b.src.width / b.src.height };
+});
+---
+<div class="galerie" data-galerie>
+  <form class:list={['leiste', { breit: alleReisen }]} hidden>
+    <fieldset>
+      <legend>Thema</legend>
+      <label><input type="radio" name="thema" value="" checked /><span>Alle {bilder.length}</span></label>
+      {themen.map((t) => <label><input type="radio" name="thema" value={t.id} /><span>{t.name} {t.anzahl}</span></label>)}
+    </fieldset>
+    {alleReisen && (
+      <label class="wahl">Reise
+        <select name="reise">
+          <option value="">Alle Reisen</option>
+          {jahre.map((r) => <option value={r.id}>{jahr.get(r.id)}: {r.data.titel}</option>)}
+        </select>
+      </label>
+    )}
+    <label class="wahl">Sortieren
+      <select name="sortierung">{sortierungen.map(([wert, name]) => <option value={wert}>{name}</option>)}</select>
+    </label>
+    <p class="stand" role="status"></p>
+  </form>
+  <ul>
+    {eintraege.map((e) => (
+      <li class:list={{ quer: e.form > 1 }} style={`--form:${e.form.toFixed(3)}`}
+        data-nr={e.nr} data-themenplatz={e.thema} data-thema={e.bild.sammlung ?? ''} data-reise={e.bild.reise} data-ort={e.ort}>
+        <Foto bild={e.bild} gruppe={gruppe} sizes={`(max-width: 44rem) 95vw, ${Math.round(e.form * 25)}rem`} />
+        <span class="ort" aria-hidden="true">{e.ort}{alleReisen && ` ${jahr.get(e.bild.reise)}`}</span>
+      </li>
+    ))}
+  </ul>
+  <p class="nichts" hidden>Zu dieser Auswahl gibt es noch keine Bilder. Wähle ein anderes Thema oder eine andere Reise.</p>
+</div>
+<style>
+  .galerie { --hoehe: 20rem; }
+  .leiste {
+    position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.5rem;
+    margin-inline: calc(-1 * var(--rand)); padding: 0.7rem var(--rand); background: var(--sand);
+  }
+  .leiste[hidden] { display: none; }
+  fieldset { display: flex; flex-wrap: wrap; gap: 0.35rem; min-width: 0; margin: 0 auto 0 0; padding: 0; border: 0; }
+  .breit fieldset { flex-basis: 100%; }
+  .breit .stand { margin-left: auto; }
+  legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  fieldset label { position: relative; }
+  input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  fieldset span { display: flex; align-items: center; min-height: 2.75rem; padding: 0 0.95rem; border: 1px solid var(--rinde); border-radius: 0.3rem; font-weight: 600; white-space: nowrap; }
+  fieldset label:hover span { background: var(--palme); }
+  input:checked + span, fieldset label:hover input:checked + span { background: var(--nacht); border-color: var(--nacht); color: #fff; }
+  input:focus-visible + span { outline: 3px solid var(--duene); outline-offset: 2px; }
+  .wahl { display: flex; align-items: center; gap: 0.6rem; font-weight: 600; }
+  select { min-height: 2.75rem; min-width: 0; max-width: 17rem; padding: 0 0.7rem; border: 1px solid var(--rinde); border-radius: 0.3rem; background: var(--palme); color: inherit; font: inherit; font-weight: 400; }
+  .stand { min-width: 8.5rem; text-align: right; color: var(--text-leise); }
+  ul { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+  /* Breite und Wachstum folgen dem Seitenverhältnis, so sind alle Bilder einer Reihe gleich hoch. */
+  li { position: relative; flex: var(--form) 1 calc(var(--form) * var(--hoehe)); aspect-ratio: var(--form); min-width: 0; }
+  li[hidden] { display: none; }
+  ul::after { content: ''; flex: 1.2 1 0; }
+  li > :global(.foto) { height: 100%; }
+  .ort {
+    position: absolute; inset: auto 0 0; padding: 2rem 0.8rem 0.5rem; color: #fff; font-weight: 600; font-size: 0.95rem; line-height: 1.25; pointer-events: none;
+    background: linear-gradient(transparent, rgb(30 14 10 / 0.75));
+  }
+  .nichts { padding: 3rem 0; }
+  @media (max-width: 44rem) {
+    .galerie { --hoehe: 6.6rem; }
+    .leiste { position: static; }
+    .wahl { width: 100%; justify-content: space-between; }
+    select { flex: 1; max-width: 15rem; }
+    .stand, .breit .stand { margin: 0; text-align: left; }
+    li.quer:nth-child(3n + 1) { flex-basis: 100%; }
+    .ort { font-size: 0.85rem; padding-inline: 0.55rem; }
+  }
+</style>
+<script>
+  import { sortiere } from '../lib/galerie.mjs';
+
+  for (const galerie of document.querySelectorAll<HTMLElement>('[data-galerie]')) {
+    const leiste = galerie.querySelector('form')!;
+    const liste = galerie.querySelector('ul')!;
+    const stand = galerie.querySelector('.stand')!;
+    const nichts = galerie.querySelector<HTMLElement>('.nichts')!;
+    const alle = [...liste.children].map((li) => {
+      const el = li as HTMLElement;
+      const d = el.dataset;
+      return { el, nr: Number(d.nr), thema: Number(d.themenplatz), ort: d.ort!, sammlung: d.thema, reise: d.reise };
+    });
+
+    const ordne = (bewegt = true) => {
+      const wahl = new FormData(leiste);
+      const passt = (b: (typeof alle)[number]) =>
+        (!wahl.get('thema') || b.sammlung === wahl.get('thema')) && (!wahl.get('reise') || b.reise === wahl.get('reise'));
+      const vorher = new Map(alle.filter((b) => !b.el.hidden).map((b) => [b, b.el.getBoundingClientRect()]));
+      const sortiert = sortiere(alle, wahl.get('sortierung'));
+      const sichtbar = sortiert.filter(passt);
+      alle.forEach((b) => (b.el.hidden = !passt(b)));
+      // Ausgeblendete ans Ende, damit der Rhythmus der großen Bilder stimmt.
+      liste.append(...sichtbar.map((b) => b.el), ...sortiert.filter((b) => !passt(b)).map((b) => b.el));
+      nichts.hidden = sichtbar.length > 0;
+      stand.textContent = sichtbar.length === alle.length ? `${alle.length} Bilder` : `${sichtbar.length} von ${alle.length} Bildern`;
+      if (!bewegt || document.documentElement.dataset.bewegung !== 'an') return;
+      for (const b of sichtbar) {
+        const neu = b.el.getBoundingClientRect();
+        if (neu.bottom < 0 || neu.top > innerHeight) continue;
+        const alt = vorher.get(b);
+        b.el.animate(
+          alt
+            ? [{ transformOrigin: '0 0', transform: `translate(${alt.left - neu.left}px, ${alt.top - neu.top}px) scale(${alt.width / neu.width}, ${alt.height / neu.height})` }, { transformOrigin: '0 0', transform: 'none' }]
+            : [{ opacity: 0 }, { opacity: 1 }],
+          { duration: 450, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' },
+        );
+      }
+    };
+    leiste.addEventListener('change', () => ordne());
+    leiste.addEventListener('submit', (e) => e.preventDefault());
+    leiste.hidden = false;
+    // Nach „Zurück“ stellt der Browser die letzte Auswahl wieder her.
+    addEventListener('pageshow', () => ordne(false));
+  }
+</script>
