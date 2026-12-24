@@ -152,8 +152,8 @@ const gefunden = tiere.filter((t) => afrika && t.fundorte.length > 0);
   .ansicht button { min-height: 2.75rem; padding: 0.35rem 1.1rem; border: 0; border-radius: 0.25rem; background: none; }
   .ansicht button:hover { color: var(--sonne); }
   .ansicht [aria-pressed='true'], .ansicht [aria-pressed='true']:hover { background: var(--sonne); color: var(--text); font-weight: 600; }
-  .tierwahl { display: inline-flex; align-items: center; gap: 0.75rem; margin: 1rem 0 0 1rem; font-weight: 600; }
-  .tierwahl select { min-height: 3.25rem; max-width: 15rem; padding: 0.35rem 1rem; border: 2px solid color-mix(in srgb, var(--rinde) 60%, var(--leise-hell)); border-radius: 0.4rem; background: var(--nacht); color: inherit; font: inherit; font-weight: 400; }
+  .tierwahl { min-width: 0; max-width: 100%; display: inline-flex; align-items: center; gap: 0.75rem; margin: 1rem 0 0 1rem; font-weight: 600; }
+  .tierwahl select { min-width: 0; min-height: 3.25rem; max-width: 15rem; padding: 0.35rem 1rem; border: 2px solid color-mix(in srgb, var(--rinde) 60%, var(--leise-hell)); border-radius: 0.4rem; background: var(--nacht); color: inherit; font: inherit; font-weight: 400; }
   .tierwahl select:hover { border-color: var(--sonne); }
   @media (max-width: 40rem) { .tierwahl { display: flex; margin-left: 0; } .tierwahl select { flex: 1; max-width: none; } }
   .nur-detail { display: none; }

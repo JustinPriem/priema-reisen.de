@@ -107,7 +107,7 @@ const reisen = alle.filter((r) => r.data.kontinent === kontinent);
   }
 </style>
 <script>
-  import { flussPfad, stelle } from '../lib/fluss.mjs';
+  import { flussPfad, folge, stelle } from '../lib/fluss.mjs';
 
   const timeline = document.querySelector<HTMLElement>('[data-timeline]')!;
   const wasser = timeline.querySelector<SVGPathElement>('[data-wasser]')!;
@@ -126,11 +126,13 @@ const reisen = alle.filter((r) => r.data.kontinent === kontinent);
   /** Liest den Flusslauf neu ein, sobald sich das Layout ändert. */
   function vermesse() {
     const o = timeline.getBoundingClientRect();
+    // Ist die Seite gerade vergrößert, etwa beim Landen nach dem Flug, wird das herausgerechnet.
+    const masstab = o.width / timeline.offsetWidth || 1;
     wasser.setAttribute('d', flussPfad(reisen.map((li) => {
       const f = li.querySelector('.fluss')!.getBoundingClientRect();
-      return { x: f.left - o.left, y: f.top - o.top, breite: f.width, hoehe: f.height };
+      return { x: (f.left - o.left) / masstab, y: (f.top - o.top) / masstab, breite: f.width / masstab, hoehe: f.height / masstab };
     })));
-    enden = reisen.map((li) => li.getBoundingClientRect().bottom - o.top);
+    enden = reisen.map((li) => (li.getBoundingClientRect().bottom - o.top) / masstab);
     const laenge = wasser.getTotalLength();
     punkte = Array.from({ length: Math.ceil(laenge / SCHRITT) + 1 }, (_, i) => {
       const l = Math.min(laenge, i * SCHRITT);
@@ -177,8 +179,9 @@ const reisen = alle.filter((r) => r.data.kontinent === kontinent);
       laeuft = false;
       return;
     }
-    if (Math.abs(weg) > 2) timeline.classList.toggle('rueckwaerts', weg < 0);
-    ort += weg * (1 - Math.exp(-dauer / 160));
+    // Erst ab gut 30 Pixeln wenden, damit der Wagen bei kleinen Bewegungen nicht zappelt.
+    if (Math.abs(weg) > 6) timeline.classList.toggle('rueckwaerts', weg < 0);
+    ort = folge(ort, ort + weg, dauer, (innerHeight * 0.3) / SCHRITT);
     zeichne();
     requestAnimationFrame(fahre);
   }

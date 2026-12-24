@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { flussPfad, stelle } from '../src/lib/fluss.mjs';
+import { flussPfad, folge, stelle } from '../src/lib/fluss.mjs';
 
 test('Abschnitte schließen ohne Lücke aneinander an', () => {
   const d = flussPfad([
@@ -16,4 +16,11 @@ test('findet die Stelle am Fluss, auch außerhalb der Enden', () => {
   assert.equal(stelle(punkte, -5), 0);
   assert.equal(stelle(punkte, 11), 2);
   assert.equal(stelle(punkte, 99), 3);
+});
+test('Wagen bleibt bei schnellem Scrollen in der Nähe und schießt nicht übers Ziel', () => {
+  assert.ok(Math.abs(folge(0, 900, 16, 50) - 900) < 50);
+  assert.ok(Math.abs(folge(900, 0, 16, 50)) < 50);
+  const sanft = folge(100, 110, 16, 50);
+  assert.ok(sanft > 100 && sanft < 110);
+  assert.equal(folge(40, 40, 16, 50), 40);
 });

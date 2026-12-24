@@ -19,6 +19,15 @@ export function flussPfad(felder) {
 
 export const ABSCHNITT = flussPfad([{ x: 0, y: 0, breite: 100, hoehe: 400 }]);
 
+/**
+ * Nächste Stelle des Wagens auf dem Weg zum Ziel, `dauer` in Millisekunden.
+ * Er fährt weich nach, bleibt aber nie weiter als `grenze` zurück, sonst verschwindet er bei schnellem Scrollen aus dem Bild.
+ */
+export function folge(ort, ziel, dauer, grenze) {
+  const nah = Math.max(ziel - grenze, Math.min(ziel + grenze, ort));
+  return nah + (ziel - nah) * (1 - Math.exp(-dauer / 160));
+}
+
 /** Findet in nach y sortierten Punkten den ersten Eintrag ab der Höhe y. */
 export function stelle(punkte, y) {
   let von = 0;
