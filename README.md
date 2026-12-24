@@ -30,6 +30,7 @@ stationen:
 - **Neues Land:** in `src/lib/kontinente.mjs` unter `LAENDER` ergänzen, mit der dreistelligen ISO-Nummer. Es leuchtet auf dem Globus, sobald eine Reise dorthin führt.
 - **Neuer Kontinent:** in derselben Datei unter `KONTINENTE` ergänzen und aus `OFFEN` streichen. `karte` legt den Kartenausschnitt fest. Für Kontinente ohne eigene Seite steht der Name nur auf dem Globus.
 - **Land ohne eingetragene Reise:** steht beim Kontinent unter `folgt`, zurzeit Costa Rica. Sobald die Reise angelegt ist, dort streichen.
+- **Stil:** Jeder Kontinent hat eigene Farben (`src/lib/stile.mjs`), ein eigenes Zierband (`src/lib/baender.mjs`) und ein Fahrzeug für die Timeline (`fahrzeug` in `src/lib/kontinente.mjs`). Startseite und allgemeine Seiten nutzen den neutralen Stil `welt`.
 - **Farben:** Jede Reise eines Kontinents braucht eine andere Farbe.
 
 ## Bilder hinzufügen

@@ -153,7 +153,7 @@ const gefunden = tiere.filter((t) => afrika && t.fundorte.length > 0);
   .ansicht button:hover { color: var(--sonne); }
   .ansicht [aria-pressed='true'], .ansicht [aria-pressed='true']:hover { background: var(--sonne); color: var(--text); font-weight: 600; }
   .tierwahl { display: inline-flex; align-items: center; gap: 0.75rem; margin: 1rem 0 0 1rem; font-weight: 600; }
-  .tierwahl select { min-height: 3.25rem; max-width: 15rem; padding: 0.35rem 1rem; border: 2px solid #8a5f45; border-radius: 0.4rem; background: var(--nacht); color: inherit; font: inherit; font-weight: 400; }
+  .tierwahl select { min-height: 3.25rem; max-width: 15rem; padding: 0.35rem 1rem; border: 2px solid color-mix(in srgb, var(--rinde) 60%, var(--leise-hell)); border-radius: 0.4rem; background: var(--nacht); color: inherit; font: inherit; font-weight: 400; }
   .tierwahl select:hover { border-color: var(--sonne); }
   @media (max-width: 40rem) { .tierwahl { display: flex; margin-left: 0; } .tierwahl select { flex: 1; max-width: none; } }
   .nur-detail { display: none; }
@@ -180,7 +180,7 @@ const gefunden = tiere.filter((t) => afrika && t.fundorte.length > 0);
   .details :global(.strasse b) { left: 0; top: 0; translate: -50% -50%; padding: 0.1rem 0.3rem; border-radius: 0.2rem; background: #9c4a22; color: #fff; font-size: 0.75rem; }
   .karte { display: grid; grid-template-columns: minmax(0, 1fr) 16rem; gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; margin-top: 1.25rem; }
   .legende { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2rem; }
-  .legende button { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding: 0.4rem 1rem; border: 2px solid #8a5f45; border-radius: 0.3rem; background: none; text-align: left; line-height: 1.25; }
+  .legende button { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding: 0.4rem 1rem; border: 2px solid color-mix(in srgb, var(--rinde) 60%, var(--leise-hell)); border-radius: 0.3rem; background: none; text-align: left; line-height: 1.25; }
   .legende button:hover { border-color: var(--sonne); }
   .legende [aria-pressed='true'] { background: var(--palme); border-color: var(--palme); color: var(--text); font-weight: 600; }
   .legende i, .liste i { flex: none; width: 1rem; height: 1rem; border-radius: 50%; box-shadow: 0 0 0 2px #fff; }
@@ -199,33 +199,31 @@ const gefunden = tiere.filter((t) => afrika && t.fundorte.length > 0);
   @keyframes erscheinen { from { opacity: 0; } }
   [data-ebene] { transform-origin: 0 0; transition: transform 0.55s cubic-bezier(0.3, 0, 0.1, 1); }
   path { vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-  .nachbar { fill: #4b2d20; stroke: #6d4632; }
-  .meer .flaeche { background: #17565b; }
-  .meer .nachbar { fill: #70503c; stroke: #8f6a50; }
-  .besucht { fill: #f0cf92; stroke: #7a3d22; stroke-width: 1.5; }
-  .besucht:nth-of-type(2n) { fill: #e9a765; }
-  .besucht:nth-of-type(3n) { fill: #f3b984; }
+  .nachbar { fill: var(--nachbar); stroke: var(--nachbar-rand); }
+  .meer .flaeche { background: var(--meer); }
+  .besucht { fill: var(--land1); stroke: var(--land-rand); stroke-width: 1.5; }
+  .besucht:nth-of-type(2n) { fill: var(--land2); }
+  .besucht:nth-of-type(3n) { fill: var(--land3); }
   .namibia, .botswana { stroke: #7a3d22; stroke-width: 1.5; }
   .namibia { fill: #e9a765; }
   .botswana { fill: #f0cf92; }
   .wasser { fill: none; stroke: #2d8f96; stroke-width: 3; stroke-linecap: round; }
   .fein { stroke-width: 1.75; }
-  .laendernamen span { position: absolute; transform: translate(-50%, -50%); font: 700 clamp(0.8rem, 1.8vw, 1.4rem) / 1 var(--breit); font-stretch: 140%; color: #7a3d22; pointer-events: none; transition: left 0.55s cubic-bezier(0.3, 0, 0.1, 1), top 0.55s cubic-bezier(0.3, 0, 0.1, 1); }
-  .laendernamen .klein:not(.besucht) { color: #c79f7c; }
+  .laendernamen span { position: absolute; transform: translate(-50%, -50%); font: 700 clamp(0.8rem, 1.8vw, 1.4rem) / 1 var(--breit); font-stretch: 140%; color: var(--land-rand); pointer-events: none; transition: left 0.55s cubic-bezier(0.3, 0, 0.1, 1), top 0.55s cubic-bezier(0.3, 0, 0.1, 1); }
+  .laendernamen .klein:not(.besucht) { color: var(--name-klein); }
   .laendernamen .klein { font-size: clamp(0.65rem, 1.1vw, 0.9rem); }
-  .meer .laendernamen .klein { color: #dcc0a0; }
   .eng .laendernamen span { font-size: clamp(0.6rem, 1.15vw, 0.95rem); }
   .meer .zoom { left: auto; right: 0.75rem; }
-  .eng .laendernamen .besucht:not(.meer) { text-shadow: 0 0 3px #f3c98f, 0 0 3px #f3c98f, 0 0 5px #f3c98f, 0 0 6px #f3c98f; }
+  .eng .laendernamen .besucht:not(.meer) { text-shadow: 0 0 3px var(--land1), 0 0 3px var(--land1), 0 0 5px var(--land1), 0 0 6px var(--land1); }
   @media (max-width: 40rem) { .eng .laendernamen { display: none; } }
-  .laendernamen span.meer { color: #f3d9b4; }
+  .laendernamen span.meer { color: var(--palme); }
   .marker :global(button) { position: absolute; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: -1.375rem 0 0 -1.375rem; padding: 0; border: 0; background: none; }
   .marker :global(button:hover), .marker :global(button:focus-visible) { z-index: 2; }
   .marker :global(i) { display: grid; place-items: center; width: 1.05rem; height: 1.05rem; border-radius: 50%; background: var(--fuellung); box-shadow: 0 0 0 2.5px #fff, 0 0 0 4.5px var(--nacht); font: 700 0.9rem/1 'Figtree Variable', sans-serif; color: var(--nacht); transition: scale 0.15s; }
   .marker :global(b) { display: grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: #fff; }
   .marker :global(.viele i) { width: 2.1rem; height: 2.1rem; }
   .marker :global(button:hover i), .marker :global(.hervor i) { scale: 1.3; }
-  .marker :global(span) { position: absolute; white-space: nowrap; font-size: 0.875rem; font-weight: 600; line-height: 1.2; color: #fff; padding: 0.1rem 0.35rem; border-radius: 0.2rem; background: rgb(43 26 20 / 0.88); pointer-events: none; }
+  .marker :global(span) { position: absolute; white-space: nowrap; font-size: 0.875rem; font-weight: 600; line-height: 1.2; color: #fff; padding: 0.1rem 0.35rem; border-radius: 0.2rem; background: rgb(var(--schatten) / 0.88); pointer-events: none; }
   .marker :global([data-seite='rechts'] span) { left: calc(50% + 0.95rem); }
   .marker :global([data-seite='links'] span) { right: calc(50% + 0.95rem); }
   .marker :global([data-seite='oben'] span) { bottom: calc(50% + 0.85rem); }

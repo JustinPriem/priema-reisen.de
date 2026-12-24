@@ -5,7 +5,7 @@ import type { ImageMetadata } from 'astro';
 import { intern } from '../lib/intern';
 import Seite from '../layouts/Seite.astro';
 import Timeline from '../components/Timeline.astro';
-import Flechtband from '../components/Flechtband.astro';
+import Zierband from '../components/Zierband.astro';
 import Panorama from '../components/Panorama.astro';
 import Motiv from '../components/Motiv.astro';
 import Karte from '../components/Karte.astro';
@@ -21,12 +21,12 @@ const start = Object.entries(bilder).find(([p]) => p.split('/').pop()!.startsWit
 const afrika = k.id === 'afrika';
 const andere = KONTINENTE.filter((a) => a.id !== k.id);
 ---
-<Seite hell={false} titel={k.name} beschreibung={`Unsere Reisen ${k.in}: ${k.text}`}>
+<Seite stil={k.id} hell={false} titel={k.name} beschreibung={`Unsere Reisen ${k.in}: ${k.text}`}>
   <section class:list={['himmel', { niedrig: !afrika || start }]}>
     {start ? <Image class="bild" src={start} alt="" widths={[800, 1400, 2200]} sizes="100vw" loading="eager" fetchpriority="high" />
       : afrika ? <Panorama /> : <Motiv class="bild" name={k.motive[0]} />}
     <div class="text">
-      <h1>{k.name}</h1>
+      <h1 style={`--zeichen:${k.name.length}`}>{k.name}</h1>
       <p>{k.text}</p>
       <div class="knoepfe">
         <a class="knopf" href="#karte">Orte auf der Karte ansehen</a>
@@ -34,7 +34,7 @@ const andere = KONTINENTE.filter((a) => a.id !== k.id);
       </div>
     </div>
   </section>
-  <Flechtband />
+  <Zierband stil={k.id} />
   <section class="abschnitt" id="reisen">
     <h2>Unsere Reisen {k.in}</h2>
     <Timeline kontinent={k.id} />
@@ -68,25 +68,25 @@ const andere = KONTINENTE.filter((a) => a.id !== k.id);
   .folgt { margin-top: 2.5rem; font-size: 1.15rem; }
   .himmel {
     position: relative; display: flex; align-items: flex-start; min-height: min(100svh, 62rem); overflow: hidden; isolation: isolate; color: #fff;
-    padding: clamp(6rem, 15vh, 9rem) var(--rand) clamp(16rem, 35vh, 24rem); background: #7a2420;
+    padding: clamp(6rem, 15vh, 9rem) var(--rand) clamp(16rem, 35vh, 24rem); background: var(--himmel2);
   }
   .niedrig { min-height: min(78svh, 46rem); padding-bottom: 4rem; }
   .himmel :global(.bild) { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
-  .niedrig .text { text-shadow: 0 1px 1.5rem rgb(30 14 10 / 0.8); }
-  .niedrig::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(30 14 10 / 0.75), rgb(30 14 10 / 0.35) 65%, rgb(30 14 10 / 0.1)); }
+  .niedrig .text { text-shadow: 0 1px 1.5rem rgb(var(--schatten) / 0.8); }
+  .niedrig::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(var(--schatten) / 0.75), rgb(var(--schatten) / 0.35) 65%, rgb(var(--schatten) / 0.1)); }
   .text { width: 100%; }
-  h1 { font-size: clamp(2.2rem, min(10vw, 17vh), 9rem); font-weight: 850; font-stretch: 150%; line-height: 0.9; letter-spacing: -0.045em; margin-left: -0.04em; }
+  h1 { font-size: clamp(1.6rem, min(10vw, 17vh, 84vw / var(--zeichen)), 9rem); font-weight: 850; font-stretch: 150%; line-height: 0.9; letter-spacing: -0.045em; margin-left: -0.04em; }
   .text p { max-width: 34rem; margin: clamp(1rem, 2.5vh, 1.75rem) 0 clamp(1.25rem, 3vh, 2rem); font-size: clamp(1.15rem, 1.8vw, 1.4rem); line-height: 1.45; text-wrap: balance; }
   .knoepfe { display: flex; flex-wrap: wrap; gap: 0.6rem; }
   .himmel .knopf { background: var(--sonne); color: var(--text); text-shadow: none; }
   .himmel .knopf:hover { background: #fff; }
-  .himmel .still { background: rgb(30 14 10 / 0.6); color: #fff; }
+  .himmel .still { background: rgb(var(--schatten) / 0.6); color: #fff; }
   .himmel .still:hover { background: var(--nacht); }
   .weiter { padding-top: 0; }
   .weiter ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin-top: 2rem; }
   .weiter a { position: relative; display: block; overflow: hidden; color: #fff; text-decoration: none; }
   .weiter a :global(img) { width: 100%; aspect-ratio: 2; object-fit: cover; }
-  .weiter strong { position: absolute; inset: auto 0 0; padding: 2.5rem 1.1rem 0.9rem; background: linear-gradient(transparent, rgb(30 14 10 / 0.85)); font: 750 clamp(1.2rem, 2.2vw, 1.8rem)/1.1 var(--breit); font-stretch: 125%; }
+  .weiter strong { position: absolute; inset: auto 0 0; padding: 2.5rem 1.1rem 0.9rem; background: linear-gradient(transparent, rgb(var(--schatten) / 0.85)); font: 750 clamp(1.2rem, 2.2vw, 1.8rem)/1.1 var(--breit); font-stretch: 125%; }
   .weiter a:hover strong { text-decoration: underline; }
   @media (max-width: 44rem) { .weiter ul { grid-template-columns: minmax(0, 1fr); } .weiter a :global(img) { aspect-ratio: 3; } }
 </style>

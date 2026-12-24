@@ -72,10 +72,10 @@ const buecher = reisen.filter((r) => r.id !== ohne && (!kontinent || r.data.kont
   li:nth-child(4n + 3) .buch { width: 96%; }
   .ruecken, .block, .seite, .deckel { position: absolute; }
   .ruecken { inset: 0; border-radius: 2px 4px 4px 2px; background: color-mix(in srgb, var(--farbe) 72%, #000); }
-  .block { inset: 1.6% 3px 1.6% 0; background: repeating-linear-gradient(90deg, #fffaf0 0 1px, #d9c7a8 1px 2px); }
+  .block { inset: 1.6% 3px 1.6% 0; background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--palme) 50%, #fff) 0 1px, #d9c7a8 1px 2px); }
   .seite {
     inset: 1.6% var(--dicke) 1.6% 0; display: grid; grid-template-rows: 1fr 1fr; gap: 4%; padding: 9% 7% 9% 14%;
-    background: linear-gradient(90deg, #cdb891, #fffaf0 14%);
+    background: linear-gradient(90deg, #cdb891, color-mix(in srgb, var(--palme) 50%, #fff) 14%);
   }
   .seite :global(img) { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
   .deckel {
@@ -92,7 +92,7 @@ const buecher = reisen.filter((r) => r.id !== ohne && (!kontinent || r.data.kont
   .einband :global(img) { width: 100%; height: 100%; object-fit: cover; }
   .jahr { margin-top: 5cqi; color: #ffe3a6; font: 800 24cqi/0.9 var(--breit); font-stretch: 140%; letter-spacing: -0.04em; }
   a:is(:hover, :focus-visible) .deckel { transform: rotateY(-34deg); }
-  .brett { height: 0.9rem; background: linear-gradient(#8a5332 0 0.2rem, var(--rinde) 0.2rem); box-shadow: 0 0.6rem 0.8rem -0.4rem rgb(43 26 20 / 0.45); }
+  .brett { height: 0.9rem; background: linear-gradient(color-mix(in srgb, var(--rinde) 75%, #fff) 0 0.2rem, var(--rinde) 0.2rem); box-shadow: 0 0.6rem 0.8rem -0.4rem rgb(var(--schatten) / 0.45); }
   .schild { padding: 1.2rem 12% clamp(2.5rem, 5vw, 4rem); }
   h3 { margin-bottom: 0.35rem; hyphens: auto; overflow-wrap: anywhere; }
   a:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; }

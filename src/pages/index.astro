@@ -2,7 +2,7 @@
 import { intern } from '../lib/intern';
 import Seite from '../layouts/Seite.astro';
 import Globus from '../components/Globus.astro';
-import Flechtband from '../components/Flechtband.astro';
+import Zierband from '../components/Zierband.astro';
 import Sammlungen from '../components/Sammlungen.astro';
 import { ladeDaten } from '../lib/daten';
 import { kontinentNach } from '../lib/kontinente.mjs';
@@ -22,7 +22,7 @@ const jahre = Object.entries(Object.groupBy(reisen, (r) => r.data.start.slice(0,
     </div>
     <Globus />
   </section>
-  <Flechtband />
+  <Zierband stil="welt" />
   <section class="abschnitt" id="alle-reisen">
     <h2>Alle Reisen</h2>
     <ol class="jahre">
@@ -50,9 +50,9 @@ const jahre = Object.entries(Object.groupBy(reisen, (r) => r.data.start.slice(0,
     gap: clamp(1.5rem, 4vh, 2.75rem) clamp(1.5rem, 5vw, 5rem); align-items: start; overflow: hidden; color: #fff;
     padding: clamp(5rem, 11vh, 7rem) var(--rand) 2rem;
     background:
-      radial-gradient(1.5px 1.5px at 12% 22%, #fbf0da, transparent), radial-gradient(1px 1px at 28% 68%, #fbf0da, transparent), radial-gradient(1.5px 1.5px at 47% 12%, #fbf0da, transparent),
-      radial-gradient(1px 1px at 61% 88%, #fbf0da, transparent), radial-gradient(1.5px 1.5px at 93% 9%, #fbf0da, transparent), radial-gradient(1px 1px at 96% 62%, #fbf0da, transparent), radial-gradient(1px 1px at 39% 41%, #fbf0da, transparent),
-      linear-gradient(180deg, #1c1024, #35131f 55%, #7a2420 100%);
+      radial-gradient(1.5px 1.5px at 12% 22%, #fff, transparent), radial-gradient(1px 1px at 28% 68%, #fff, transparent), radial-gradient(1.5px 1.5px at 47% 12%, #fff, transparent),
+      radial-gradient(1px 1px at 61% 88%, #fff, transparent), radial-gradient(1.5px 1.5px at 93% 9%, #fff, transparent), radial-gradient(1px 1px at 96% 62%, #fff, transparent), radial-gradient(1px 1px at 39% 41%, #fff, transparent),
+      linear-gradient(180deg, var(--himmel1), var(--himmel2) 60%, var(--himmel3) 100%);
   }
   .text { grid-area: text; align-self: end; }
   .welt > :global(.globus) { grid-area: kugel; }
@@ -60,12 +60,12 @@ const jahre = Object.entries(Object.groupBy(reisen, (r) => r.data.start.slice(0,
   h1 { font-size: clamp(2.6rem, min(6.4vw, 13vh), 6.5rem); font-weight: 850; font-stretch: 150%; line-height: 0.86; letter-spacing: -0.045em; margin-left: -0.04em; }
   .text p { max-width: 27rem; margin-top: 1.25rem; font-size: clamp(1.1rem, 1.5vw, 1.3rem); line-height: 1.45; }
   .jahre { margin-top: 2.5rem; }
-  .jahre > li { display: grid; grid-template-columns: clamp(6rem, 18vw, 14rem) minmax(0, 1fr); gap: 1rem; padding: 1.1rem 0; border-top: 2px solid rgb(90 48 32 / 0.3); }
+  .jahre > li { display: grid; grid-template-columns: clamp(6rem, 18vw, 14rem) minmax(0, 1fr); gap: 1rem; padding: 1.1rem 0; border-top: 2px solid color-mix(in srgb, var(--rinde) 35%, transparent); }
   .jahre h3 { font-size: clamp(1.6rem, 3.6vw, 2.8rem); font-stretch: 150%; font-weight: 800; line-height: 1; color: var(--duene); }
   .jahre a { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 2rem; padding: 0.4rem 0; text-decoration: none; }
   .jahre strong { font-size: 1.2rem; }
   .jahre a:hover strong { text-decoration: underline; }
-  .jahre span { color: var(--text-leise); }
+  .jahre span { color: var(--leise); }
   #sammlungen { padding-top: 0; }
   .alle { margin-top: 2.5rem; }
   @media (max-width: 56rem) {

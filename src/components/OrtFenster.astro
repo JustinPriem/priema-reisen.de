@@ -91,7 +91,7 @@ const abschnitt = (i: number) => `aufenthalt-${ort.id}-${i}`;
 
   header { position: relative; isolation: isolate; display: flex; align-items: end; min-height: 0; overflow: hidden; background: var(--nacht); color: var(--palme); }
   header :global(.titelbild) { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
-  header::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 20%, rgb(43 26 20 / 0.88) 62%, var(--nacht)); }
+  header::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 20%, rgb(var(--schatten) / 0.88) 62%, var(--nacht)); }
   .name { width: 100%; padding: clamp(1.25rem, 3vw, 2.25rem); }
   h2 { font-size: clamp(1.55rem, 2.6vw, 2.25rem); overflow-wrap: anywhere; hyphens: auto; }
   .land { margin: 0.5rem 0 0.9rem; color: var(--sonne); font-weight: 600; }
@@ -99,13 +99,13 @@ const abschnitt = (i: number) => `aufenthalt-${ort.id}-${i}`;
   li button { min-height: 2.75rem; padding: 0.4rem 1rem; border: 2px solid var(--palme); border-radius: 0.3rem; background: var(--farbe); color: #fff; font-weight: 600; }
   li button:hover { background: var(--palme); color: var(--text); }
 
-  .aufenthalte { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #b48a68 transparent; padding: clamp(1.25rem, 3vw, 2.25rem); }
+  .aufenthalte { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--rinde) 40%, var(--leise-hell)) transparent; padding: clamp(1.25rem, 3vw, 2.25rem); }
   section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem; scroll-margin-top: 1.5rem; }
   section + section { margin-top: 3.5rem; }
   .kopf { padding-left: 1rem; border-left: 0.5rem solid var(--farbe); }
   section:first-child .kopf { margin-right: 3.5rem; }
   h3 { color: var(--farbe); font-size: clamp(1.35rem, 2.2vw, 1.8rem); }
-  .kopf p { margin-top: 0.35rem; color: var(--text-leise); }
+  .kopf p { margin-top: 0.35rem; color: var(--leise); }
   .text { max-width: 38rem; font-size: 1.15rem; white-space: pre-line; }
   /* Jede Reihe ist so hoch, dass die Fotos ihr Format behalten. */
   .bilder { display: grid; gap: 0.5rem; }

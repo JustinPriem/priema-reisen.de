@@ -1,6 +1,29 @@
 ---
-// Geländewagen mit Dachzelt von oben, Front zeigt nach rechts, Mitte bei 0 0.
+// Fahrzeug der Timeline von oben, Front zeigt nach rechts, Mitte bei 0 0.
+// `.zelt` nimmt die Farbe der Reise an.
+interface Props { art?: string }
+const { art } = Astro.props;
 ---
+{art === 'boot' ? (
+<g class="wagen-form">
+  <path d="M-34 0Q-24-10 0-10 22-9 38 0 22 9 0 10-24 10-34 0z" fill="#5b2c1c" stroke="#2b1a14" stroke-width="1.4" />
+  <path d="M-28 0Q-20-6.5 0-6.5 18-6 30 0 18 6 0 6.5-20 6.5-28 0z" fill="#c98f5a" />
+  <path d="M19-5V5M24-3V3" stroke="#5b2c1c" stroke-width="1.6" />
+  <rect class="zelt" x="-18" y="-8" width="30" height="16" rx="2.5" stroke="#2b1a14" stroke-width="1.2" />
+  <path d="M-18 0H12M-8-8V8M2-8V8" stroke="#fff" stroke-width="0.9" opacity="0.55" />
+  <path d="M-34 0H-44" stroke="#2b1a14" stroke-width="2" stroke-linecap="round" />
+</g>
+) : art === 'bus' ? (
+<g class="wagen-form">
+  <ellipse cx="-1" cy="2.5" rx="29" ry="13" fill="#132c29" opacity="0.25" />
+  <g fill="#1b2422"><rect x="-20" y="-12.5" width="9" height="25" rx="2" /><rect x="12" y="-12.5" width="9" height="25" rx="2" /></g>
+  <rect x="-28" y="-11" width="56" height="22" rx="6" fill="#f9fbf6" stroke="#132c29" stroke-width="1.4" />
+  <path d="M17-9Q23-7 23 0T17 9L14 8V-8z" fill="#35525a" />
+  <rect class="zelt" x="-23" y="-8" width="32" height="16" rx="3" stroke="#132c29" stroke-width="1.2" />
+  <rect x="-13" y="-4.5" width="12" height="9" rx="1.5" fill="#fff" opacity="0.75" />
+  <rect x="26" y="-9" width="2.4" height="4" rx="1" fill="#f3d27c" /><rect x="26" y="5" width="2.4" height="4" rx="1" fill="#f3d27c" />
+</g>
+) : (
 <g class="wagen-form">
   <ellipse cx="-1" cy="2.5" rx="25" ry="13" fill="#2b1a14" opacity="0.28" />
   <g fill="#1f110c"><rect x="-19" y="-13" width="10" height="26" rx="2" /><rect x="10" y="-13" width="10" height="26" rx="2" /></g>
@@ -11,3 +34,4 @@
   <rect class="zelt" x="-20" y="-9" width="27" height="18" rx="2" stroke="#2b1a14" stroke-width="1.2" />
   <path d="M-20 0H7M-11-9V9M-2-9V9" stroke="#fff" stroke-width="0.9" opacity="0.55" />
 </g>
+)}

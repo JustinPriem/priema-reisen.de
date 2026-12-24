@@ -1,6 +1,7 @@
 /**
  * Kontinente mit eigener Seite. `karte` nennt Eckpunkte [Länge, Breite], die zu sehen sein müssen,
  * `namen` die Beschriftung der Karte. `motive` sind Symbolbilder, das erste ist auch das Startbild.
+ * `fahrzeug` fährt die Timeline ab: 'bus', 'boot' oder ohne Angabe der Geländewagen.
  * Ein Foto src/bilder/<id>.jpg ersetzt das Startbild.
  */
 export const KONTINENTE = [
@@ -17,7 +18,7 @@ export const KONTINENTE = [
     ],
   },
   {
-    id: 'europa', name: 'Europa', in: 'in Europa', farbe: '#8fd0c4', mitte: [16, 52], blick: [12, 44],
+    id: 'europa', fahrzeug: 'bus', name: 'Europa', in: 'in Europa', farbe: '#a9e58c', mitte: [16, 52], blick: [12, 44],
     text: 'Vom verschneiten Lappland über die Ostsee bis zum Teide auf Teneriffa.',
     ende: 'Weiter zurück reicht unsere Sammlung in Europa noch nicht.',
     motive: ['ostsee', 'see', 'kueste'],
@@ -31,7 +32,7 @@ export const KONTINENTE = [
     ],
   },
   {
-    id: 'asien', name: 'Asien', in: 'in Asien', farbe: '#f0906e', mitte: [92, 42], blick: [98, 16],
+    id: 'asien', fahrzeug: 'boot', name: 'Asien', in: 'in Asien', farbe: '#ff8a6b', mitte: [92, 42], blick: [98, 16],
     text: 'Tropenwald, Tempel und die Strände der Andamanensee.',
     motive: ['strand', 'tempel', 'dschungel'],
     karte: [[91, 5], [109, 20.5]],
@@ -41,11 +42,11 @@ export const KONTINENTE = [
     ],
   },
   {
-    id: 'nordamerika', name: 'Nordamerika', in: 'in Nord- und Mittelamerika', farbe: '#d9a0d0', mitte: [-103, 47], blick: [-92, 24],
+    id: 'nordamerika', fahrzeug: 'boot', name: 'Nordamerika', in: 'in Nord- und Mittelamerika', farbe: '#f2a0dc', mitte: [-103, 47], blick: [-92, 24],
     text: 'Maya-Tempel, Mangroven und das türkisblaue Wasser der Karibik.',
     // Länder, in denen wir waren, zu denen aber noch keine Reise angelegt ist
     folgt: ['Costa Rica'],
-    motive: ['strand', 'pyramide', 'lagune'],
+    motive: ['pyramide', 'lagune', 'strand'],
     karte: [[-106, 7.6], [-80, 25.5]],
     namen: [
       { name: 'Mexiko', lon: -101, lat: 20.6 }, { name: 'Costa Rica', lon: -87.2, lat: 9.2, meer: true }, { name: 'Guatemala', lon: -90.5, lat: 15.5, klein: true },

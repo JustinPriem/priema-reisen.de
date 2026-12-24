@@ -54,19 +54,19 @@ const orte = [...new Set(reisen.flatMap((r) => r.data.stationen.map((s) => s.ort
     font: 750 clamp(0.8rem, 1.25vw, 1.1rem)/1.2 var(--breit); font-stretch: 125%; will-change: transform;
   }
   .namen :is(a, span):global(.da) { opacity: 1; visibility: visible; }
-  .namen a { border-radius: 0.3rem; background: rgb(30 14 10 / 0.82); color: #fff; box-shadow: inset 0 -3px var(--farbe); }
+  .namen a { border-radius: 0.3rem; background: rgb(var(--schatten) / 0.82); color: #fff; box-shadow: inset 0 -3px var(--farbe); }
   .namen a:is(:hover, :global(.hervor)) { background: var(--farbe); color: var(--text); }
-  .namen span { color: #ecd3b0; font-size: 0.8rem; font-weight: 600; font-stretch: 110%; pointer-events: none; text-shadow: 0 0 4px #1e0e0a, 0 0 4px #1e0e0a; }
+  .namen span { color: var(--leise-hell); font-size: 0.8rem; font-weight: 600; font-stretch: 110%; pointer-events: none; text-shadow: 0 0 4px #06121f, 0 0 4px #06121f; }
   .tipp { position: absolute; left: 0; top: 0; z-index: 2; margin: 0; padding: 0.35rem 0.7rem; border-radius: 0.3rem; background: var(--palme); color: var(--text); font-size: 0.95rem; font-weight: 600; white-space: nowrap; pointer-events: none; }
   .tipp[hidden] { display: none; }
-  .pause { position: absolute; right: 0; bottom: 0; min-height: 2.75rem; padding: 0.4rem 0.9rem; border: 1px solid rgb(251 240 218 / 0.5); border-radius: 0.3rem; background: rgb(30 14 10 / 0.6); color: #fff; font-size: 0.9rem; }
+  .pause { position: absolute; right: 0; bottom: 0; min-height: 2.75rem; padding: 0.4rem 0.9rem; border: 1px solid rgb(230 242 250 / 0.5); border-radius: 0.3rem; background: rgb(var(--schatten) / 0.6); color: #fff; font-size: 0.9rem; }
   .pause:hover { background: var(--nacht); }
   .wahl { display: grid; }
   .wahl a { display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 1rem; align-items: baseline; padding: 0.8rem 0 0.8rem 1.1rem; border-left: 0.4rem solid var(--farbe); text-decoration: none; }
   .wahl li + li { margin-top: 0.35rem; }
   .wahl strong { font: 750 clamp(1.25rem, 1.9vw, 1.6rem)/1.1 var(--breit); font-stretch: 125%; }
   .wahl .zahl { font-weight: 600; }
-  .wahl .laender { grid-column: 1 / -1; color: #ecd3b0; line-height: 1.4; }
+  .wahl .laender { grid-column: 1 / -1; color: var(--leise-hell); line-height: 1.4; }
   .wahl a:is(:hover, :global(.hervor)) { background: linear-gradient(90deg, color-mix(in srgb, var(--farbe) 30%, transparent), transparent); }
 </style>
 <script>
@@ -124,21 +124,21 @@ const orte = [...new Set(reisen.flatMap((r) => r.data.stationen.map((s) => s.ort
       return v;
     };
     // Schein der Lufthülle, dann das Meer
-    kreis(verlauf(m, m, r * 0.97, r * 1.06, [0, 'rgb(248 194 92 / 0.55)'], [1, 'rgb(248 194 92 / 0)']), r * 1.06);
-    kreis('#17646a');
+    kreis(verlauf(m, m, r * 0.97, r * 1.06, [0, 'rgb(120 190 235 / 0.6)'], [1, 'rgb(120 190 235 / 0)']), r * 1.06);
+    kreis('#15507c');
     const male = (form: any, farbe: string) => { stift.beginPath(); pfad(form); stift.fillStyle = farbe; stift.fill(); };
-    stift.beginPath(); pfad(gitter); stift.strokeStyle = 'rgb(251 240 218 / 0.1)'; stift.lineWidth = 1; stift.stroke();
-    for (const { id, form } of flaechen) male(form, !nach.has(id) ? '#76513c' : id === aktiv ? '#c98f5e' : '#a5714b');
+    stift.beginPath(); pfad(gitter); stift.strokeStyle = 'rgb(225 240 250 / 0.12)'; stift.lineWidth = 1; stift.stroke();
+    for (const { id, form } of flaechen) male(form, !nach.has(id) ? '#456b7c' : id === aktiv ? '#8fb3b8' : '#6b939c');
     for (const l of laender) if (besucht.has(l.id)) male(l, besucht.get(l.id)!.kontinent.farbe);
-    if (grenzen) { stift.beginPath(); pfad(grenzen); stift.strokeStyle = 'rgb(43 26 20 / 0.55)'; stift.lineWidth = 0.7; stift.stroke(); }
+    if (grenzen) { stift.beginPath(); pfad(grenzen); stift.strokeStyle = 'rgb(8 24 42 / 0.55)'; stift.lineWidth = 0.7; stift.stroke(); }
     const blick = mitte();
     for (const o of orte) {
       if (geoDistance(o, blick) > 1.5) continue;
       const [x, y] = projektion(o)!;
-      stift.beginPath(); stift.arc(x, y, Math.max(1.8, groesse / 260), 0, 7); stift.fillStyle = '#7a1f12'; stift.fill();
+      stift.beginPath(); stift.arc(x, y, Math.max(1.8, groesse / 260), 0, 7); stift.fillStyle = '#b3201a'; stift.fill();
     }
     // Licht von links oben, Schatten rechts unten: So wirkt die Scheibe rund.
-    kreis(verlauf(m - r * 0.38, m - r * 0.42, r * 0.1, r * 1.5, [0, 'rgb(255 240 210 / 0.2)'], [0.45, 'rgb(255 240 210 / 0)'], [0.62, 'rgb(20 8 10 / 0.08)'], [1, 'rgb(20 8 10 / 0.6)']));
+    kreis(verlauf(m - r * 0.38, m - r * 0.42, r * 0.1, r * 1.5, [0, 'rgb(235 248 255 / 0.22)'], [0.45, 'rgb(235 248 255 / 0)'], [0.62, 'rgb(4 12 26 / 0.08)'], [1, 'rgb(4 12 26 / 0.6)']));
     for (const { el, lage } of schilder) {
       const da = geoDistance(lage, blick) < 1.15 && naehe < 1.05;
       el.classList.toggle('da', da);

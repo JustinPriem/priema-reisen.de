@@ -1,7 +1,8 @@
+/** `titelreise`: Das Titelbild dieser Reise steht auch vorn auf der Kachel des Themas. */
 export const SAMMLUNGEN = [
-  { id: 'wildlife', name: 'Wildlife', text: 'Tiere auf Safari und am Wasserloch' },
-  { id: 'voegel', name: 'Vögel', text: 'Beobachtet an Flüssen, in Lagunen und Bäumen' },
-  { id: 'landschaft', name: 'Landschaften', text: 'Flüsse, Savanne und Himmel' },
+  { id: 'wildlife', titelreise: '2019-roadtrip', name: 'Wildlife', text: 'Vom Löwen bis zum Rentier' },
+  { id: 'voegel', titelreise: '2022-roadtrip', name: 'Vögel', text: 'Beobachtet an Küsten, Flüssen und in Bäumen' },
+  { id: 'landschaft', titelreise: '2023-roadtrip', name: 'Landschaften', text: 'Wüste, Meer, Schnee und Himmel' },
   { id: 'camps', name: 'Camps', text: 'Zelt, Feuer und Geländewagen' },
 ];
 

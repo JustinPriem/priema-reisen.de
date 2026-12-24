@@ -11,11 +11,11 @@ import Wagen from './Wagen.astro';
 
 interface Props { kontinent: string }
 const { kontinent } = Astro.props;
-const { ende } = kontinentNach.get(kontinent)!;
+const { ende, fahrzeug } = kontinentNach.get(kontinent)!;
 const { reisen: alle, bilder, ortNach } = await ladeDaten();
 const reisen = alle.filter((r) => r.data.kontinent === kontinent);
 ---
-<div class="timeline" data-timeline>
+<div class="timeline" data-timeline data-fahrzeug={fahrzeug}>
 <ol>
   {reisen.map((r) => {
     const fotos = bilder.filter((b) => b.reise === r.id).slice(0, 3);
@@ -57,7 +57,7 @@ const reisen = alle.filter((r) => r.data.kontinent === kontinent);
 </ol>
 <svg class="fahrt" aria-hidden="true">
   <path data-wasser />
-  <g data-wagen><g class="wendung"><Wagen /></g></g>
+  <g data-wagen><g class="wendung"><Wagen art={fahrzeug} /></g></g>
 </svg>
 </div>
 <style>
@@ -65,9 +65,9 @@ const reisen = alle.filter((r) => r.data.kontinent === kontinent);
   .fahrt { display: none; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
   /* Mit Skript: Das Flussbett ist zuerst trocken und füllt sich hinter dem Wagen. */
   .timeline:global(.lebendig) .fahrt { display: block; }
-  .timeline:global(.lebendig) .fluss path { stroke: #cf9f64; }
+  .timeline:global(.lebendig) .fluss path { stroke: var(--trocken); }
   .timeline:global(.lebendig) .ende .fluss path { transition: stroke 1.2s; }
-  .timeline:global(.lebendig.angekommen) .ende .fluss path { stroke: #2d7d80; }
+  .timeline:global(.lebendig.angekommen) .ende .fluss path { stroke: var(--fluss); }
   .fahrt path[data-wasser] { stroke-linecap: round; }
   .wendung { transition: transform 0.5s ease-in-out; }
   .timeline:global(.rueckwaerts) .wendung { transform: rotate(180deg); }
@@ -76,7 +76,7 @@ const reisen = alle.filter((r) => r.data.kontinent === kontinent);
   li { display: grid; grid-template-columns: minmax(7rem, 1fr) clamp(6rem, 12vw, 10rem) minmax(0, 2.4fr); column-gap: clamp(1rem, 3vw, 2.5rem); }
   .jahr { font: 800 clamp(2.4rem, 6.2vw, 5.5rem)/0.9 var(--breit); font-stretch: 150%; letter-spacing: -0.04em; text-align: right; }
   .fluss { width: 100%; height: 100%; min-height: 100%; overflow: visible; }
-  .fluss path, .fahrt path[data-wasser] { fill: none; stroke: #2d7d80; stroke-width: 11; stroke-linecap: butt; vector-effect: non-scaling-stroke; }
+  .fluss path, .fahrt path[data-wasser] { fill: none; stroke: var(--fluss); stroke-width: 11; stroke-linecap: butt; vector-effect: non-scaling-stroke; }
   article { max-width: 46rem; padding-bottom: clamp(3.5rem, 8vw, 6.5rem); }
   h3 { font-size: clamp(min(1.4rem, 6.2vw), 3vw, 2.25rem); }
   h3 a { text-decoration: none; }
@@ -138,8 +138,8 @@ const reisen = alle.filter((r) => r.data.kontinent === kontinent);
       return { l, x, y };
     });
     wasser.style.strokeDasharray = `${laenge} ${laenge}`;
-    // Der Wagen fährt am Ufer, nicht im Wasser.
-    abstand = innerWidth <= 704 ? 15 : 30;
+    // Wagen fahren am Ufer, das Boot auf dem Wasser.
+    abstand = timeline.dataset.fahrzeug === 'boot' ? 0 : innerWidth <= 704 ? 15 : 30;
     ort = Math.min(ort, punkte.length - 1);
     zeichne();
     starte();

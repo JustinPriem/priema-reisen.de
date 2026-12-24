@@ -1,13 +1,5 @@
 :root {
-  --nacht: #2b1a14;
-  --rinde: #5a3020;
-  --sand: #efd0a0;
-  --palme: #fbf0da;
-  --duene: #a83a1a;
-  --abend: #ee8a3a;
-  --sonne: #f8c25c;
-  --text: #2b1a14;
-  --text-leise: #69402c;
+  /* Farben je Seite: src/lib/stile.mjs */
   --rand: clamp(1.15rem, 4.5vw, 4.5rem);
   --breit: 'Anybody Variable', 'Arial Black', sans-serif;
 }
@@ -30,9 +22,9 @@ a:hover { text-decoration-thickness: 2px; }
 button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--abend); outline-offset: 3px; }
 .dunkel { background: var(--nacht); color: var(--palme); }
-.leise { color: var(--text-leise); }
-.dunkel .leise { color: #e6c9a2; }
-.dunkel dialog .leise { color: var(--text-leise); }
+.leise { color: var(--leise); }
+.dunkel .leise { color: var(--leise-hell); }
+.dunkel dialog .leise { color: var(--leise); }
 .abschnitt { padding: clamp(3.5rem, 9vw, 7.5rem) var(--rand); }
 .einleitung { max-width: 38rem; margin-top: 1rem; }
 .springen { position: absolute; left: -999px; }
@@ -41,9 +33,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.5rem 1.15rem;
   border: 0; border-radius: 0.3rem; background: var(--duene); color: #fff; font-weight: 600; text-decoration: none;
 }
-.knopf:hover { background: #7f2812; }
+.knopf:hover { background: color-mix(in srgb, var(--duene) 74%, #000); }
 dialog { color: var(--text); }
-dialog::backdrop { background: rgb(30 14 10 / 0.8); }
+dialog::backdrop { background: rgb(var(--schatten) / 0.8); }
 html:has(dialog[open]) { overflow: hidden; }
 .schliessen {
   display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%;

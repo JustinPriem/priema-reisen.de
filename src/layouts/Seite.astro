@@ -3,24 +3,26 @@ import { intern } from '../lib/intern';
 import '@fontsource-variable/anybody/wdth.css';
 import '@fontsource-variable/figtree';
 import '../styles/global.css';
-import Flechtband from '../components/Flechtband.astro';
+import Zierband from '../components/Zierband.astro';
+import { STILE, stilCss } from '../lib/stile.mjs';
 import Lichtbox from '../components/Lichtbox.astro';
 
-interface Props { titel?: string; beschreibung?: string; hell?: boolean }
+interface Props { titel?: string; beschreibung?: string; hell?: boolean; /** Farbwelt aus stile.mjs */ stil?: string }
 const {
   titel,
   beschreibung = 'Unsere Reisen auf einem drehbaren Globus: Safaris in Namibia und Botswana, dazu Ziele in Europa, Asien und Nordamerika.',
   hell = true,
+  stil = 'welt',
 } = Astro.props;
 ---
 <!doctype html>
-<html lang="de">
+<html lang="de" data-stil={stil} style={stilCss(stil)}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{titel ? `${titel} | Priema Reisen` : 'Priema Reisen: unsere Reisen rund um die Welt'}</title>
     <meta name="description" content={beschreibung} />
-    <meta name="theme-color" content="#35131f" />
+    <meta name="theme-color" content={STILE[stil as keyof typeof STILE].himmel1} />
     <script is:inline>
       // Bewegung läuft, außer das Gerät wünscht es ruhiger. Der Knopf im Startbild schaltet um.
       document.documentElement.dataset.bewegung = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'aus' : 'an';
@@ -38,7 +40,7 @@ const {
       </nav>
     </header>
     <main id="inhalt"><slot /></main>
-    <Flechtband />
+    <Zierband stil={stil} />
     <footer class="dunkel">
       <p class="marke">Priema Reisen</p>
       <ul>

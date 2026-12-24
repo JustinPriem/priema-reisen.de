@@ -73,7 +73,7 @@ const eintraege = bilder.map((b, nr) => {
   input:focus-visible + span { outline: 3px solid var(--duene); outline-offset: 2px; }
   .wahl { display: flex; align-items: center; gap: 0.6rem; font-weight: 600; }
   select { min-height: 2.75rem; min-width: 0; max-width: 17rem; padding: 0 0.7rem; border: 1px solid var(--rinde); border-radius: 0.3rem; background: var(--palme); color: inherit; font: inherit; font-weight: 400; }
-  .stand { min-width: 8.5rem; text-align: right; color: var(--text-leise); }
+  .stand { min-width: 8.5rem; text-align: right; color: var(--leise); }
   ul { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
   /* Breite und Wachstum folgen dem Seitenverhältnis, so sind alle Bilder einer Reihe gleich hoch. */
   li { position: relative; flex: var(--form) 1 calc(var(--form) * var(--hoehe)); aspect-ratio: var(--form); min-width: 0; }
@@ -82,7 +82,7 @@ const eintraege = bilder.map((b, nr) => {
   li > :global(.foto) { height: 100%; }
   .ort {
     position: absolute; inset: auto 0 0; padding: 2rem 0.8rem 0.5rem; color: #fff; font-weight: 600; font-size: 0.95rem; line-height: 1.25; pointer-events: none;
-    background: linear-gradient(transparent, rgb(30 14 10 / 0.75));
+    background: linear-gradient(transparent, rgb(var(--schatten) / 0.75));
   }
   .nichts { padding: 3rem 0; }
   @media (max-width: 44rem) {

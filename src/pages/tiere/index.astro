@@ -19,7 +19,7 @@ const gruppen = GRUPPEN.map((g) => {
 // Gleiche Urheber und Lizenzen zusammenfassen
 const nachweise = Object.values(Object.groupBy(quellen.filter((q) => q.lizenzUrl), (q) => q.von + q.lizenz)) as typeof quellen[];
 ---
-<Seite titel="Tiere" beschreibung={`${gesehen.size} von ${tiere.length} Tierarten in Namibia und Botswana haben wir schon gesehen.`}>
+<Seite stil="afrika" titel="Tiere" beschreibung={`${gesehen.size} von ${tiere.length} Tierarten in Namibia und Botswana haben wir schon gesehen.`}>
   <div class="tierwelt dunkel">
     <div class="abschnitt oben">
       <h1>Unsere Tiersammlung</h1>

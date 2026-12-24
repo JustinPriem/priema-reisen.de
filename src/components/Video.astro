@@ -12,7 +12,7 @@ const { id, titel } = Astro.props;
 <a href={`https://www.youtube.com/watch?v=${id}`} rel="noopener" aria-label={`${titel} auf YouTube öffnen`}>Auf YouTube öffnen</a>
 </div>
 <style>
-  .video { aspect-ratio: 16 / 9; background: linear-gradient(170deg, var(--nacht) 35%, #8f2d1c 82%, var(--abend) 125%); color: #fff; }
+  .video { aspect-ratio: 16 / 9; background: linear-gradient(170deg, var(--nacht) 35%, var(--himmel2) 82%, var(--abend) 125%); color: #fff; }
   button { display: flex; flex-direction: column; justify-content: space-between; width: 100%; height: 100%; padding: 1rem; border: 0; background: none; text-align: left; }
   button:hover svg { color: var(--sonne); }
   svg { margin-left: -0.6rem; }
