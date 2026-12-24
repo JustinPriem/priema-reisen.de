@@ -5,12 +5,12 @@
  * himmel1 bis 3 = Verlauf im Seitenkopf, land1 bis 3 = bereiste Länder auf der Karte.
  */
 export const STILE = {
-  // Atlas und Luftpost: Nachtblau, Papierblau, Stempelrot
+  // Expeditionstagebuch: Zeltgrün, Klebebandgelb, Glutrot auf hellem Fotokarton
   welt: {
-    sand: '#dfe9ef', palme: '#f6fafb', nacht: '#0f2238', rinde: '#28496a', duene: '#bd2f22', abend: '#e8563f', sonne: '#ffd166',
-    text: '#12253a', leise: '#43586d', 'leise-hell': '#b9cddd', schatten: '8 18 32',
-    himmel1: '#081426', himmel2: '#0f2f52', himmel3: '#1d5c86', fluss: '#2b74a3', trocken: '#aac3d3',
-    meer: '#175075', nachbar: '#4f6f83', 'nachbar-rand': '#6d8a9b', 'name-klein': '#dbe8ef', land1: '#d8e6ec', land2: '#b9d3df', land3: '#c8dce6', 'land-rand': '#28496a',
+    sand: '#e8ebe3', palme: '#fafbf7', nacht: '#23301f', rinde: '#46573d', duene: '#b83a24', abend: '#e8683f', sonne: '#f4c21f',
+    text: '#1f2a1b', leise: '#4d5a46', 'leise-hell': '#c6d0bb', schatten: '18 26 15',
+    himmel1: '#23301f', himmel2: '#2f4a4c', himmel3: '#5a8f92', fluss: '#3f8f8d', trocken: '#b9c2ad',
+    meer: '#2f4a4c', nachbar: '#66735a', 'nachbar-rand': '#7f8c72', 'name-klein': '#dfe8d5', land1: '#e6ebd6', land2: '#cfd9bb', land3: '#dbe3c8', 'land-rand': '#46573d',
   },
   // Namib und Okavango: Dünenrot, Palmstroh, dunkles Braun
   afrika: {

@@ -40,6 +40,13 @@ const tondateien = import.meta.glob<string>(
   { eager: true, query: '?url', import: 'default' },
 );
 
+/** Titelbild einer Reise. Das Lagerfeuer in Xade trägt auch die 00, gehört aber dem Thema „Camps“. */
+export function titelbildVon(bilder: Bild[], reise: string) {
+  const bild = bilder.find((b) => b.reise === reise && b.titelbild && b.sammlung !== 'camps') ?? bilder.find((b) => b.reise === reise);
+  if (!bild) throw new Error(`Startseite: Die Reise "${reise}" hat noch kein Foto. Bitte in src/lib/kontinente.mjs eine andere nennen.`);
+  return bild;
+}
+
 export async function ladeDaten() {
   const orte = await getCollection('orte');
   const reisen = (await getCollection('reisen')).sort((a, b) => b.data.start.localeCompare(a.data.start));

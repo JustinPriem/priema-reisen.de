@@ -10,11 +10,11 @@ function afrika() {
   const stiche = band().map(({ x, y, farbe }) => `<path d="M${x * 7 + 0.4} ${y * 5 + 1.1}l6.1 -.7v4l-6.1 .7z" fill="${farbe}"/>`).join('');
   return svg(112, grund(112, '#8a5a33') + stiche);
 }
-/** Rand eines Luftpostbriefs. */
+/** Reifenspur im Sand, versetzte Stollen links und rechts der Mitte. */
 function welt() {
-  const { duene, palme, rinde } = STILE.welt;
-  const streifen = (x, farbe) => `<path d="M${x + 24} 0h30l-24 55h-30z" fill="${farbe}"/>`;
-  return svg(120, grund(120, palme) + [-120, 0].map((v) => streifen(v, duene) + streifen(v + 60, rinde)).join('') + streifen(120, duene));
+  const { nacht, rinde } = STILE.welt;
+  const stollen = [0, 28].map((x) => `<path d="M${x + 4} 6h12l6 18h-12zM${x + 10} 31h12l-6 18h-12z"/><path d="M${x + 1} 0h9v3h-9zM${x + 15} 52h9v3h-9z"/>`).join('');
+  return svg(56, grund(56, nacht) + `<g fill="${rinde}">${stollen}</g>`);
 }
 /** Strickmuster mit Schneeflocken, jede Masche ein kleines V. */
 function europa() {

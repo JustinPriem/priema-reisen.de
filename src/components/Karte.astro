@@ -209,7 +209,7 @@ const gefunden = tiere.filter((t) => afrika && t.fundorte.length > 0);
   .botswana { fill: #f0cf92; }
   .wasser { fill: none; stroke: #2d8f96; stroke-width: 3; stroke-linecap: round; }
   .fein { stroke-width: 1.75; }
-  .laendernamen span { position: absolute; transform: translate(-50%, -50%); font: 700 clamp(0.8rem, 1.8vw, 1.4rem) / 1 var(--breit); font-stretch: 140%; color: var(--land-rand); pointer-events: none; transition: left 0.55s cubic-bezier(0.3, 0, 0.1, 1), top 0.55s cubic-bezier(0.3, 0, 0.1, 1); }
+  .laendernamen span { position: absolute; transform: translate(-50%, -50%); font: 700 clamp(0.8rem, 1.8vw, 1.4rem) / 1 var(--breit); color: var(--land-rand); pointer-events: none; transition: left 0.55s cubic-bezier(0.3, 0, 0.1, 1), top 0.55s cubic-bezier(0.3, 0, 0.1, 1); }
   .laendernamen .klein:not(.besucht) { color: var(--name-klein); }
   .laendernamen .klein { font-size: clamp(0.65rem, 1.1vw, 0.9rem); }
   .eng .laendernamen span { font-size: clamp(0.6rem, 1.15vw, 0.95rem); }
@@ -219,7 +219,7 @@ const gefunden = tiere.filter((t) => afrika && t.fundorte.length > 0);
   .laendernamen span.meer { color: var(--palme); }
   .marker :global(button) { position: absolute; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: -1.375rem 0 0 -1.375rem; padding: 0; border: 0; background: none; }
   .marker :global(button:hover), .marker :global(button:focus-visible) { z-index: 2; }
-  .marker :global(i) { display: grid; place-items: center; width: 1.05rem; height: 1.05rem; border-radius: 50%; background: var(--fuellung); box-shadow: 0 0 0 2.5px #fff, 0 0 0 4.5px var(--nacht); font: 700 0.9rem/1 'Figtree Variable', sans-serif; color: var(--nacht); transition: scale 0.15s; }
+  .marker :global(i) { display: grid; place-items: center; width: 1.05rem; height: 1.05rem; border-radius: 50%; background: var(--fuellung); box-shadow: 0 0 0 2.5px #fff, 0 0 0 4.5px var(--nacht); font: 700 0.9rem/1 'Atkinson Hyperlegible Next Variable', sans-serif; color: var(--nacht); transition: scale 0.15s; }
   .marker :global(b) { display: grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: #fff; }
   .marker :global(.viele i) { width: 2.1rem; height: 2.1rem; }
   .marker :global(button:hover i), .marker :global(.hervor i) { scale: 1.3; }
@@ -236,9 +236,9 @@ const gefunden = tiere.filter((t) => afrika && t.fundorte.length > 0);
   .zoom button:disabled { opacity: 0.45; cursor: default; background: var(--palme); }
   .liste { display: grid; gap: 0.5rem; }
   .liste details[hidden] { display: none; }
-  .liste summary { display: flex; align-items: center; gap: 0.65rem; min-height: 2.75rem; font-family: var(--breit); font-size: 1.15rem; font-stretch: 125%; font-weight: 750; cursor: pointer; list-style: none; }
+  .liste summary { display: flex; align-items: center; gap: 0.65rem; min-height: 2.75rem; font-family: var(--breit); font-size: 1.15rem; font-weight: 750; cursor: pointer; list-style: none; }
   .liste summary::-webkit-details-marker { display: none; }
-  .liste summary span { font-size: 0.95rem; font-stretch: 100%; font-weight: 400; }
+  .liste summary span { font-size: 0.95rem; font-weight: 400; }
   .liste summary::after { content: '+'; margin-left: auto; font-size: 1.4rem; color: var(--sonne); }
   .liste details[open] summary::after { content: '−'; }
   .liste summary:hover { color: var(--sonne); }

@@ -90,17 +90,17 @@ const buecher = reisen.filter((r) => r.id !== ohne && (!kontinent || r.data.kont
   }
   .einband { flex: 1; min-height: 0; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25), 0 1px 0 2px rgb(255 255 255 / 0.12); }
   .einband :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  .jahr { margin-top: 5cqi; color: #ffe3a6; font: 800 24cqi/0.9 var(--breit); font-stretch: 140%; letter-spacing: -0.04em; }
+  .jahr { margin-top: 5cqi; color: #ffe3a6; font: 800 24cqi/0.9 var(--breit); letter-spacing: -0.02em; }
   a:is(:hover, :focus-visible) .deckel { transform: rotateY(-34deg); }
   .brett { height: 0.9rem; background: linear-gradient(color-mix(in srgb, var(--rinde) 75%, #fff) 0 0.2rem, var(--rinde) 0.2rem); box-shadow: 0 0.6rem 0.8rem -0.4rem rgb(var(--schatten) / 0.45); }
   .schild { padding: 1.2rem 12% clamp(2.5rem, 5vw, 4rem); }
   h3 { margin-bottom: 0.35rem; hyphens: auto; overflow-wrap: anywhere; }
   a:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; }
-  .klein h3 { font-size: 1.05rem; font-stretch: 110%; }
+  .klein h3 { font-size: 1.05rem; }
   @media (max-width: 52rem) {
     ul, .klein { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .platz, .schild { padding-inline: 6%; }
-    h3, .klein h3 { font-size: 1rem; font-stretch: 105%; }
+    h3, .klein h3 { font-size: 1rem; }
     .schild { font-size: 0.95rem; line-height: 1.45; }
   }
 </style>

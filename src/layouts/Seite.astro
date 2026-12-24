@@ -1,10 +1,11 @@
 ---
 import { intern } from '../lib/intern';
-import '@fontsource-variable/anybody/wdth.css';
-import '@fontsource-variable/figtree';
+import '@fontsource-variable/shantell-sans';
+import '@fontsource-variable/atkinson-hyperlegible-next';
 import '../styles/global.css';
 import Zierband from '../components/Zierband.astro';
 import { STILE, stilCss } from '../lib/stile.mjs';
+import Logo from '../components/Logo.astro';
 import Lichtbox from '../components/Lichtbox.astro';
 
 interface Props { titel?: string; beschreibung?: string; hell?: boolean; /** Farbwelt aus stile.mjs */ stil?: string }
@@ -39,7 +40,7 @@ const {
   <body>
     <a class="springen" href="#inhalt">Zum Inhalt springen</a>
     <header class:list={['kopf', { hell }]}>
-      <a class="marke" href={intern('/')}>Priema Reisen</a>
+      <a class="marke" href={intern('/')}><Logo /></a>
       <nav aria-label="Hauptmenü">
         <a href={intern('/#alle-reisen')}>Reisen</a>
         <a href={intern('/tiere/')}>Tiere</a>
@@ -49,7 +50,7 @@ const {
     <main id="inhalt"><slot /></main>
     <Zierband stil={stil} />
     <footer class="dunkel">
-      <p class="marke">Priema Reisen</p>
+      <p class="marke"><Logo /></p>
       <ul>
         <li><a href="https://www.youtube.com/@priema_reisen" rel="noopener">YouTube</a></li>
         <li><a href="https://www.instagram.com/priema_reisen/" rel="noopener">Instagram</a></li>
@@ -65,14 +66,13 @@ const {
 <style>
   .kopf { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem var(--rand); }
   .kopf:not(.hell) { position: absolute; inset: 0 0 auto; z-index: 2; color: #fff; }
-  .marke { font-family: var(--breit); font-stretch: 125%; font-weight: 750; text-decoration: none; letter-spacing: -0.01em; }
+  .marke { text-decoration: none; }
   nav { display: flex; gap: clamp(0.9rem, 3vw, 2rem); }
   nav a { text-decoration: none; padding: 0.6rem 0; }
   nav a:hover { text-decoration: underline; }
   footer { display: grid; grid-template-columns: 1fr auto auto; gap: 2rem clamp(2rem, 6vw, 5rem); padding: 3.5rem var(--rand); }
   footer li a { display: inline-block; padding: 0.3rem 0; }
   @media (max-width: 40rem) {
-    .kopf .marke { font-size: 0.9rem; }
     .kopf { gap: 0.6rem; }
     nav { gap: 0.7rem; font-size: 0.9rem; }
     footer { grid-template-columns: 1fr 1fr; }

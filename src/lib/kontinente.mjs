@@ -2,13 +2,16 @@
  * Kontinente mit eigener Seite. `karte` nennt Eckpunkte [Länge, Breite], die zu sehen sein müssen,
  * `namen` die Beschriftung der Karte. `motive` sind Symbolbilder, das erste ist auch das Startbild.
  * `fahrzeug` fährt die Timeline ab: 'bus', 'boot' oder ohne Angabe der Geländewagen.
+ * Startseite: `startfoto` und `abzug` nennen Reisen, deren Titelbild den Hintergrund und den Fotoabzug liefert.
  * Ein Foto src/bilder/<id>.jpg ersetzt das Startbild.
  */
 export const KONTINENTE = [
   {
-    id: 'afrika', name: 'Afrika', in: 'in Afrika', farbe: '#f8b84e', mitte: [21, 4], blick: [21, -14],
+    id: 'afrika', startfoto: '2023-roadtrip', abzug: '2024-kalahari', name: 'Afrika', in: 'in Afrika', farbe: '#f8b84e', mitte: [21, 4], blick: [21, -14],
     text: 'Mit Geländewagen und Kamera durch Namibia und Botswana, mitten in der Regenzeit.',
     ende: '2019 war der erste von bisher sechs Roadtrips durch Afrika.',
+    // Länder, in denen wir waren, zu denen aber noch keine Reise angelegt ist
+    folgt: ['Ägypten', 'Tunesien'],
     motive: ['savanne', 'camp', 'elefanten', 'voegel', 'piste', 'giraffen', 'regenzeit'],
     karte: [[11.4, -16.6], [29.8, -29]],
     namen: [
@@ -18,21 +21,22 @@ export const KONTINENTE = [
     ],
   },
   {
-    id: 'europa', fahrzeug: 'bus', name: 'Europa', in: 'in Europa', farbe: '#a9e58c', mitte: [16, 52], blick: [12, 44],
+    id: 'europa', startfoto: '2020-polen', abzug: '2022-darss', fahrzeug: 'bus', name: 'Europa', in: 'in Europa', farbe: '#a9e58c', mitte: [16, 52], blick: [12, 44],
     text: 'Vom verschneiten Lappland über die Ostsee bis zum Teide auf Teneriffa.',
     ende: 'Weiter zurück reicht unsere Sammlung in Europa noch nicht.',
+    folgt: ['Großbritannien', 'Isle of Man'],
     motive: ['ostsee', 'see', 'kueste'],
     karte: [[-18, 26], [-12, 58], [32, 69.5], [34, 38]],
     kegel: true,
     namen: [
       { name: 'Deutschland', lon: 10.3, lat: 50.3 }, { name: 'Polen', lon: 19.6, lat: 52 }, { name: 'Finnland', lon: 26.3, lat: 63 },
-      { name: 'Spanien', lon: -3.8, lat: 40 }, { name: 'Italien', lon: 12.6, lat: 43.2 }, { name: 'Niederlande', lon: 2.6, lat: 54.9, meer: true },
+      { name: 'Spanien', lon: -3.8, lat: 40 }, { name: 'Italien', lon: 12.6, lat: 43.2 }, { name: 'Niederlande', lon: 4.6, lat: 55.6, meer: true, klein: true }, { name: 'Großbritannien', lon: -11.5, lat: 49.4, meer: true },
       { name: 'Frankreich', lon: 2.4, lat: 46.6, klein: true }, { name: 'Schweden', lon: 15.2, lat: 61.5, klein: true },
       { name: 'Ukraine', lon: 30.5, lat: 49.2, klein: true },
     ],
   },
   {
-    id: 'asien', fahrzeug: 'boot', name: 'Asien', in: 'in Asien', farbe: '#ff8a6b', mitte: [92, 42], blick: [98, 16],
+    id: 'asien', startfoto: '2024-thailand', abzug: '2024-thailand', fahrzeug: 'boot', name: 'Asien', in: 'in Asien', farbe: '#ff8a6b', mitte: [92, 42], blick: [98, 16],
     text: 'Tropenwald, Tempel und die Strände der Andamanensee.',
     motive: ['strand', 'tempel', 'dschungel'],
     karte: [[91, 5], [109, 20.5]],
@@ -42,9 +46,8 @@ export const KONTINENTE = [
     ],
   },
   {
-    id: 'nordamerika', fahrzeug: 'boot', name: 'Nordamerika', in: 'in Nord- und Mittelamerika', farbe: '#f2a0dc', mitte: [-103, 47], blick: [-92, 24],
+    id: 'nordamerika', startfoto: '2021-mexiko', abzug: '2021-mexiko', fahrzeug: 'boot', name: 'Nordamerika', in: 'in Nord- und Mittelamerika', farbe: '#f2a0dc', mitte: [-103, 47], blick: [-92, 24],
     text: 'Maya-Tempel, Mangroven und das türkisblaue Wasser der Karibik.',
-    // Länder, in denen wir waren, zu denen aber noch keine Reise angelegt ist
     folgt: ['Costa Rica'],
     motive: ['pyramide', 'lagune', 'strand'],
     karte: [[-106, 7.6], [-80, 25.5]],
@@ -63,17 +66,24 @@ export const OFFEN = [
   { id: 'antarktis', name: 'Antarktis', mitte: [30, -80] },
 ];
 
-/** Länder, in denen Orte liegen dürfen. `nr` ist die ISO-Nummer in den Kartendaten. */
+/**
+ * Länder, in denen Orte liegen dürfen. `nr` ist die ISO-Nummer in den Kartendaten.
+ * Nur für `folgt`: `wo` ersetzt „in <Name>“ im Satz, `punkt` markiert sehr kleine Länder auf dem Globus.
+ */
 export const LAENDER = {
   Namibia: { nr: '516', kontinent: 'afrika' },
   Botswana: { nr: '072', kontinent: 'afrika' },
   Simbabwe: { nr: '716', kontinent: 'afrika' },
+  Ägypten: { nr: '818', kontinent: 'afrika' },
+  Tunesien: { nr: '788', kontinent: 'afrika' },
   Deutschland: { nr: '276', kontinent: 'europa' },
   Niederlande: { nr: '528', kontinent: 'europa' },
   Polen: { nr: '616', kontinent: 'europa' },
   Finnland: { nr: '246', kontinent: 'europa' },
   Spanien: { nr: '724', kontinent: 'europa' },
   Italien: { nr: '380', kontinent: 'europa' },
+  Großbritannien: { nr: '826', kontinent: 'europa', wo: 'in England' },
+  'Isle of Man': { nr: '833', kontinent: 'europa', wo: 'auf der Isle of Man', punkt: [-4.5, 54.2] },
   Thailand: { nr: '764', kontinent: 'asien' },
   Mexiko: { nr: '484', kontinent: 'nordamerika' },
   'Costa Rica': { nr: '188', kontinent: 'nordamerika' },

@@ -1,11 +1,12 @@
 ---
 // Drehbarer Globus: Kontinente führen zu ihrer Seite, bereiste Länder leuchten.
 import { intern } from '../lib/intern';
-import { ladeDaten } from '../lib/daten';
+import { Image } from 'astro:assets';
+import { ladeDaten, titelbildVon } from '../lib/daten';
 import { KONTINENTE, LAENDER, OFFEN } from '../lib/kontinente.mjs';
 import { STILE } from '../lib/stile.mjs';
 
-const { reisen, ortNach } = await ladeDaten();
+const { reisen, ortNach, bilder } = await ladeDaten();
 const zahl = (n: number) => (n === 1 ? '1 Reise' : `${n} Reisen`);
 const laenderVon = (r: (typeof reisen)[number]) => [...new Set(r.data.stationen.map((s) => ortNach.get(s.ort)!.data.land))];
 
@@ -16,14 +17,19 @@ const kontinente = KONTINENTE.map((k) => {
     const n = eigene.filter((r) => laenderVon(r).includes(name as any)).length;
     return { name, nr: LAENDER[name as keyof typeof LAENDER].nr, text: n ? zahl(n) : 'Reise folgt' };
   });
-  return { id: k.id, name: k.name, farbe: k.farbe, mitte: k.mitte, blick: k.blick, himmel: STILE[k.id as keyof typeof STILE].himmel2, href: intern(`/${k.id}/`), zahl: zahl(eigene.length), laender };
+  return { id: k.id, name: k.name, farbe: k.farbe, mitte: k.mitte, blick: k.blick, himmel: STILE[k.id as keyof typeof STILE].himmel2, href: intern(`/${k.id}/`), abzug: titelbildVon(bilder, k.abzug).src, zahl: zahl(eigene.length), laender };
 });
 const orte = [...new Set(reisen.flatMap((r) => r.data.stationen.map((s) => s.ort)))].map((id) => {
   const { lon, lat } = ortNach.get(id)!.data;
   return [lon, lat];
 });
+// Sehr kleine Länder ohne eingetragene Reise bekommen einen Punkt, sonst wären sie nicht zu sehen.
+for (const name of KONTINENTE.flatMap((k) => k.folgt ?? [])) {
+  const { punkt } = LAENDER[name as keyof typeof LAENDER] as { punkt?: number[] };
+  if (punkt) orte.push(punkt);
+}
 ---
-<div class="globus" data-globus data-quelle={intern('/welt.json')} data-kontinente={JSON.stringify(kontinente)} data-orte={JSON.stringify(orte)}>
+<div class="globus" data-globus data-quelle={intern('/welt.json')} data-kontinente={JSON.stringify(kontinente.map(({ abzug, ...k }) => k))} data-orte={JSON.stringify(orte)}>
   <div class="kugel">
     <canvas aria-hidden="true"></canvas>
     <div class="namen" aria-hidden="true">
@@ -38,6 +44,7 @@ const orte = [...new Set(reisen.flatMap((r) => r.data.stationen.map((s) => s.ort
   {kontinente.map((k) => (
     <li>
       <a href={k.href} data-wahl={k.id} style={`--farbe:${k.farbe}`}>
+        <Image src={k.abzug} alt="" widths={[300, 600]} sizes="(max-width: 56rem) 45vw, 22vw" loading="eager" />
         <strong>{k.name}</strong><span class="zahl">{k.zahl}</span>
         <span class="laender">{k.laender.map((l) => l.name).join(', ')}</span>
       </a>
@@ -53,27 +60,36 @@ const orte = [...new Set(reisen.flatMap((r) => r.data.stationen.map((s) => s.ort
   /* Anflug: Der Globus wächst über den ganzen Bildschirm, Text und Knöpfe treten zurück. */
   :global(.anflug) canvas { position: fixed; inset: 0; z-index: 3; width: 100vw; height: 100vh; height: 100dvh; }
   :global(.anflug) :is(.namen, .tipp, .pause) { visibility: hidden; }
-  .wahl { transition: opacity 0.35s; }
+  .wahl { transition: opacity 0.25s; }
   :global(.anflug) .wahl { opacity: 0; }
   .namen :is(a, span) {
     position: absolute; left: 0; top: 0; padding: 0.3rem 0.6rem; white-space: nowrap; text-decoration: none; opacity: 0; visibility: hidden;
-    font: 750 clamp(0.8rem, 1.25vw, 1.1rem)/1.2 var(--breit); font-stretch: 125%; will-change: transform;
+    font: 750 clamp(0.8rem, 1.25vw, 1.1rem)/1.2 var(--breit); will-change: transform;
   }
   .namen :is(a, span):global(.da) { opacity: 1; visibility: visible; }
-  .namen a { border-radius: 0.3rem; background: rgb(var(--schatten) / 0.82); color: #fff; box-shadow: inset 0 -3px var(--farbe); }
-  .namen a:is(:hover, :global(.hervor)) { background: var(--farbe); color: var(--text); }
-  .namen span { color: var(--leise-hell); font-size: 0.8rem; font-weight: 600; font-stretch: 110%; pointer-events: none; text-shadow: 0 0 4px #06121f, 0 0 4px #06121f; }
+  .namen a { background: var(--sonne); color: var(--text); rotate: -2deg; }
+  .namen a:is(:hover, :global(.hervor)) { background: #fff; }
+  .namen span { color: var(--leise-hell); font-size: 0.8rem; font-weight: 600; pointer-events: none; text-shadow: 0 0 4px #06121f, 0 0 4px #06121f; }
   .tipp { position: absolute; left: 0; top: 0; z-index: 2; margin: 0; padding: 0.35rem 0.7rem; border-radius: 0.3rem; background: var(--palme); color: var(--text); font-size: 0.95rem; font-weight: 600; white-space: nowrap; pointer-events: none; }
   .tipp[hidden] { display: none; }
   .pause { position: absolute; right: 0; bottom: 0; min-height: 2.75rem; padding: 0.4rem 0.9rem; border: 1px solid rgb(230 242 250 / 0.5); border-radius: 0.3rem; background: rgb(var(--schatten) / 0.6); color: #fff; font-size: 0.9rem; }
   .pause:hover { background: var(--nacht); }
-  .wahl { display: grid; }
-  .wahl a { display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 1rem; align-items: baseline; padding: 0.8rem 0 0.8rem 1.1rem; border-left: 0.4rem solid var(--farbe); text-decoration: none; }
-  .wahl li + li { margin-top: 0.35rem; }
-  .wahl strong { font: 750 clamp(1.25rem, 1.9vw, 1.6rem)/1.1 var(--breit); font-stretch: 125%; }
-  .wahl .zahl { font-weight: 600; }
-  .wahl .laender { grid-column: 1 / -1; color: var(--leise-hell); line-height: 1.4; }
-  .wahl a:is(:hover, :global(.hervor)) { background: linear-gradient(90deg, color-mix(in srgb, var(--farbe) 30%, transparent), transparent); }
+  /* Fotoabzüge auf dem Tisch */
+  .wahl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(0.8rem, 2vw, 1.8rem); }
+  .wahl a {
+    display: grid; grid-template: auto auto 1fr / 1fr auto; gap: 0.15rem 0.6rem; align-items: baseline; height: 100%; padding: 0.6rem 0.6rem 0.8rem;
+    background: #fff; color: var(--text); text-decoration: none; box-shadow: 0 0.5rem 1.2rem rgb(var(--schatten) / 0.45); rotate: -1.6deg; transition: rotate 0.25s, translate 0.25s;
+  }
+  .wahl li:nth-child(even) a { rotate: 1.3deg; }
+  .wahl a:is(:hover, :focus-visible, :global(.hervor)) { rotate: 0deg; translate: 0 -0.6rem; }
+  .wahl img { grid-column: 1 / -1; width: 100%; height: clamp(6rem, 17vh, 11rem); margin-bottom: 0.4rem; object-fit: cover; }
+  .wahl strong { font: 800 clamp(1.05rem, 1.7vw, 1.6rem)/1.1 var(--breit); }
+  .wahl .zahl { font-size: 0.95rem; white-space: nowrap; }
+  .wahl .laender { grid-column: 1 / -1; color: var(--leise); font-size: 0.95rem; line-height: 1.35; }
+  @media (max-width: 56rem) {
+    .wahl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .wahl a { grid-template: auto auto auto 1fr / 1fr; }
+  }
 </style>
 <script>
   import { geoContains, geoDistance, geoGraticule10, geoInterpolate, geoOrthographic, geoPath } from 'd3-geo';
@@ -134,14 +150,15 @@ const orte = [...new Set(reisen.flatMap((r) => r.data.stationen.map((s) => s.ort
       stufen.forEach(([s, f]) => v.addColorStop(s, f));
       return v;
     };
-    // Schein der Lufthülle, dann das Meer
-    kreis(verlauf(mx, my, r * 0.97, r * 1.06, [0, 'rgb(120 190 235 / 0.6)'], [1, 'rgb(120 190 235 / 0)']), r * 1.06);
-    kreis('#15507c');
+    // Weicher Schatten und weißer Fotorand, dann das Meer
+    kreis(verlauf(mx, my, r * 0.97, r * 1.06, [0, 'rgb(0 0 0 / 0.45)'], [1, 'rgb(0 0 0 / 0)']), r * 1.06);
+    kreis('#fff', r * 1.03);
+    kreis('#2f4a4c');
     const male = (form: any, farbe: string) => { stift.beginPath(); pfad(form); stift.fillStyle = farbe; stift.fill(); };
     stift.beginPath(); pfad(gitter); stift.strokeStyle = 'rgb(225 240 250 / 0.12)'; stift.lineWidth = 1; stift.stroke();
-    for (const { id, form } of flaechen) male(form, !nach.has(id) ? '#456b7c' : id === aktiv ? '#8fb3b8' : '#6b939c');
+    for (const { id, form } of flaechen) male(form, !nach.has(id) ? '#556350' : id === aktiv ? '#94a386' : '#728067');
     for (const l of laender) if (besucht.has(l.id)) male(l, besucht.get(l.id)!.kontinent.farbe);
-    if (grenzen) { stift.beginPath(); pfad(grenzen); stift.strokeStyle = 'rgb(8 24 42 / 0.55)'; stift.lineWidth = 0.7; stift.stroke(); }
+    if (grenzen) { stift.beginPath(); pfad(grenzen); stift.strokeStyle = 'rgb(20 28 17 / 0.6)'; stift.lineWidth = 0.7; stift.stroke(); }
     const blick = mitte();
     for (const o of orte) {
       if (geoDistance(o, blick) > 1.5) continue;
@@ -234,6 +251,7 @@ const orte = [...new Set(reisen.flatMap((r) => r.data.stationen.map((s) => s.ort
   function hebe(id: string) {
     if (id === aktiv) return;
     aktiv = id;
+    if (id) document.dispatchEvent(new CustomEvent('kontinent', { detail: id }));
     if (nach.has(id)) bereite(nach.get(id)!);
     wurzel.querySelectorAll<HTMLElement>('[data-kontinent]').forEach((a) => a.classList.toggle('hervor', a.dataset.kontinent === id));
     wahl.forEach((a) => a.classList.toggle('hervor', a.dataset.wahl === id));

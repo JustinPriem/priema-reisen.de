@@ -1,0 +1,16 @@
+---
+// Schriftzug auf gelbem Klebeband mit Zelt und Abendsonne
+---
+<span class="logo">
+  <svg viewBox="0 0 44 32" aria-hidden="true"><path d="M2 30L18 4l16 26H23l-5-9-5 9z" fill="#23301f" /><circle cx="36" cy="8" r="5.5" fill="#b83a24" /></svg>Priema Reisen
+</span>
+<style>
+  .logo {
+    display: inline-flex; align-items: center; gap: 0.4em; padding: 0.55em 1em 0.5em 0.85em; rotate: -2deg; background: #f4c21f; color: #23301f;
+    font: 800 clamp(1.05rem, 1.5vw, 1.4rem)/1 var(--breit); white-space: nowrap;
+    /* Mit dem Zackenrand abgerissenes Band */
+    clip-path: polygon(0 0, 0.3em 12.5%, 0 25%, 0.3em 37.5%, 0 50%, 0.3em 62.5%, 0 75%, 0.3em 87.5%, 0 100%, 100% 100%, calc(100% - 0.3em) 87.5%, 100% 75%, calc(100% - 0.3em) 62.5%, 100% 50%, calc(100% - 0.3em) 37.5%, 100% 25%, calc(100% - 0.3em) 12.5%, 100% 0);
+  }
+  svg { width: 1.7em; height: auto; }
+  @media (max-width: 40rem) { .logo { font-size: 0.9rem; } }
+</style>

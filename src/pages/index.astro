@@ -5,10 +5,16 @@ import '../styles/uebergang.css';
 import Globus from '../components/Globus.astro';
 import Zierband from '../components/Zierband.astro';
 import Sammlungen from '../components/Sammlungen.astro';
-import { ladeDaten } from '../lib/daten';
-import { kontinentNach } from '../lib/kontinente.mjs';
+import { getImage, Image } from 'astro:assets';
+import { ladeDaten, titelbildVon } from '../lib/daten';
+import { KONTINENTE, kontinentNach } from '../lib/kontinente.mjs';
 
-const { reisen } = await ladeDaten();
+const { reisen, bilder } = await ladeDaten();
+// Das erste Foto lädt sofort, die übrigen erst, wenn jemand auf ihren Kontinent zeigt.
+const [erstes, ...weitere] = await Promise.all(KONTINENTE.map(async (k) => {
+  const { src } = titelbildVon(bilder, k.startfoto);
+  return { id: k.id, src, spaeter: await getImage({ src, width: Math.min(2000, src.width), format: 'webp' }) };
+}));
 const jahre = Object.entries(Object.groupBy(reisen, (r) => r.data.start.slice(0, 4))).sort(([a], [b]) => b.localeCompare(a));
 ---
 <Seite hell={false}>
@@ -17,8 +23,12 @@ const jahre = Object.entries(Object.groupBy(reisen, (r) => r.data.start.slice(0,
     if (/^#(karte|reisen|tiere|bilder-nach-reisen|(ort|route|fundorte)-.+)$/.test(location.hash)) location.replace(ziel + location.hash);
   </script>
   <section class="welt">
+    <div class="fotos" data-fotos>
+      <Image class="an" data-foto={erstes.id} src={erstes.src} alt="" widths={[800, 1400, 2000]} sizes="100vw" loading="eager" fetchpriority="high" />
+      {weitere.map((f) => <img data-foto={f.id} data-src={f.spaeter.src} alt="" />)}
+    </div>
     <div class="text">
-      <h1>Priema Reisen</h1>
+      <h1>Wohin fahren wir heute?</h1>
       <p>Dreh den Globus und wähle einen Kontinent. Wo es leuchtet, waren wir schon.</p>
     </div>
     <Globus />
@@ -47,23 +57,23 @@ const jahre = Object.entries(Object.groupBy(reisen, (r) => r.data.start.slice(0,
 </Seite>
 <style>
   .welt {
-    display: grid; grid-template: 'text kugel' auto 'wahl kugel' 1fr / minmax(19rem, 1fr) minmax(0, min(56vw, 100svh - 6.5rem));
-    gap: clamp(1.5rem, 4vh, 2.75rem) clamp(1.5rem, 5vw, 5rem); align-items: start; overflow: hidden; color: #fff;
-    padding: clamp(5rem, 11vh, 7rem) var(--rand) 2rem;
-    background:
-      radial-gradient(1.5px 1.5px at 12% 22%, #fff, transparent), radial-gradient(1px 1px at 28% 68%, #fff, transparent), radial-gradient(1.5px 1.5px at 47% 12%, #fff, transparent),
-      radial-gradient(1px 1px at 61% 88%, #fff, transparent), radial-gradient(1.5px 1.5px at 93% 9%, #fff, transparent), radial-gradient(1px 1px at 96% 62%, #fff, transparent), radial-gradient(1px 1px at 39% 41%, #fff, transparent),
-      linear-gradient(180deg, var(--himmel1), var(--himmel2) 60%, var(--himmel3) 100%);
+    position: relative; isolation: isolate; display: grid; grid-template: 'text kugel' 1fr 'wahl wahl' auto / minmax(0, 1.15fr) minmax(0, min(44vw, 100svh - 25rem));
+    gap: clamp(1.5rem, 4vh, 2.5rem) clamp(1.5rem, 5vw, 5rem); align-items: center; min-height: min(100svh, 68rem); overflow: hidden; color: #fff; background: var(--nacht);
+    padding: clamp(5rem, 11vh, 6.5rem) var(--rand) 2.5rem;
   }
-  .text { grid-area: text; align-self: end; transition: opacity 0.35s; }
+  .fotos { position: absolute; inset: 0; z-index: -1; }
+  .fotos img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.9s; }
+  .fotos img:global(.an) { opacity: 1; }
+  .fotos::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(var(--schatten) / 0.6), transparent 62%), linear-gradient(180deg, rgb(var(--schatten) / 0.55), transparent 30%, transparent 62%, rgb(var(--schatten) / 0.6)); }
+  .text { grid-area: text; text-shadow: 0 1px 1.2rem rgb(var(--schatten) / 0.7); transition: opacity 0.25s; }
   :global(.anflug) .text { opacity: 0; }
   .welt > :global(.globus) { grid-area: kugel; }
   .welt > :global(.wahl) { grid-area: wahl; }
-  h1 { font-size: clamp(2.6rem, min(6.4vw, 13vh), 6.5rem); font-weight: 850; font-stretch: 150%; line-height: 0.86; letter-spacing: -0.045em; margin-left: -0.04em; }
+  h1 { max-width: 9em; font-size: clamp(2.6rem, min(6.6vw, 12vh), 6.5rem); font-weight: 800; line-height: 1.02; }
   .text p { max-width: 27rem; margin-top: 1.25rem; font-size: clamp(1.1rem, 1.5vw, 1.3rem); line-height: 1.45; }
   .jahre { margin-top: 2.5rem; }
   .jahre > li { display: grid; grid-template-columns: clamp(6rem, 18vw, 14rem) minmax(0, 1fr); gap: 1rem; padding: 1.1rem 0; border-top: 2px solid color-mix(in srgb, var(--rinde) 35%, transparent); }
-  .jahre h3 { font-size: clamp(1.6rem, 3.6vw, 2.8rem); font-stretch: 150%; font-weight: 800; line-height: 1; color: var(--duene); }
+  .jahre h3 { font-size: clamp(1.6rem, 3.6vw, 2.8rem); font-weight: 800; line-height: 1; color: var(--duene); }
   .jahre a { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 2rem; padding: 0.4rem 0; text-decoration: none; }
   .jahre strong { font-size: 1.2rem; }
   .jahre a:hover strong { text-decoration: underline; }
@@ -71,7 +81,21 @@ const jahre = Object.entries(Object.groupBy(reisen, (r) => r.data.start.slice(0,
   #sammlungen { padding-top: 0; }
   .alle { margin-top: 2.5rem; }
   @media (max-width: 56rem) {
-    .welt { grid-template: 'text' 'kugel' 'wahl' / minmax(0, 1fr); padding-bottom: 3rem; }
+    .welt { grid-template: 'text' 'kugel' 'wahl' / minmax(0, 1fr); min-height: 0; padding-bottom: 3rem; }
     .welt > :global(.globus) { width: min(100%, 34rem); margin-inline: auto; padding-bottom: 3rem; }
   }
 </style>
+<script>
+  // Zeigt das Foto des Kontinents, auf den gerade gezeigt wird.
+  const fotos = document.querySelectorAll<HTMLImageElement>('[data-fotos] img');
+  let gewaehlt = '';
+  document.addEventListener('kontinent', async (e) => {
+    const id = (e as CustomEvent<string>).detail;
+    const foto = [...fotos].find((f) => f.dataset.foto === id);
+    if (!foto || id === gewaehlt) return;
+    gewaehlt = id;
+    if (foto.dataset.src) { foto.src = foto.dataset.src; delete foto.dataset.src; }
+    try { await foto.decode(); } catch { return; }
+    if (gewaehlt === id) fotos.forEach((f) => f.classList.toggle('an', f === foto));
+  });
+</script>

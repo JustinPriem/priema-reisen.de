@@ -12,7 +12,7 @@ import Motiv from '../components/Motiv.astro';
 import Karte from '../components/Karte.astro';
 import ReiseBilder from '../components/ReiseBilder.astro';
 import Tiere from '../components/Tiere.astro';
-import { KONTINENTE } from '../lib/kontinente.mjs';
+import { KONTINENTE, LAENDER } from '../lib/kontinente.mjs';
 import { STILE } from '../lib/stile.mjs';
 
 export const getStaticPaths = () => KONTINENTE.map((k) => ({ params: { kontinent: k.id }, props: { k } }));
@@ -21,6 +21,7 @@ const { k } = Astro.props;
 const bilder = import.meta.glob<{ default: ImageMetadata }>('/src/bilder/*.{jpg,jpeg,png,webp}', { eager: true });
 const start = Object.entries(bilder).find(([p]) => p.split('/').pop()!.startsWith(`${k.id}.`))?.[1].default;
 const afrika = k.id === 'afrika';
+const folgt = (k.folgt ?? []).map((name) => (LAENDER[name as keyof typeof LAENDER] as { wo?: string }).wo ?? `in ${name}`);
 const andere = KONTINENTE.filter((a) => a.id !== k.id);
 ---
 <Seite stil={k.id} hell={false} titel={k.name} beschreibung={`Unsere Reisen ${k.in}: ${k.text}`}>
@@ -40,7 +41,7 @@ const andere = KONTINENTE.filter((a) => a.id !== k.id);
   <section class="abschnitt" id="reisen">
     <h2>Unsere Reisen {k.in}</h2>
     <Timeline kontinent={k.id} />
-    {k.folgt && <p class="folgt">Auch in {k.folgt.join(' und ')} waren wir schon. Diese Reise folgt noch.</p>}
+    {folgt.length > 0 && <p class="folgt">Auch {folgt.join(' und ')} waren wir schon. {folgt.length > 1 ? 'Diese Reisen folgen' : 'Diese Reise folgt'} noch.</p>}
   </section>
   <section class="abschnitt dunkel" id="karte">
     <h2>Wo wir überall waren</h2>
@@ -91,7 +92,7 @@ const andere = KONTINENTE.filter((a) => a.id !== k.id);
   .niedrig .text { text-shadow: 0 1px 1.5rem rgb(var(--schatten) / 0.8); }
   .niedrig::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(var(--schatten) / 0.75), rgb(var(--schatten) / 0.35) 65%, rgb(var(--schatten) / 0.1)); }
   .text { width: 100%; }
-  h1 { font-size: clamp(1.6rem, min(10vw, 17vh, 84vw / var(--zeichen)), 9rem); font-weight: 850; font-stretch: 150%; line-height: 0.9; letter-spacing: -0.045em; margin-left: -0.04em; }
+  h1 { font-size: clamp(1.6rem, min(10vw, 17vh, 125vw / var(--zeichen)), 9rem); font-weight: 850; line-height: 1; letter-spacing: -0.02em; margin-left: -0.04em; }
   .text p { max-width: 34rem; margin: clamp(1rem, 2.5vh, 1.75rem) 0 clamp(1.25rem, 3vh, 2rem); font-size: clamp(1.15rem, 1.8vw, 1.4rem); line-height: 1.45; text-wrap: balance; }
   .knoepfe { display: flex; flex-wrap: wrap; gap: 0.6rem; }
   .himmel .knopf { background: var(--sonne); color: var(--text); text-shadow: none; }
@@ -102,7 +103,7 @@ const andere = KONTINENTE.filter((a) => a.id !== k.id);
   .weiter ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin-top: 2rem; }
   .weiter a { position: relative; display: block; overflow: hidden; color: #fff; text-decoration: none; }
   .weiter a :global(img) { width: 100%; aspect-ratio: 2; object-fit: cover; }
-  .weiter strong { position: absolute; inset: auto 0 0; padding: 2.5rem 1.1rem 0.9rem; background: linear-gradient(transparent, rgb(var(--schatten) / 0.85)); font: 750 clamp(1.2rem, 2.2vw, 1.8rem)/1.1 var(--breit); font-stretch: 125%; }
+  .weiter strong { position: absolute; inset: auto 0 0; padding: 2.5rem 1.1rem 0.9rem; background: linear-gradient(transparent, rgb(var(--schatten) / 0.85)); font: 750 clamp(1.2rem, 2.2vw, 1.8rem)/1.1 var(--breit); }
   .weiter a:hover strong { text-decoration: underline; }
   @media (max-width: 44rem) { .weiter ul { grid-template-columns: minmax(0, 1fr); } .weiter a :global(img) { aspect-ratio: 3; } }
 </style>

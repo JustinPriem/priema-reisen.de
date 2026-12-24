@@ -81,7 +81,7 @@ const eintraege = bilder.map((b, nr) => {
   ul::after { content: ''; flex: 1.2 1 0; }
   li > :global(.foto) { height: 100%; }
   .ort {
-    position: absolute; inset: auto 0 0; padding: 2rem 0.8rem 0.5rem; color: #fff; font-weight: 600; font-size: 0.95rem; line-height: 1.25; pointer-events: none;
+    position: absolute; inset: auto 0 0; padding: 2rem 0.8rem 0.5rem; color: #fff; font-weight: 600; font-size: 0.95rem; line-height: 1.25; hyphens: auto; overflow-wrap: anywhere; pointer-events: none;
     background: linear-gradient(transparent, rgb(var(--schatten) / 0.75));
   }
   .nichts { padding: 3rem 0; }
