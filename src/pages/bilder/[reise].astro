@@ -10,6 +10,7 @@ import { reisemotive } from '../../lib/motive.mjs';
 import { ladeDaten } from '../../lib/daten';
 import { bildzahl } from '../../lib/bilder.mjs';
 import { nachRoute } from '../../lib/galerie.mjs';
+import { kontinentNach } from '../../lib/kontinente.mjs';
 import { FARBEN } from '../../lib/farben.mjs';
 
 export async function getStaticPaths() {
@@ -17,9 +18,11 @@ export async function getStaticPaths() {
   return reisen.map((reise) => ({ params: { reise: reise.id }, props: { reise } }));
 }
 const { reise } = Astro.props;
-const { bilder, ortNach } = await ladeDaten();
+const { bilder, ortNach, reisen } = await ladeDaten();
 const eigene = bilder.filter((b) => b.reise === reise.id);
 const route = nachRoute(eigene, reise.data.stationen);
+const kontinent = kontinentNach.get(reise.data.kontinent)!;
+const mehrere = reisen.filter((r) => r.data.kontinent === kontinent.id).length > 1;
 const motive = reisemotive(reise, ortNach, 7);
 ---
 <Seite titel={`Bilder: ${reise.data.titel}`} beschreibung={`Alle Bilder der Reise „${reise.data.titel}“, ${reise.data.zeitraum}.`}>
@@ -41,8 +44,8 @@ const motive = reisemotive(reise, ortNach, 7);
       {route.length ? <Galerie bilder={route} gruppe={reise.id} /> : <MotivReihe motive={motive.slice(1)} />}
     </div>
     <section>
-      <h2>Weitere Fotobücher</h2>
-      <ReiseBilder ohne={reise.id} />
+      {mehrere && <><h2>Weitere Fotobücher aus {kontinent.name}</h2>
+      <ReiseBilder ohne={reise.id} kontinent={kontinent.id} /></>}
       <p class="alle"><a class="knopf" href={intern('/bilder/')}>Alle Bilder in einer Galerie</a></p>
     </section>
   </div>

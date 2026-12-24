@@ -8,11 +8,11 @@ import { ladeDaten } from '../lib/daten';
 import { bildzahl } from '../lib/bilder.mjs';
 import { FARBEN } from '../lib/farben.mjs';
 
-interface Props { ohne?: string }
-const { ohne } = Astro.props;
+interface Props { ohne?: string; kontinent?: string }
+const { ohne, kontinent } = Astro.props;
 const { reisen, bilder, ortNach } = await ladeDaten();
 
-const buecher = reisen.filter((r) => r.id !== ohne).map((r) => {
+const buecher = reisen.filter((r) => r.id !== ohne && (!kontinent || r.data.kontinent === kontinent)).map((r) => {
   const eigene = bilder.filter((b) => b.reise === r.id);
   return {
     id: r.id,

@@ -1,6 +1,6 @@
 # Priema Reisen
 
-Website über die Afrika-Reisen, gebaut mit [Astro](https://astro.build).
+Website über unsere Reisen: ein drehbarer Globus als Startseite, dahinter eine Seite je Kontinent. Gebaut mit [Astro](https://astro.build).
 
 ```powershell
 npm install
@@ -10,6 +10,27 @@ npm run dev
 `npm run dev` zeigt die Seite unter http://localhost:4321. `npm run build` erzeugt die fertige Website im Ordner `dist`, `npm test` prüft Bilderlogik und Karte. `npm run preview` zeigt die fertig gebaute Seite.
 
 Erscheint eine Änderung am Aussehen nicht, `npm run dev` mit Strg+C beenden und neu starten.
+
+## Reisen und Kontinente
+
+Jede Reise ist ein Ordner `src/content/reisen/<reise>/` mit einer `index.md`. Am einfachsten eine vorhandene kopieren. Startseite, Globus, Kontinentseite und Fotobücher aktualisieren sich daraus selbst.
+
+```yaml
+titel: Winter in Lappland
+kontinent: europa        # afrika, europa, asien oder nordamerika. Ohne Angabe: afrika
+start: "2018-01"
+farbe: pink
+zeitraum: Januar und Februar 2018
+kurz: Eine Woche im tiefen Schnee.
+stationen:
+  - ort: levi
+```
+
+- **Neuer Ort:** in `src/content/orte.json` mit Land und Koordinaten eintragen. Danach `npm run strecken` ausführen, dann folgt die Route den Straßen.
+- **Neues Land:** in `src/lib/kontinente.mjs` unter `LAENDER` ergänzen, mit der dreistelligen ISO-Nummer. Es leuchtet auf dem Globus, sobald eine Reise dorthin führt.
+- **Neuer Kontinent:** in derselben Datei unter `KONTINENTE` ergänzen und aus `OFFEN` streichen. `karte` legt den Kartenausschnitt fest. Für Kontinente ohne eigene Seite steht der Name nur auf dem Globus.
+- **Land ohne eingetragene Reise:** steht beim Kontinent unter `folgt`, zurzeit Costa Rica. Sobald die Reise angelegt ist, dort streichen.
+- **Farben:** Jede Reise eines Kontinents braucht eine andere Farbe.
 
 ## Bilder hinzufügen
 
@@ -25,11 +46,11 @@ Beispiel: `src/content/reisen/2025-caprivi-moremi-chobe/bilder/khwai/wildlife-L�
 - **Standortdaten:** Vor dem Hochladen entfernen, denn das Repository ist öffentlich.
 - **Formate:** JPG, PNG, WebP oder AVIF. iPhone-Fotos im Format HEIC vorher als JPG exportieren.
 
-Das große Bild auf der Startseite ist `src/bilder/start.jpg`. Ohne diese Datei erscheint das gezeichnete Panorama.
+Das große Bild einer Kontinentseite ist `src/bilder/<kontinent>.jpg`, zum Beispiel `src/bilder/europa.jpg`. Ohne diese Datei erscheint eine Zeichnung.
 
 ### Symbolbilder
 
-Wo Fotos fehlen, erscheinen gezeichnete Symbolbilder. Sie verschwinden von selbst, sobald an der Stelle ein Foto liegt. Welches Motiv zu einem Ort gehört, steht als `motiv` in `src/content/orte.json`, zum Beispiel `"motiv": "delta"`. Die Zeichnungen stehen in `src/lib/motive.mjs`, zur Wahl stehen: `savanne`, `elefanten`, `giraffen`, `voegel`, `duenen`, `camp`, `delta`, `flusspferde`, `krokodil`, `steppe`, `regenzeit`, `piste`, `wasserfall`, `schnellen`, `stadt`, `meteorit`.
+Wo Fotos fehlen, erscheinen gezeichnete Symbolbilder. Sie verschwinden von selbst, sobald an der Stelle ein Foto liegt. Welches Motiv zu einem Ort gehört, steht als `motiv` in `src/content/orte.json`, zum Beispiel `"motiv": "delta"`. Die Zeichnungen stehen in `src/lib/motive.mjs`, zur Wahl stehen: `savanne`, `elefanten`, `giraffen`, `voegel`, `duenen`, `camp`, `delta`, `flusspferde`, `krokodil`, `steppe`, `regenzeit`, `piste`, `wasserfall`, `schnellen`, `stadt`, `meteorit`, `winter`, `polarlicht`, `huette`, `ostsee`, `see`, `kueste`, `vulkan`, `strand`, `tempel`, `dschungel`, `pyramide`, `lagune`. Mit `motive: [winter, polarlicht, huette]` in der `index.md` bekommt eine Reise eigene Symbolbilder.
 
 ## Tiere freischalten
 
@@ -105,7 +126,7 @@ Jeder Ort hat ein eigenes Pop-up. Es füllt sich aus diesen Angaben:
 
 ## Bewegung
 
-Startbild, Geländewagen und Routen bewegen sich, außer das Gerät des Besuchers wünscht reduzierte Bewegung. Der Knopf unten rechts im Startbild schaltet alles an oder aus. Die Zeltfarbe des Wagens folgt der `farbe` der Reise.
+Globus, Afrika-Startbild, Geländewagen und Routen bewegen sich, außer das Gerät des Besuchers wünscht reduzierte Bewegung. Der Knopf unten rechts am Globus und im Afrika-Startbild schaltet alles an oder aus. Die Zeltfarbe des Wagens folgt der `farbe` der Reise.
 
 ## Veröffentlichen
 

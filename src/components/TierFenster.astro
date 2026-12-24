@@ -37,13 +37,13 @@ const nurReise = orte.length === 0 ? tier.reisen.find((r) => tier.ohneOrt.includ
     {orte.length > 0 && (
       <>
         <p>Gesehen {orte.length > 1 ? 'an diesen Orten' : 'hier'}: {orte.map(ortsname).join(', ')}</p>
-        <a class="knopf" href={intern(`/#fundorte-${tier.id}`)}>Auf der Karte zeigen</a>
+        <a class="knopf" href={intern(`/afrika/#fundorte-${tier.id}`)}>Auf der Karte zeigen</a>
       </>
     )}
     {nurReise && (
       <>
         <p>Der genaue Ort ist nicht bekannt.</p>
-        <a class="knopf" href={intern(`/#route-${nurReise.id}`)}>Reise auf der Karte zeigen</a>
+        <a class="knopf" href={intern(`/afrika/#route-${nurReise.id}`)}>Reise auf der Karte zeigen</a>
       </>
     )}
     {erstes?.ton && <Ton src={erstes.ton} titel="Die Geschichte zum Bild" />}

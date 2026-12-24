@@ -3,12 +3,17 @@ import { intern } from '../lib/intern';
 import { ladeDaten } from '../lib/daten';
 import { FARBEN } from '../lib/farben.mjs';
 import { ABSCHNITT } from '../lib/fluss.mjs';
+import { kontinentNach } from '../lib/kontinente.mjs';
 import Foto from './Foto.astro';
 import MotivReihe from './MotivReihe.astro';
 import { reisemotive } from '../lib/motive.mjs';
 import Wagen from './Wagen.astro';
 
-const { reisen, bilder, ortNach } = await ladeDaten();
+interface Props { kontinent: string }
+const { kontinent } = Astro.props;
+const { ende } = kontinentNach.get(kontinent)!;
+const { reisen: alle, bilder, ortNach } = await ladeDaten();
+const reisen = alle.filter((r) => r.data.kontinent === kontinent);
 ---
 <div class="timeline" data-timeline>
 <ol>
@@ -30,7 +35,7 @@ const { reisen, bilder, ortNach } = await ladeDaten();
               : <MotivReihe motive={reisemotive(r, ortNach)} />}
           </div>
           {r.data.stationen.length > 0 && <p class="stationen"><strong>Stationen:</strong> {r.data.stationen.map((s, i) => (
-            <>{i > 0 && ', '}<a href={intern(`/#ort-${s.ort}`)}>{ortNach.get(s.ort)!.data.name}</a></>
+            <>{i > 0 && ', '}<a href={`#ort-${s.ort}`}>{ortNach.get(s.ort)!.data.name}</a></>
           ))}</p>}
           <a class="knopf" href={intern(`/reisen/${r.id}/`)}>Reise ansehen</a>
         </article>
@@ -42,10 +47,12 @@ const { reisen, bilder, ortNach } = await ladeDaten();
       <path class="stamm" d="M50 0V19" />
       <path d="M50 16C48 45 20 50 8 92M50 16C50 50 38 60 34 96M50 16C52 50 62 60 64 97M50 16C54 42 82 52 93 90" />
     </svg>
-    <article>
-      <h3>So fing alles an</h3>
-      <p class="kurz">2019 war der erste von bisher sechs Roadtrips durch Afrika.</p>
-    </article>
+    {ende && (
+      <article>
+        {kontinent === 'afrika' && <h3>So fing alles an</h3>}
+        <p class="kurz">{ende}</p>
+      </article>
+    )}
   </li>
 </ol>
 <svg class="fahrt" aria-hidden="true">

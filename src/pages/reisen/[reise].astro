@@ -4,17 +4,23 @@ import { render } from 'astro:content';
 import Seite from '../../layouts/Seite.astro';
 import Foto from '../../components/Foto.astro';
 import MotivReihe from '../../components/MotivReihe.astro';
-import { motivwahl, reisemotive } from '../../lib/motive.mjs';
+import { ortsmotive, reisemotive } from '../../lib/motive.mjs';
 import Ton from '../../components/Ton.astro';
 import Camps from '../../components/Camps.astro';
 import Video from '../../components/Video.astro';
 import { ladeDaten } from '../../lib/daten';
+import { kontinentNach } from '../../lib/kontinente.mjs';
 import { FARBEN } from '../../lib/farben.mjs';
 import { UNTERWEGS } from '../../lib/bilder.mjs';
 
 export async function getStaticPaths() {
   const { reisen } = await ladeDaten();
-  return reisen.map((reise, i) => ({ params: { reise: reise.id }, props: { reise, neuer: reisen[i - 1], aelter: reisen[i + 1] } }));
+  // Weiterblättern bleibt auf demselben Kontinent.
+  return reisen.map((reise) => {
+    const reihe = reisen.filter((r) => r.data.kontinent === reise.data.kontinent);
+    const i = reihe.indexOf(reise);
+    return { params: { reise: reise.id }, props: { reise, neuer: reihe[i - 1], aelter: reihe[i + 1] } };
+  });
 }
 const { reise, neuer, aelter } = Astro.props;
 const { ortNach, bilder, aufenthalte, reiseTon } = await ladeDaten();
@@ -22,9 +28,11 @@ const { Content } = await render(reise);
 const eigene = bilder.filter((b) => b.reise === reise.id);
 const unterwegs = eigene.filter((b) => b.ort === UNTERWEGS);
 const d = reise.data;
+const kontinent = kontinentNach.get(d.kontinent)!;
 ---
 <Seite titel={d.titel} beschreibung={d.kurz}>
   <div class="oben abschnitt dunkel" style={`--farbe:${FARBEN[d.farbe]}`}>
+    <p class="zurueck"><a href={intern(`/${d.kontinent}/`)}>{kontinent.name}</a></p>
     <h1>{d.titel}</h1>
     {d.zeitraum !== d.start && <p class="zeit">{d.zeitraum}</p>}
     <p class="kurz">{d.kurz}</p>
@@ -34,7 +42,7 @@ const d = reise.data;
   <section class="abschnitt">
     <h2>Stationen</h2>
     {d.stationen.length === 0 && <div class="offen"><MotivReihe motive={reisemotive(reise, ortNach)} text="Die Stationen dieser Reise folgen. Bis dahin gibt es Symbolbilder." /></div>}
-    {d.stationen.length > 1 && <p class="zur-route"><a class="knopf" href={intern(`/#route-${reise.id}`)}>Route auf der Karte ansehen</a></p>}
+    {d.stationen.length > 1 && <p class="zur-route"><a class="knopf" href={intern(`/${d.kontinent}/#route-${reise.id}`)}>Route auf der Karte ansehen</a></p>}
     <ol>
       {d.stationen.map((s) => {
         const ort = ortNach.get(s.ort)!;
@@ -48,11 +56,11 @@ const d = reise.data;
               {s.text && <p class="text">{s.text}</p>}
               <Camps camps={s.camps} />
               {ton && <div class="ortston"><Ton src={ton} titel={`Wir erzählen: ${ort.data.name}`} /></div>}
-              <a href={intern(`/#ort-${s.ort}`)}>Auf der Karte zeigen</a>
+              <a href={intern(`/${d.kontinent}/#ort-${s.ort}`)}>Auf der Karte zeigen</a>
             </div>
             {fotos.length ? (
               <div class="bilder">{fotos.map((b) => <Foto bild={b} gruppe={reise.id} sizes="(max-width: 50rem) 45vw, 30vw" />)}</div>
-            ) : <MotivReihe motive={motivwahl(`${s.ort}-${reise.id}`, ort.data.motiv ? [ort.data.motiv] : [])} />}
+            ) : <MotivReihe motive={ortsmotive(ort, reise)} />}
           </li>
         );
       })}
@@ -72,12 +80,15 @@ const d = reise.data;
   )}
   <nav class="abschnitt weiter" aria-label="Weitere Reisen">
     {neuer && <a href={intern(`/reisen/${neuer.id}/`)}><span>Neuere Reise</span><strong>{neuer.data.titel}</strong></a>}
+    {!neuer && !aelter && <a href={intern(`/${d.kontinent}/`)}><span>Zurück zur Übersicht</span><strong>{kontinent.name}</strong></a>}
     {aelter && <a href={intern(`/reisen/${aelter.id}/`)}><span>Ältere Reise</span><strong>{aelter.data.titel}</strong></a>}
   </nav>
 </Seite>
 <style>
   .oben { background: linear-gradient(180deg, #35131f, #7a2420 55%, #b5431f 100%); border-bottom: 0.9rem solid var(--farbe); }
   h1 { font-size: clamp(1.3rem, 7vw, 5.5rem); font-stretch: 140%; font-weight: 800; max-width: 16ch; }
+  .zurueck { margin-bottom: 1rem; font-weight: 600; }
+  .zurueck a { display: inline-block; padding: 0.4rem 0; }
   .zeit { margin-top: 1.25rem; font-weight: 600; color: var(--sonne); }
   .kurz { max-width: 36rem; margin-top: 0.5rem; font-size: 1.2rem; }
   .bericht { max-width: calc(42rem + var(--rand) * 2); padding-bottom: 0; }

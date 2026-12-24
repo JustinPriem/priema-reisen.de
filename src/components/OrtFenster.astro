@@ -11,7 +11,7 @@ import Ton from './Ton.astro';
 import { trennbar } from '../lib/tiere.mjs';
 import Motiv from './Motiv.astro';
 import MotivReihe from './MotivReihe.astro';
-import { motivwahl } from '../lib/motive.mjs';
+import { ortsmotive } from '../lib/motive.mjs';
 import Camps from './Camps.astro';
 import Video from './Video.astro';
 
@@ -20,7 +20,7 @@ const { ort, stopps } = Astro.props;
 const bilder = stopps.flatMap((s) => s.bilder);
 // Ein einzelnes Foto soll nicht doppelt zu sehen sein, dann bleibt links das Symbolbild.
 const titelbild = bilder.length > 1 ? bilder.find((b) => b.titelbild) ?? bilder[0] : undefined;
-const motive = motivwahl(ort.id, ort.data.motiv ? [ort.data.motiv] : []);
+const motive = ortsmotive(ort, stopps[0].reise);
 const format = (b: Bild) => b.src.width / b.src.height;
 const abschnitt = (i: number) => `aufenthalt-${ort.id}-${i}`;
 ---
@@ -66,7 +66,7 @@ const abschnitt = (i: number) => `aufenthalt-${ort.id}-${i}`;
             ))}
           </div>
         ) : (
-          <MotivReihe motive={motivwahl(`${ort.id}-${s.reise.id}`, motive.slice(0, 1), 4).slice(1)} />
+          <MotivReihe motive={ortsmotive(ort, s.reise, 4).slice(1)} />
         )}
         {s.tiere.length > 0 && (
           <div class="tiere">

@@ -1,7 +1,7 @@
 /** Kartengröße in eigenen Einheiten. Alle Punkte sind darauf bezogen. */
 export const BREITE = 1000;
 export const HOEHE = 760;
-export const MAX_ZOOM = 30;
+export const MAX_ZOOM = 60;
 
 export const START = { k: 1, x: 0, y: 0 };
 

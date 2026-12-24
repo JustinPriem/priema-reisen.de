@@ -1,67 +1,75 @@
 ---
-import { Image } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
 import { intern } from '../lib/intern';
 import Seite from '../layouts/Seite.astro';
-import Timeline from '../components/Timeline.astro';
+import Globus from '../components/Globus.astro';
 import Flechtband from '../components/Flechtband.astro';
-import Panorama from '../components/Panorama.astro';
-import Karte from '../components/Karte.astro';
-import ReiseBilder from '../components/ReiseBilder.astro';
-import Tiere from '../components/Tiere.astro';
 import Sammlungen from '../components/Sammlungen.astro';
+import { ladeDaten } from '../lib/daten';
+import { kontinentNach } from '../lib/kontinente.mjs';
 
-// Optionales Titelbild: src/bilder/start.jpg
-const start = Object.values(import.meta.glob<{ default: ImageMetadata }>('/src/bilder/start.{jpg,jpeg,png,webp}', { eager: true }))[0]?.default;
+const { reisen } = await ladeDaten();
+const jahre = Object.entries(Object.groupBy(reisen, (r) => r.data.start.slice(0, 4))).sort(([a], [b]) => b.localeCompare(a));
 ---
 <Seite hell={false}>
-  <section class="himmel">
-    {start && <Image class="bild" src={start} alt="" widths={[800, 1400, 2200]} sizes="100vw" loading="eager" fetchpriority="high" />}
-    {!start && <Panorama />}
+  <script is:inline define:vars={{ ziel: intern('/afrika/') }}>
+    // Alte Links wie /#ort-khwai führten auf die frühere Startseite, die heutige Afrika-Seite.
+    if (/^#(karte|reisen|tiere|bilder-nach-reisen|(ort|route|fundorte)-.+)$/.test(location.hash)) location.replace(ziel + location.hash);
+  </script>
+  <section class="welt">
     <div class="text">
       <h1>Priema Reisen</h1>
-      <p>Mit Geländewagen und Kamera durch Namibia und Botswana, mitten in der Regenzeit.</p>
-      <a class="knopf" href="#karte">Orte auf der Karte ansehen</a>
+      <p>Dreh den Globus und wähle einen Kontinent. Wo es leuchtet, waren wir schon.</p>
     </div>
+    <Globus />
   </section>
   <Flechtband />
-  <section class="abschnitt" id="reisen">
-    <h2>Unsere Reisen</h2>
-    <Timeline />
-  </section>
-  <section class="abschnitt dunkel" id="karte">
-    <h2>Wo wir überall waren</h2>
-    <p class="einleitung leise">Wähle einen Ort und sieh dir an, wann wir dort waren und was wir erlebt haben. Jede Farbe steht für einen Urlaub. Wähle einen aus, um die Route zu sehen. Kreise mit Zahl fassen nahe Orte zusammen, ein Klick zeigt sie näher.</p>
-    <Karte />
-  </section>
-  <section class="abschnitt dunkel tiere" id="tiere">
-    <h2>Welche Tiere wir schon gesehen haben</h2>
-    <p class="einleitung">Mit jeder Sichtung schalten wir ein Tier frei. Tippe eines an, um mehr zu erfahren.</p>
-    <Tiere />
+  <section class="abschnitt" id="alle-reisen">
+    <h2>Alle Reisen</h2>
+    <ol class="jahre">
+      {jahre.map(([jahr, liste]) => (
+        <li>
+          <h3>{jahr}</h3>
+          <ul>
+            {liste!.map((r) => (
+              <li><a href={intern(`/reisen/${r.id}/`)}><strong>{r.data.titel}</strong><span>{kontinentNach.get(r.data.kontinent)!.name}, {r.data.zeitraum}</span></a></li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ol>
   </section>
   <section class="abschnitt" id="sammlungen">
     <h2>Bilder nach Themen</h2>
     <Sammlungen />
-    <h2 class="nach-reisen" id="bilder-nach-reisen">Bilder nach Reisen</h2>
-    <ReiseBilder />
     <p class="alle"><a class="knopf" href={intern('/bilder/')}>Alle Bilder in einer Galerie</a></p>
   </section>
 </Seite>
 <style>
-  .tiere { background: #123f43; }
-  .tiere .einleitung { margin-bottom: 2rem; }
-  .nach-reisen { margin-top: clamp(3.5rem, 7vw, 6rem); }
-  .alle { margin-top: 2.5rem; }
-  .himmel {
-    position: relative; display: flex; align-items: flex-start; min-height: min(100svh, 62rem); overflow: hidden; isolation: isolate; color: #fff;
-    padding: clamp(6rem, 15vh, 9rem) var(--rand) clamp(16rem, 35vh, 24rem); background: #7a2420;
+  .welt {
+    display: grid; grid-template: 'text kugel' auto 'wahl kugel' 1fr / minmax(19rem, 1fr) minmax(0, min(56vw, 100svh - 6.5rem));
+    gap: clamp(1.5rem, 4vh, 2.75rem) clamp(1.5rem, 5vw, 5rem); align-items: start; overflow: hidden; color: #fff;
+    padding: clamp(5rem, 11vh, 7rem) var(--rand) 2rem;
+    background:
+      radial-gradient(1.5px 1.5px at 12% 22%, #fbf0da, transparent), radial-gradient(1px 1px at 28% 68%, #fbf0da, transparent), radial-gradient(1.5px 1.5px at 47% 12%, #fbf0da, transparent),
+      radial-gradient(1px 1px at 61% 88%, #fbf0da, transparent), radial-gradient(1.5px 1.5px at 93% 9%, #fbf0da, transparent), radial-gradient(1px 1px at 96% 62%, #fbf0da, transparent), radial-gradient(1px 1px at 39% 41%, #fbf0da, transparent),
+      linear-gradient(180deg, #1c1024, #35131f 55%, #7a2420 100%);
   }
-  .bild { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
-  .bild ~ .text { text-shadow: 0 1px 1.5rem rgb(30 14 10 / 0.8); }
-  .himmel:has(.bild)::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(30 14 10 / 0.7), rgb(30 14 10 / 0.15) 75%); }
-  .text { width: 100%; }
-  h1 { font-size: clamp(min(2.9rem, 13.5vw), min(10.5vw, 17vh), 11rem); font-weight: 850; font-stretch: 150%; line-height: 0.86; letter-spacing: -0.045em; margin-left: -0.04em; }
-  .text p { max-width: 34rem; margin: clamp(1rem, 2.5vh, 1.75rem) 0 clamp(1.25rem, 3vh, 2rem); font-size: clamp(1.15rem, 1.8vw, 1.4rem); line-height: 1.45; text-wrap: balance; }
-  .himmel .knopf { background: var(--sonne); color: var(--text); text-shadow: none; }
-  .himmel .knopf:hover { background: #fff; }
+  .text { grid-area: text; align-self: end; }
+  .welt > :global(.globus) { grid-area: kugel; }
+  .welt > :global(.wahl) { grid-area: wahl; }
+  h1 { font-size: clamp(2.6rem, min(6.4vw, 13vh), 6.5rem); font-weight: 850; font-stretch: 150%; line-height: 0.86; letter-spacing: -0.045em; margin-left: -0.04em; }
+  .text p { max-width: 27rem; margin-top: 1.25rem; font-size: clamp(1.1rem, 1.5vw, 1.3rem); line-height: 1.45; }
+  .jahre { margin-top: 2.5rem; }
+  .jahre > li { display: grid; grid-template-columns: clamp(6rem, 18vw, 14rem) minmax(0, 1fr); gap: 1rem; padding: 1.1rem 0; border-top: 2px solid rgb(90 48 32 / 0.3); }
+  .jahre h3 { font-size: clamp(1.6rem, 3.6vw, 2.8rem); font-stretch: 150%; font-weight: 800; line-height: 1; color: var(--duene); }
+  .jahre a { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 2rem; padding: 0.4rem 0; text-decoration: none; }
+  .jahre strong { font-size: 1.2rem; }
+  .jahre a:hover strong { text-decoration: underline; }
+  .jahre span { color: var(--text-leise); }
+  #sammlungen { padding-top: 0; }
+  .alle { margin-top: 2.5rem; }
+  @media (max-width: 56rem) {
+    .welt { grid-template: 'text' 'kugel' 'wahl' / minmax(0, 1fr); padding-bottom: 3rem; }
+    .welt > :global(.globus) { width: min(100%, 34rem); margin-inline: auto; padding-bottom: 3rem; }
+  }
 </style>

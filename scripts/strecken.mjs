@@ -71,7 +71,12 @@ for (const reise of readdirSync('src/content/reisen')) {
     let weg = { km: leg.distance / 1000, linie: leg.steps.flatMap((s) => s.geometry.coordinates) };
     let quelle = 'OSRM';
     if (UEBER[name] || weg.km > luft * 1.5 + 5 || abseits > 3) {
-      const pisten = await mitPisten([punkte[i], ...(UEBER[name] ? [UEBER[name]] : []), punkte[i + 1]]);
+      // Autofreie Ziele wie der Darßer Ort: Dann bleibt der Weg von OSRM, der an der nächsten Straße endet.
+      const pisten = await mitPisten([punkte[i], ...(UEBER[name] ? [UEBER[name]] : []), punkte[i + 1]]).catch((f) => {
+        if (UEBER[name]) throw f;
+        console.log(`  ${name}: ${f.message}, nehme OSRM`);
+        return weg;
+      });
       if (UEBER[name] || abseits > 3 || pisten.km < weg.km) [weg, quelle] = [pisten, 'Valhalla'];
     }
     const linie = vereinfachen(weg.linie, 0.003).map((p) => p.map((n) => Math.round(n * 1000) / 1000));

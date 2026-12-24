@@ -16,7 +16,7 @@ const jeReise = reisen
   .map((reise) => ({ reise, bilder: bilder.filter((b) => b.sammlung === s.id && b.reise === reise.id) }))
   .filter((g) => g.bilder.length > 0);
 ---
-<Seite titel={s.name} beschreibung={`${s.name}: ${s.text}. Bilder von unseren Reisen durch Namibia und Botswana.`}>
+<Seite titel={s.name} beschreibung={`${s.name}: ${s.text}. Bilder von unseren Reisen.`}>
   <div class="abschnitt">
     <h1>{s.name}</h1>
     <p class="einleitung">{s.text}</p>

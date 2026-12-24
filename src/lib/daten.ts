@@ -2,6 +2,7 @@ import tierdatei from '../content/tiere.json';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { ImageMetadata } from 'astro';
 import { bildAusPfad, bildfolge, istTitelbild, UNTERWEGS } from './bilder.mjs';
+import { LAENDER } from './kontinente.mjs';
 import { fundorte } from './tiere.mjs';
 import { GANZE_REISE, ohneEndung, tonAusPfad } from './ton.mjs';
 
@@ -62,6 +63,10 @@ export async function ladeDaten() {
       }
       if (!ortNach.has(s.ort)) {
         throw new Error(`Reise "${reise.id}": Der Ort "${s.ort}" fehlt in src/content/orte.json.`);
+      }
+      const { land } = ortNach.get(s.ort)!.data;
+      if (LAENDER[land].kontinent !== reise.data.kontinent) {
+        throw new Error(`Reise "${reise.id}": "${s.ort}" liegt in ${land}, als Kontinent ist aber "${reise.data.kontinent}" eingetragen.`);
       }
       if (s.video && !reise.data.videos.some((v) => v.id === s.video)) {
         throw new Error(`Reise "${reise.id}": Das Video "${s.video}" bei "${s.ort}" fehlt in der Liste "videos".`);

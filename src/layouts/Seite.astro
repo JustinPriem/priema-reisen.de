@@ -9,7 +9,7 @@ import Lichtbox from '../components/Lichtbox.astro';
 interface Props { titel?: string; beschreibung?: string; hell?: boolean }
 const {
   titel,
-  beschreibung = 'Unsere Reisen durch Namibia und Botswana: Safaris, Vögel und Landschaften in der Regenzeit.',
+  beschreibung = 'Unsere Reisen auf einem drehbaren Globus: Safaris in Namibia und Botswana, dazu Ziele in Europa, Asien und Nordamerika.',
   hell = true,
 } = Astro.props;
 ---
@@ -18,7 +18,7 @@ const {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{titel ? `${titel} | Priema Reisen` : 'Priema Reisen: Safaris in Namibia und Botswana'}</title>
+    <title>{titel ? `${titel} | Priema Reisen` : 'Priema Reisen: unsere Reisen rund um die Welt'}</title>
     <meta name="description" content={beschreibung} />
     <meta name="theme-color" content="#35131f" />
     <script is:inline>
@@ -32,10 +32,9 @@ const {
     <header class:list={['kopf', { hell }]}>
       <a class="marke" href={intern('/')}>Priema Reisen</a>
       <nav aria-label="Hauptmenü">
-        <a href={intern('/#reisen')}>Reisen</a>
-        <a href={intern('/#karte')}>Karte</a>
+        <a href={intern('/#alle-reisen')}>Reisen</a>
         <a href={intern('/tiere/')}>Tiere</a>
-        <a href={intern('/#sammlungen')}>Bilder</a>
+        <a href={intern('/bilder/')}>Bilder</a>
       </nav>
     </header>
     <main id="inhalt"><slot /></main>

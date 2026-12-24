@@ -2,6 +2,7 @@ import { defineCollection } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { FARBEN } from './lib/farben.mjs';
+import { KONTINENTE, LAENDER } from './lib/kontinente.mjs';
 import { MOTIVE } from './lib/motive.mjs';
 import { GRUPPEN } from './lib/tiere.mjs';
 
@@ -9,12 +10,13 @@ const orte = defineCollection({
   loader: file('src/content/orte.json'),
   schema: z.object({
     name: z.string(),
-    land: z.enum(['Namibia', 'Botswana', 'Simbabwe']),
+    // Neue Länder in src/lib/kontinente.mjs ergänzen
+    land: z.enum(Object.keys(LAENDER) as [keyof typeof LAENDER]),
     info: z.string(),
     // Symbolbild, solange Fotos fehlen
     motiv: z.enum(MOTIVE as [string, ...string[]]).optional(),
-    lat: z.number().min(-29).max(-16.5),
-    lon: z.number().min(11.5).max(29.5),
+    lat: z.number().min(-90).max(90),
+    lon: z.number().min(-180).max(180),
   }),
 });
 
@@ -41,6 +43,10 @@ const reisen = defineCollection({
   }),
   schema: z.object({
     titel: z.string(),
+    // Bestimmt, auf welcher Seite die Reise steht
+    kontinent: z.enum(KONTINENTE.map((k) => k.id) as [string, ...string[]]).default('afrika'),
+    // Symbolbilder der Reise, solange Fotos fehlen
+    motive: z.array(z.enum(MOTIVE as [string, ...string[]])).optional(),
     // Bestimmt die Reihenfolge in der Timeline
     start: z.string().regex(/^\d{4}(-\d{2})?$/, 'Bitte als "JJJJ-MM" oder "JJJJ" in Anführungszeichen schreiben'),
     // Farbe des Urlaubs auf Karte und Timeline, siehe src/lib/farben.mjs

@@ -7,7 +7,7 @@ import { nachRoute } from '../../lib/galerie.mjs';
 const { bilder, reisen } = await ladeDaten();
 const alle = reisen.flatMap((r) => nachRoute(bilder.filter((b) => b.reise === r.id), r.data.stationen));
 ---
-<Seite titel="Alle Bilder" beschreibung="Alle Bilder unserer Reisen durch Namibia und Botswana, nach Thema, Reise und Ort sortierbar.">
+<Seite titel="Alle Bilder" beschreibung="Alle Bilder unserer Reisen, nach Thema, Reise und Ort sortierbar.">
   <div class="abschnitt">
     <h1>Alle Bilder</h1>
     <div class="bilder"><Galerie bilder={alle} gruppe="alle" alleReisen /></div>

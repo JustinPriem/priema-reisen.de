@@ -1,33 +1,51 @@
 ---
-import { geoMercator, geoPath } from 'd3-geo';
+import { geoArea, geoConicConformal, geoMercator, geoPath } from 'd3-geo';
 import { feature } from 'topojson-client';
 import { readFileSync } from 'node:fs';
 import { ladeDaten } from '../lib/daten';
 import { FARBEN } from '../lib/farben.mjs';
 import { BREITE, HOEHE } from '../lib/karte.mjs';
+import { kontinentNach, LAENDER } from '../lib/kontinente.mjs';
 import { STAEDTE, STRASSEN } from '../data/staedte.mjs';
 import OrtFenster from './OrtFenster.astro';
 
-const { orte, reisen, aufenthalte, ortNach, tiere } = await ladeDaten();
-const welt = JSON.parse(readFileSync('node_modules/world-atlas/countries-10m.json', 'utf8'));
+interface Props { kontinent: string }
+const { kontinent } = Astro.props;
+const k = kontinentNach.get(kontinent)!;
+// Städte, Straßen und Tiere gibt es bisher nur für Afrika.
+const afrika = kontinent === 'afrika';
+const { orte, reisen: alleReisen, aufenthalte, ortNach, tiere } = await ladeDaten();
+const reisen = alleReisen.filter((r) => r.data.kontinent === kontinent);
+const atlas = (fein: string) => {
+  const welt = JSON.parse(readFileSync(`node_modules/world-atlas/countries-${fein}.json`, 'utf8'));
+  // Inselchen ohne Fläche (Malediven) hält d3 für die ganze Erdkugel, sie würden das Meer verdecken.
+  const echt = (coordinates: any) => geoArea({ type: 'Polygon', coordinates } as any) < 2 * Math.PI;
+  return (feature(welt, welt.objects.countries) as any).features.map((l: any) => (l.geometry.type === 'MultiPolygon'
+    ? { ...l, geometry: { ...l.geometry, coordinates: l.geometry.coordinates.filter(echt) } } : l));
+};
 
-const projektion = geoMercator().fitExtent(
+const projektion = (k.kegel ? geoConicConformal().parallels([40, 62]).rotate([-12, 0]) : geoMercator()).fitExtent(
   [[0, 0], [BREITE, HOEHE]],
-  { type: 'MultiPoint', coordinates: [[11.4, -16.6], [29.8, -29]] },
+  { type: 'MultiPoint', coordinates: k.karte },
 ).clipExtent([[-20, -20], [BREITE + 20, HOEHE + 20]]);
-const pfad = geoPath(projektion).digits(1);
+const pfad = geoPath(projektion).digits(afrika ? 1 : 2);
 
-const alle = (feature(welt, welt.objects.countries) as any).features;
-const nummern: Record<string, string> = { '516': 'namibia', '072': 'botswana', '716': 'nachbar', '894': 'nachbar', '024': 'nachbar', '710': 'nachbar' };
-const laender = alle.filter((l: any) => nummern[l.id]).map((l: any) => ({ d: pfad(l), art: nummern[l.id] }));
+// Bereiste Länder leuchten, die übrigen bleiben dunkel. In Europa reicht für sie der gröbere Umriss.
+const bereist = new Set<string>([...reisen.flatMap((r) => r.data.stationen.map((s) => ortNach.get(s.ort)!.data.land)), ...(k.folgt ?? [])]);
+const nummern = new Map([...bereist].map((name) => [LAENDER[name as keyof typeof LAENDER].nr, name]));
+const fein = atlas('10m');
+const laender = [
+  ...(k.kegel ? atlas('50m') : fein).filter((l: any) => !nummern.has(l.id)).map((l: any) => ({ d: pfad(l), art: 'nachbar' })),
+  ...fein.filter((l: any) => nummern.has(l.id)).map((l: any) => ({ d: pfad(l), art: { Namibia: 'namibia', Botswana: 'botswana' }[nummern.get(l.id)!] ?? 'besucht' })),
+].filter((l) => l.d);
 
 // Detailkarte: echte Straßen und Flüsse
-const daten = JSON.parse(readFileSync('src/data/kartendetails.json', 'utf8'));
+const daten = afrika && JSON.parse(readFileSync('src/data/kartendetails.json', 'utf8'));
 const feinpfad = geoPath(projektion).digits(2);
 const linien = (coordinates: number[][][]) => feinpfad({ type: 'MultiLineString', coordinates } as any)!;
-const strassenpunkte: number[][] = [...daten.hauptstrassen, ...daten.nebenstrassen].flat();
+const strassenpunkte: number[][] = !afrika ? [] : [...daten.hauptstrassen, ...daten.nebenstrassen].flat();
 const aufKarte = (lon: number, lat: number) => projektion([lon, lat])!.map((n) => Math.round(n * 100) / 100);
-const details = [
+const details = !afrika ? [] : [
   ...STAEDTE.map(({ lon, lat, ...stadt }) => ({ ...stadt, art: 'stadt', p: aufKarte(lon, lat) })),
   ...STRASSEN.map(({ name, lon, lat }) => {
     const weit = ([a, b]: number[]) => Math.hypot(a - lon, b - lat);
@@ -37,19 +55,13 @@ const details = [
   }),
 ];
 
-const beschriftung = [
-  { name: 'Namibia', lon: 16.4, lat: -23.7 },
-  { name: 'Botswana', lon: 23.6, lat: -22.75 },
-  { name: 'Angola', lon: 16.5, lat: -16.95, klein: true },
-  { name: 'Sambia', lon: 26.2, lat: -16.95, klein: true },
-  { name: 'Simbabwe', lon: 28.2, lat: -19.3, klein: true },
-  { name: 'Südafrika', lon: 23.4, lat: -28.3, klein: true },
-].map((b) => {
+const beschriftung = k.namen.map((b: { name: string; lon: number; lat: number; klein?: boolean; meer?: boolean }) => {
   const [x, y] = projektion([b.lon, b.lat])!;
-  return { ...b, x, y };
+  return { ...b, besucht: bereist.has(b.name), x, y };
 });
 
 const besucht = orte
+  .filter((o) => LAENDER[o.data.land].kontinent === kontinent)
   .map((o) => {
     const [x, y] = projektion([o.data.lon, o.data.lat])!;
     return { ...o, x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100, stopps: aufenthalte(o.id) };
@@ -75,7 +87,7 @@ for (const r of reiseListe) {
   });
 }
 const jahrVon = new Map(reisen.map((r) => [r.id, r.data.start.slice(0, 4)]));
-const gefunden = tiere.filter((t) => t.fundorte.length > 0);
+const gefunden = tiere.filter((t) => afrika && t.fundorte.length > 0);
 ---
 <div class="legende" role="group" aria-label="Urlaub auswählen">
   <button type="button" data-filter="" aria-pressed="true">Alle Urlaube</button>
@@ -83,10 +95,10 @@ const gefunden = tiere.filter((t) => t.fundorte.length > 0);
     <button type="button" id={`route-${r.id}`} data-filter={r.id} data-stationen={r.orte.map((o) => o.id).join(' ')} data-farbe={r.farbe} aria-pressed="false"><i style={`background:${r.farbe}`}></i>{r.jahr}: {r.titel}</button>
   ))}
 </div>
-<div class="ansicht" role="group" aria-label="Kartenansicht">
+{afrika && <div class="ansicht" role="group" aria-label="Kartenansicht">
   <button type="button" data-ansicht="einfach" aria-pressed="true">Übersicht</button>
   <button type="button" data-ansicht="detail" aria-pressed="false">Städte und Straßen</button>
-</div>
+</div>}
 {gefunden.length > 0 && (
   <label class="tierwahl">Tier suchen
     <select data-tierwahl>
@@ -99,21 +111,21 @@ const gefunden = tiere.filter((t) => t.fundorte.length > 0);
 )}
 <p class="hinweis" data-fundtext aria-live="polite" hidden></p>
 <p class="hinweis leise" data-hinweis hidden>Die Linie folgt Straßen und Pisten von Station zu Station. Die Strecken sind berechnet, unterwegs kann die Fahrt anders verlaufen sein. Streckendaten: © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap-Mitwirkende</a></p>
-<div class="karte" data-karte data-strecken={JSON.stringify(strecken)} data-details={JSON.stringify(details)} data-punkte={JSON.stringify(besucht.map(({ id, x, y, data, stopps }) => ({ id, x, y, name: data.name, reisen: [...new Set(stopps.map((s) => s.reise.id))] })))}>
+<div class:list={['karte', { meer: !afrika, eng: k.kegel }]} data-karte data-strecken={JSON.stringify(strecken)} data-details={JSON.stringify(details)} data-punkte={JSON.stringify(besucht.map(({ id, x, y, data, stopps }) => ({ id, x, y, name: data.name, reisen: [...new Set(stopps.map((s) => s.reise.id))] })))}>
   <div class="flaeche" style={`aspect-ratio:${BREITE}/${HOEHE}`}>
     <svg viewBox={`0 0 ${BREITE} ${HOEHE}`} aria-hidden="true">
       <g data-ebene>
         {laender.map((l: any) => <path d={l.d} class={l.art} />)}
-        <g class="nur-detail">
+        {afrika && <g class="nur-detail">
           <path d={linien(daten.fluesse)} class="wasser fein" />
           <path d={linien(daten.nebenstrassen)} class="neben" />
           <path d={linien(daten.hauptstrassen)} class="haupt rand" />
           <path d={linien(daten.hauptstrassen)} class="haupt" />
-        </g>
+        </g>}
       </g>
     </svg>
     <div class="laendernamen" aria-hidden="true">
-      {beschriftung.map((b) => <span class:list={{ klein: b.klein }} data-x={b.x} data-y={b.y} style={`left:${b.x / BREITE * 100}%;top:${b.y / HOEHE * 100}%`}>{b.name}</span>)}
+      {beschriftung.map((b) => <span class:list={{ klein: b.klein, besucht: b.besucht, meer: b.meer }} data-x={b.x} data-y={b.y} style={`left:${b.x / BREITE * 100}%;top:${b.y / HOEHE * 100}%`}>{b.name}</span>)}
     </div>
     <div class="details" data-detailnamen aria-hidden="true"></div>
     <svg class="route" data-route aria-hidden="true"><path class="saum" pathLength="1" /><path class="linie" pathLength="1" /><g></g></svg>
@@ -188,13 +200,25 @@ const gefunden = tiere.filter((t) => t.fundorte.length > 0);
   [data-ebene] { transform-origin: 0 0; transition: transform 0.55s cubic-bezier(0.3, 0, 0.1, 1); }
   path { vector-effect: non-scaling-stroke; stroke-linejoin: round; }
   .nachbar { fill: #4b2d20; stroke: #6d4632; }
+  .meer .flaeche { background: #17565b; }
+  .meer .nachbar { fill: #70503c; stroke: #8f6a50; }
+  .besucht { fill: #f0cf92; stroke: #7a3d22; stroke-width: 1.5; }
+  .besucht:nth-of-type(2n) { fill: #e9a765; }
+  .besucht:nth-of-type(3n) { fill: #f3b984; }
   .namibia, .botswana { stroke: #7a3d22; stroke-width: 1.5; }
   .namibia { fill: #e9a765; }
   .botswana { fill: #f0cf92; }
   .wasser { fill: none; stroke: #2d8f96; stroke-width: 3; stroke-linecap: round; }
   .fein { stroke-width: 1.75; }
   .laendernamen span { position: absolute; transform: translate(-50%, -50%); font: 700 clamp(0.8rem, 1.8vw, 1.4rem) / 1 var(--breit); font-stretch: 140%; color: #7a3d22; pointer-events: none; transition: left 0.55s cubic-bezier(0.3, 0, 0.1, 1), top 0.55s cubic-bezier(0.3, 0, 0.1, 1); }
-  .laendernamen .klein { color: #c79f7c; font-size: clamp(0.65rem, 1.1vw, 0.9rem); }
+  .laendernamen .klein:not(.besucht) { color: #c79f7c; }
+  .laendernamen .klein { font-size: clamp(0.65rem, 1.1vw, 0.9rem); }
+  .meer .laendernamen .klein { color: #dcc0a0; }
+  .eng .laendernamen span { font-size: clamp(0.6rem, 1.15vw, 0.95rem); }
+  .meer .zoom { left: auto; right: 0.75rem; }
+  .eng .laendernamen .besucht:not(.meer) { text-shadow: 0 0 3px #f3c98f, 0 0 3px #f3c98f, 0 0 5px #f3c98f, 0 0 6px #f3c98f; }
+  @media (max-width: 40rem) { .eng .laendernamen { display: none; } }
+  .laendernamen span.meer { color: #f3d9b4; }
   .marker :global(button) { position: absolute; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: -1.375rem 0 0 -1.375rem; padding: 0; border: 0; background: none; }
   .marker :global(button:hover), .marker :global(button:focus-visible) { z-index: 2; }
   .marker :global(i) { display: grid; place-items: center; width: 1.05rem; height: 1.05rem; border-radius: 50%; background: var(--fuellung); box-shadow: 0 0 0 2.5px #fff, 0 0 0 4.5px var(--nacht); font: 700 0.9rem/1 'Figtree Variable', sans-serif; color: var(--nacht); transition: scale 0.15s; }
@@ -461,7 +485,7 @@ const gefunden = tiere.filter((t) => t.fundorte.length > 0);
     });
   }
 
-  // Ortsfenster: über Marker, Liste oder einen Link wie /#ort-khwai
+  // Ortsfenster: über Marker, Liste oder einen Link wie /afrika/#ort-khwai
   const fenster = (id: string) => document.getElementById(`ort-${id}`) as HTMLDialogElement | null;
   karte.addEventListener('click', (e) => {
     const id = (e.target as Element).closest<HTMLElement>('[data-ort]')?.dataset.ort;

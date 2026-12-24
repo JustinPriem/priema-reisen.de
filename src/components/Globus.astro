@@ -1,0 +1,290 @@
+---
+// Drehbarer Globus: Kontinente führen zu ihrer Seite, bereiste Länder leuchten.
+import { intern } from '../lib/intern';
+import { ladeDaten } from '../lib/daten';
+import { KONTINENTE, LAENDER, OFFEN } from '../lib/kontinente.mjs';
+
+const { reisen, ortNach } = await ladeDaten();
+const zahl = (n: number) => (n === 1 ? '1 Reise' : `${n} Reisen`);
+const laenderVon = (r: (typeof reisen)[number]) => [...new Set(r.data.stationen.map((s) => ortNach.get(s.ort)!.data.land))];
+
+const kontinente = KONTINENTE.map((k) => {
+  const eigene = reisen.filter((r) => r.data.kontinent === k.id);
+  const folgt: string[] = k.folgt ?? [];
+  const laender = [...new Set([...eigene.flatMap(laenderVon), ...folgt])].map((name) => {
+    const n = eigene.filter((r) => laenderVon(r).includes(name as any)).length;
+    return { name, nr: LAENDER[name as keyof typeof LAENDER].nr, text: n ? zahl(n) : 'Reise folgt' };
+  });
+  return { id: k.id, name: k.name, farbe: k.farbe, mitte: k.mitte, blick: k.blick, href: intern(`/${k.id}/`), zahl: zahl(eigene.length), laender };
+});
+const orte = [...new Set(reisen.flatMap((r) => r.data.stationen.map((s) => s.ort)))].map((id) => {
+  const { lon, lat } = ortNach.get(id)!.data;
+  return [lon, lat];
+});
+---
+<div class="globus" data-globus data-quelle={intern('/welt.json')} data-kontinente={JSON.stringify(kontinente)} data-orte={JSON.stringify(orte)}>
+  <div class="kugel">
+    <canvas aria-hidden="true"></canvas>
+    <div class="namen" aria-hidden="true">
+      {kontinente.map((k) => <a href={k.href} tabindex="-1" data-lage={k.mitte.join()} data-kontinent={k.id} style={`--farbe:${k.farbe}`}>{k.name}</a>)}
+      {OFFEN.map((k) => <span data-lage={k.mitte.join()}>{k.name}</span>)}
+    </div>
+    <p class="tipp" aria-hidden="true" hidden></p>
+  </div>
+  <button class="pause" type="button" data-drehung>Drehung anhalten</button>
+</div>
+<ul class="wahl" id="kontinente" aria-label="Kontinent wählen">
+  {kontinente.map((k) => (
+    <li>
+      <a href={k.href} data-wahl={k.id} style={`--farbe:${k.farbe}`}>
+        <strong>{k.name}</strong><span class="zahl">{k.zahl}</span>
+        <span class="laender">{k.laender.map((l) => l.name).join(', ')}</span>
+      </a>
+    </li>
+  ))}
+</ul>
+<style>
+  .globus { position: relative; }
+  .kugel { position: relative; width: 100%; aspect-ratio: 1; touch-action: pan-y; user-select: none; cursor: grab; }
+  .kugel:global(.zieht) { cursor: grabbing; }
+  .kugel:global(.ziel) { cursor: pointer; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .namen :is(a, span) {
+    position: absolute; left: 0; top: 0; padding: 0.3rem 0.6rem; white-space: nowrap; text-decoration: none; opacity: 0; visibility: hidden;
+    font: 750 clamp(0.8rem, 1.25vw, 1.1rem)/1.2 var(--breit); font-stretch: 125%; will-change: transform;
+  }
+  .namen :is(a, span):global(.da) { opacity: 1; visibility: visible; }
+  .namen a { border-radius: 0.3rem; background: rgb(30 14 10 / 0.82); color: #fff; box-shadow: inset 0 -3px var(--farbe); }
+  .namen a:is(:hover, :global(.hervor)) { background: var(--farbe); color: var(--text); }
+  .namen span { color: #ecd3b0; font-size: 0.8rem; font-weight: 600; font-stretch: 110%; pointer-events: none; text-shadow: 0 0 4px #1e0e0a, 0 0 4px #1e0e0a; }
+  .tipp { position: absolute; left: 0; top: 0; z-index: 2; margin: 0; padding: 0.35rem 0.7rem; border-radius: 0.3rem; background: var(--palme); color: var(--text); font-size: 0.95rem; font-weight: 600; white-space: nowrap; pointer-events: none; }
+  .tipp[hidden] { display: none; }
+  .pause { position: absolute; right: 0; bottom: 0; min-height: 2.75rem; padding: 0.4rem 0.9rem; border: 1px solid rgb(251 240 218 / 0.5); border-radius: 0.3rem; background: rgb(30 14 10 / 0.6); color: #fff; font-size: 0.9rem; }
+  .pause:hover { background: var(--nacht); }
+  .wahl { display: grid; }
+  .wahl a { display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 1rem; align-items: baseline; padding: 0.8rem 0 0.8rem 1.1rem; border-left: 0.4rem solid var(--farbe); text-decoration: none; }
+  .wahl li + li { margin-top: 0.35rem; }
+  .wahl strong { font: 750 clamp(1.25rem, 1.9vw, 1.6rem)/1.1 var(--breit); font-stretch: 125%; }
+  .wahl .zahl { font-weight: 600; }
+  .wahl .laender { grid-column: 1 / -1; color: #ecd3b0; line-height: 1.4; }
+  .wahl a:is(:hover, :global(.hervor)) { background: linear-gradient(90deg, color-mix(in srgb, var(--farbe) 30%, transparent), transparent); }
+</style>
+<script>
+  import { geoContains, geoDistance, geoGraticule10, geoInterpolate, geoOrthographic, geoPath } from 'd3-geo';
+  import { feature, mesh } from 'topojson-client';
+
+  type Lage = [number, number];
+  interface Kontinent { id: string; name: string; farbe: string; blick: Lage; href: string; laender: { name: string; nr: string; text: string }[] }
+  const wurzel = document.querySelector<HTMLElement>('[data-globus]')!;
+  const kugel = wurzel.querySelector<HTMLElement>('.kugel')!;
+  const leinwand = wurzel.querySelector('canvas')!;
+  const stift = leinwand.getContext('2d')!;
+  const tipp = wurzel.querySelector<HTMLElement>('.tipp')!;
+  const knopf = wurzel.querySelector<HTMLButtonElement>('[data-drehung]')!;
+  const seite = document.documentElement;
+  const kontinente: Kontinent[] = JSON.parse(wurzel.dataset.kontinente!);
+  const orte: Lage[] = JSON.parse(wurzel.dataset.orte!);
+  const nach = new Map(kontinente.map((k) => [k.id, k]));
+  const besucht = new Map(kontinente.flatMap((k) => k.laender.map((l) => [l.nr, { ...l, kontinent: k }] as const)));
+  const schilder = [...wurzel.querySelectorAll<HTMLElement>('[data-lage]')].map((el) => ({ el, lage: el.dataset.lage!.split(',').map(Number) as Lage }));
+  const wahl = document.querySelectorAll<HTMLElement>('[data-wahl]');
+
+  const projektion = geoOrthographic().clipAngle(90).precision(0.5).rotate([-16, -8]);
+  const pfad = geoPath(projektion, stift);
+  const gitter = geoGraticule10();
+  let laender: any[] = [];
+  let flaechen: { id: string; form: any }[] = [];
+  let grenzen: any = null;
+  let groesse = 0;
+  let naehe = 1;
+  let aktiv = '';
+  let zug: { x: number; y: number; weit: number } | null = null;
+  let schwung = 0;
+  let halt = false;
+  let fahrt: { von: Lage; zu: (t: number) => Lage; start: number; dauer: number; naeher: number; fertig?: () => void } | null = null;
+  let sichtbar = true;
+  let bild = 0;
+  let zuletzt = 0;
+
+  const bewegt = () => seite.dataset.bewegung === 'an';
+  const mitte = (): Lage => { const [l, p] = projektion.rotate(); return [-l, -p]; };
+  const richte = ([lon, lat]: Lage) => projektion.rotate([-lon, -Math.max(-65, Math.min(65, lat))]);
+
+  function zeichne() {
+    const dichte = leinwand.width / groesse;
+    const m = groesse / 2;
+    const r = m * 0.94 * naehe;
+    projektion.translate([m, m]).scale(r);
+    stift.setTransform(dichte, 0, 0, dichte, 0, 0);
+    stift.clearRect(0, 0, groesse, groesse);
+    const kreis = (farbe: string | CanvasGradient, radius = r) => { stift.beginPath(); stift.arc(m, m, radius, 0, 7); stift.fillStyle = farbe; stift.fill(); };
+    const verlauf = (x: number, y: number, r0: number, r1: number, ...stufen: [number, string][]) => {
+      const v = stift.createRadialGradient(x, y, r0, x, y, r1);
+      stufen.forEach(([s, f]) => v.addColorStop(s, f));
+      return v;
+    };
+    // Schein der Lufthülle, dann das Meer
+    kreis(verlauf(m, m, r * 0.97, r * 1.06, [0, 'rgb(248 194 92 / 0.55)'], [1, 'rgb(248 194 92 / 0)']), r * 1.06);
+    kreis('#17646a');
+    const male = (form: any, farbe: string) => { stift.beginPath(); pfad(form); stift.fillStyle = farbe; stift.fill(); };
+    stift.beginPath(); pfad(gitter); stift.strokeStyle = 'rgb(251 240 218 / 0.1)'; stift.lineWidth = 1; stift.stroke();
+    for (const { id, form } of flaechen) male(form, !nach.has(id) ? '#76513c' : id === aktiv ? '#c98f5e' : '#a5714b');
+    for (const l of laender) if (besucht.has(l.id)) male(l, besucht.get(l.id)!.kontinent.farbe);
+    if (grenzen) { stift.beginPath(); pfad(grenzen); stift.strokeStyle = 'rgb(43 26 20 / 0.55)'; stift.lineWidth = 0.7; stift.stroke(); }
+    const blick = mitte();
+    for (const o of orte) {
+      if (geoDistance(o, blick) > 1.5) continue;
+      const [x, y] = projektion(o)!;
+      stift.beginPath(); stift.arc(x, y, Math.max(1.8, groesse / 260), 0, 7); stift.fillStyle = '#7a1f12'; stift.fill();
+    }
+    // Licht von links oben, Schatten rechts unten: So wirkt die Scheibe rund.
+    kreis(verlauf(m - r * 0.38, m - r * 0.42, r * 0.1, r * 1.5, [0, 'rgb(255 240 210 / 0.2)'], [0.45, 'rgb(255 240 210 / 0)'], [0.62, 'rgb(20 8 10 / 0.08)'], [1, 'rgb(20 8 10 / 0.6)']));
+    for (const { el, lage } of schilder) {
+      const da = geoDistance(lage, blick) < 1.15 && naehe < 1.05;
+      el.classList.toggle('da', da);
+      const [x, y] = projektion(lage) ?? [0, 0];
+      el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
+    }
+  }
+
+  /** Läuft nur, solange sich etwas bewegt. */
+  function takt(jetzt: number) {
+    bild = 0;
+    const dauer = Math.min(50, jetzt - zuletzt);
+    zuletzt = jetzt;
+    let weiter = false;
+    if (fahrt) {
+      const t = Math.min(1, (jetzt - fahrt.start) / fahrt.dauer);
+      const s = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+      richte(fahrt.zu(s));
+      naehe = 1 + (fahrt.naeher - 1) * s;
+      weiter = true;
+      if (t === 1) { const { fertig } = fahrt; fahrt = null; fertig?.(); }
+    } else if (!zug && sichtbar) {
+      const selbst = bewegt() && !halt ? 0.0045 : 0;
+      schwung *= Math.exp(-dauer / 350);
+      if (Math.abs(schwung) < 0.002) schwung = 0;
+      const v = selbst + schwung;
+      if (v) { const [l, p] = projektion.rotate(); projektion.rotate([l + v * dauer, p]); weiter = true; }
+    }
+    zeichne();
+    if (weiter) wecke();
+  }
+  function wecke() {
+    if (bild) return;
+    if (performance.now() - zuletzt > 100) zuletzt = performance.now();
+    bild = requestAnimationFrame(takt);
+  }
+
+  /** Dreht zum Kontinent, auf Wunsch mit Anflug. */
+  function fliege(k: Kontinent, naeher = 1, fertig?: () => void) {
+    if (!bewegt()) { richte(k.blick); wecke(); fertig?.(); return; }
+    const von = mitte();
+    fahrt = { von, zu: geoInterpolate(von, k.blick) as (t: number) => Lage, start: performance.now(), dauer: fertig ? 650 : 900, naeher, fertig };
+    wecke();
+  }
+  function oeffne(k: Kontinent) {
+    tipp.hidden = true;
+    fliege(k, 1.7, () => { location.href = k.href; });
+  }
+  function hebe(id: string) {
+    if (id === aktiv) return;
+    aktiv = id;
+    wurzel.querySelectorAll<HTMLElement>('[data-kontinent]').forEach((a) => a.classList.toggle('hervor', a.dataset.kontinent === id));
+    wahl.forEach((a) => a.classList.toggle('hervor', a.dataset.wahl === id));
+    wecke();
+  }
+  /** Land und Kontinent unter dem Zeiger. */
+  function unter(e: PointerEvent) {
+    const r = leinwand.getBoundingClientRect();
+    const [x, y] = [e.clientX - r.left, e.clientY - r.top];
+    if (Math.hypot(x - r.width / 2, y - r.height / 2) > projektion.scale()) return {};
+    const punkt = projektion.invert!([x, y]);
+    const land = punkt && laender.find((l) => geoContains(l, punkt));
+    // Der Osten Russlands gehört zu Asien.
+    const id = land && (land.id === '643' && (punkt![0] > 60 || punkt![0] < -160) ? 'asien' : land.properties.k);
+    return { x, y, land: besucht.get(land?.id), kontinent: nach.get(id) };
+  }
+
+  kugel.addEventListener('pointerdown', (e) => {
+    if ((e.target as Element).closest('a') || fahrt?.fertig || e.button) return;
+    fahrt = null; schwung = 0;
+    zug = { x: e.clientX, y: e.clientY, weit: 0 };
+    kugel.setPointerCapture(e.pointerId);
+  });
+  kugel.addEventListener('pointermove', (e) => {
+    if (zug) {
+      const [dx, dy] = [e.clientX - zug.x, e.clientY - zug.y];
+      zug = { x: e.clientX, y: e.clientY, weit: zug.weit + Math.hypot(dx, dy) };
+      if (zug.weit < 5) return;
+      kugel.classList.add('zieht');
+      tipp.hidden = true;
+      const grad = 57.3 / projektion.scale();
+      const [lon, lat] = mitte();
+      richte([lon - dx * grad, lat + dy * grad]);
+      schwung = Math.max(-0.12, Math.min(0.12, (dx * grad) / 16));
+      wecke();
+      return;
+    }
+    if (e.pointerType !== 'mouse' || fahrt?.fertig) return;
+    const { x = 0, y = 0, land, kontinent } = unter(e);
+    halt = Boolean(kontinent);
+    if (!halt) wecke();
+    kugel.classList.toggle('ziel', halt);
+    hebe(kontinent?.id ?? '');
+    tipp.hidden = !land;
+    if (land) { tipp.textContent = `${land.name}: ${land.text}`; tipp.style.transform = `translate(${x}px, ${y}px) translate(-50%, calc(-100% - 14px))`; }
+  });
+  kugel.addEventListener('pointerup', (e) => {
+    const geklickt = zug && zug.weit < 5;
+    zug = null;
+    kugel.classList.remove('zieht');
+    if (!bewegt()) schwung = 0;
+    if (geklickt) { const { kontinent } = unter(e); if (kontinent) { schwung = 0; oeffne(kontinent); return; } }
+    wecke();
+  });
+  kugel.addEventListener('pointercancel', () => { zug = null; kugel.classList.remove('zieht'); wecke(); });
+  kugel.addEventListener('pointerleave', () => { if (zug) return; halt = false; tipp.hidden = true; hebe(''); wecke(); });
+
+  // Schilder und Liste: gleicher Weg, normale Links bleiben mit Strg oder mittlerer Taste erhalten.
+  const einfach = (e: MouseEvent) => !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button);
+  for (const a of [...wahl, ...wurzel.querySelectorAll<HTMLElement>('[data-kontinent]')]) {
+    const k = nach.get((a.dataset.wahl ?? a.dataset.kontinent)!)!;
+    const inListe = Boolean(a.dataset.wahl);
+    a.addEventListener('click', (e) => { if (einfach(e) && laender.length) { e.preventDefault(); oeffne(k); } });
+    const an = () => { if (fahrt?.fertig) return; halt = true; hebe(k.id); if (inListe) fliege(k); };
+    const aus = () => { if (fahrt?.fertig) return; halt = false; hebe(''); wecke(); };
+    a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') an(); });
+    a.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') aus(); });
+    a.addEventListener('focus', () => { if (a.matches(':focus-visible')) an(); });
+    a.addEventListener('blur', aus);
+  }
+
+  const beschrifte = () => { knopf.textContent = bewegt() ? 'Drehung anhalten' : 'Drehung starten'; };
+  knopf.addEventListener('click', () => {
+    seite.dataset.bewegung = bewegt() ? 'aus' : 'an';
+    schwung = 0;
+    beschrifte();
+    document.dispatchEvent(new Event('bewegung'));
+    wecke();
+  });
+  beschrifte();
+
+  new ResizeObserver(() => {
+    groesse = kugel.clientWidth;
+    const dichte = Math.min(2, devicePixelRatio || 1);
+    leinwand.width = leinwand.height = Math.round(groesse * dichte);
+    zeichne();
+    wecke();
+  }).observe(kugel);
+  new IntersectionObserver(([e]) => { sichtbar = e.isIntersecting; if (sichtbar) wecke(); }).observe(kugel);
+  // Zurück-Knopf: Der Browser zeigt sonst den herangezoomten Globus.
+  addEventListener('pageshow', (e) => { if (e.persisted) { naehe = 1; fahrt = null; halt = false; hebe(''); wecke(); } });
+
+  const topo = await (await fetch(wurzel.dataset.quelle!)).json();
+  laender = (feature(topo, topo.objects.laender) as any).features;
+  const ids = [...new Set(laender.map((l) => l.properties.k))];
+  flaechen = ids.map((id) => ({ id, form: { type: 'FeatureCollection', features: laender.filter((l) => l.properties.k === id) } }));
+  grenzen = mesh(topo, topo.objects.laender, (a: any, b: any) => a !== b);
+  wecke();
+</script>
