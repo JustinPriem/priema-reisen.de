@@ -26,6 +26,13 @@ const {
     <script is:inline>
       // Bewegung läuft, außer das Gerät wünscht es ruhiger. Der Knopf im Startbild schaltet um.
       document.documentElement.dataset.bewegung = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'aus' : 'an';
+      // Nach dem Flug vom oder zum Globus steht im Fensternamen, aus welcher Farbe die Seite auftaucht.
+      const flug = /^flug:(hin|zurueck):(#[0-9a-f]{6})$/.exec(window.name);
+      if (flug) {
+        window.name = '';
+        document.documentElement.dataset.landung = flug[1];
+        document.documentElement.style.setProperty('--flug', flug[2]);
+      }
     </script>
     <link rel="icon" href={intern('/favicon.svg')} type="image/svg+xml" />
   </head>

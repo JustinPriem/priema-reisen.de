@@ -1,0 +1,14 @@
+/* Flug zwischen Globus und Kontinentseiten: Beide Seiten treffen sich in derselben Himmelsfarbe (--flug).
+   data-landung setzt Seite.astro nur nach einem Flug, sonst öffnen die Seiten ganz normal. */
+html:is([data-landung], .abflug)::after { content: ''; position: fixed; inset: 0; z-index: 50; background: var(--flug); pointer-events: none; }
+html[data-landung]::after { animation: aufklaren 0.85s cubic-bezier(0.3, 0, 0.3, 1) both; }
+html.abflug::after { animation: zuziehen 0.32s ease-in both; }
+html[data-landung] body { overflow-x: clip; }
+html[data-landung='hin'] main { transform-origin: 50% 45vh; animation: landen 1.1s cubic-bezier(0.16, 0.8, 0.3, 1) backwards; }
+html[data-landung='zurueck'] .kugel { animation: entfernen 1.2s cubic-bezier(0.16, 0.8, 0.3, 1) backwards; }
+html.abflug main { transform-origin: 50% 45vh; animation: abheben 0.34s ease-in both; }
+@keyframes aufklaren { to { opacity: 0; visibility: hidden; } }
+@keyframes zuziehen { from { opacity: 0; } }
+@keyframes landen { from { scale: 1.3; } }
+@keyframes entfernen { from { scale: 1.9; } }
+@keyframes abheben { to { scale: 0.9; } }

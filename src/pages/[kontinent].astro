@@ -4,6 +4,7 @@ import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { intern } from '../lib/intern';
 import Seite from '../layouts/Seite.astro';
+import '../styles/uebergang.css';
 import Timeline from '../components/Timeline.astro';
 import Zierband from '../components/Zierband.astro';
 import Panorama from '../components/Panorama.astro';
@@ -12,6 +13,7 @@ import Karte from '../components/Karte.astro';
 import ReiseBilder from '../components/ReiseBilder.astro';
 import Tiere from '../components/Tiere.astro';
 import { KONTINENTE } from '../lib/kontinente.mjs';
+import { STILE } from '../lib/stile.mjs';
 
 export const getStaticPaths = () => KONTINENTE.map((k) => ({ params: { kontinent: k.id }, props: { k } }));
 const { k } = Astro.props;
@@ -62,6 +64,20 @@ const andere = KONTINENTE.filter((a) => a.id !== k.id);
     <ul>{andere.map((a) => <li><a href={intern(`/${a.id}/`)}><Motiv name={a.motive[0]} /><strong>{a.name}</strong></a></li>)}</ul>
   </nav>
 </Seite>
+<script is:inline define:vars={{ start: intern('/'), himmel: STILE[k.id].himmel2 }}>
+  // Zurück zum Globus: Die Seite weicht in die Himmelsfarbe zurück, der Globus taucht daraus auf.
+  const seite = document.documentElement;
+  document.querySelectorAll(`a[href="${start}"]`).forEach((a) => a.addEventListener('click', (e) => {
+    if (seite.dataset.bewegung !== 'an' || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (seite.classList.contains('abflug')) return;
+    delete seite.dataset.landung;
+    seite.style.setProperty('--flug', himmel);
+    seite.classList.add('abflug');
+    setTimeout(() => { window.name = `flug:zurueck:${himmel}`; location.href = start; }, 340);
+  }));
+  addEventListener('pageshow', (e) => { if (e.persisted) seite.classList.remove('abflug'); });
+</script>
 <style>
   .tiere { background: #123f43; }
   .tiere .einleitung { margin-bottom: 2rem; }

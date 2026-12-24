@@ -3,6 +3,7 @@
 import { intern } from '../lib/intern';
 import { ladeDaten } from '../lib/daten';
 import { KONTINENTE, LAENDER, OFFEN } from '../lib/kontinente.mjs';
+import { STILE } from '../lib/stile.mjs';
 
 const { reisen, ortNach } = await ladeDaten();
 const zahl = (n: number) => (n === 1 ? '1 Reise' : `${n} Reisen`);
@@ -15,7 +16,7 @@ const kontinente = KONTINENTE.map((k) => {
     const n = eigene.filter((r) => laenderVon(r).includes(name as any)).length;
     return { name, nr: LAENDER[name as keyof typeof LAENDER].nr, text: n ? zahl(n) : 'Reise folgt' };
   });
-  return { id: k.id, name: k.name, farbe: k.farbe, mitte: k.mitte, blick: k.blick, href: intern(`/${k.id}/`), zahl: zahl(eigene.length), laender };
+  return { id: k.id, name: k.name, farbe: k.farbe, mitte: k.mitte, blick: k.blick, himmel: STILE[k.id as keyof typeof STILE].himmel2, href: intern(`/${k.id}/`), zahl: zahl(eigene.length), laender };
 });
 const orte = [...new Set(reisen.flatMap((r) => r.data.stationen.map((s) => s.ort)))].map((id) => {
   const { lon, lat } = ortNach.get(id)!.data;
@@ -49,6 +50,11 @@ const orte = [...new Set(reisen.flatMap((r) => r.data.stationen.map((s) => s.ort
   .kugel:global(.zieht) { cursor: grabbing; }
   .kugel:global(.ziel) { cursor: pointer; }
   canvas { display: block; width: 100%; height: 100%; }
+  /* Anflug: Der Globus wächst über den ganzen Bildschirm, Text und Knöpfe treten zurück. */
+  :global(.anflug) canvas { position: fixed; inset: 0; z-index: 3; width: 100vw; height: 100vh; height: 100dvh; }
+  :global(.anflug) :is(.namen, .tipp, .pause) { visibility: hidden; }
+  .wahl { transition: opacity 0.35s; }
+  :global(.anflug) .wahl { opacity: 0; }
   .namen :is(a, span) {
     position: absolute; left: 0; top: 0; padding: 0.3rem 0.6rem; white-space: nowrap; text-decoration: none; opacity: 0; visibility: hidden;
     font: 750 clamp(0.8rem, 1.25vw, 1.1rem)/1.2 var(--breit); font-stretch: 125%; will-change: transform;
@@ -74,7 +80,7 @@ const orte = [...new Set(reisen.flatMap((r) => r.data.stationen.map((s) => s.ort
   import { feature, mesh } from 'topojson-client';
 
   type Lage = [number, number];
-  interface Kontinent { id: string; name: string; farbe: string; blick: Lage; href: string; laender: { name: string; nr: string; text: string }[] }
+  interface Kontinent { id: string; name: string; farbe: string; himmel: string; blick: Lage; href: string; laender: { name: string; nr: string; text: string }[] }
   const wurzel = document.querySelector<HTMLElement>('[data-globus]')!;
   const kugel = wurzel.querySelector<HTMLElement>('.kugel')!;
   const leinwand = wurzel.querySelector('canvas')!;
@@ -96,12 +102,13 @@ const orte = [...new Set(reisen.flatMap((r) => r.data.stationen.map((s) => s.ort
   let flaechen: { id: string; form: any }[] = [];
   let grenzen: any = null;
   let groesse = 0;
-  let naehe = 1;
   let aktiv = '';
   let zug: { x: number; y: number; weit: number } | null = null;
   let schwung = 0;
   let halt = false;
-  let fahrt: { von: Lage; zu: (t: number) => Lage; start: number; dauer: number; naeher: number; fertig?: () => void } | null = null;
+  let fahrt: { von: Lage; zu: (t: number) => Lage; start: number; dauer: number; fertig?: () => void } | null = null;
+  // Anflug vor dem Seitenwechsel: Die Leinwand füllt den Bildschirm, s läuft von 0 bis 1.
+  let anflug: { breite: number; hoehe: number; x: number; y: number; r: number; ziel: number; himmel: string; s: number } | null = null;
   let sichtbar = true;
   let bild = 0;
   let zuletzt = 0;
@@ -111,20 +118,24 @@ const orte = [...new Set(reisen.flatMap((r) => r.data.stationen.map((s) => s.ort
   const richte = ([lon, lat]: Lage) => projektion.rotate([-lon, -Math.max(-65, Math.min(65, lat))]);
 
   function zeichne() {
-    const dichte = leinwand.width / groesse;
-    const m = groesse / 2;
-    const r = m * 0.94 * naehe;
-    projektion.translate([m, m]).scale(r);
+    const a = anflug;
+    const [breite, hoehe] = a ? [a.breite, a.hoehe] : [groesse, groesse];
+    const dichte = leinwand.width / breite;
+    const zurMitte = a ? 1 - (1 - a.s) ** 2 : 0;
+    const mx = a ? a.x + (breite / 2 - a.x) * zurMitte : groesse / 2;
+    const my = a ? a.y + (hoehe / 2 - a.y) * zurMitte : groesse / 2;
+    const r = a ? a.r * (a.ziel / a.r) ** a.s : groesse * 0.47;
+    projektion.translate([mx, my]).scale(r);
     stift.setTransform(dichte, 0, 0, dichte, 0, 0);
-    stift.clearRect(0, 0, groesse, groesse);
-    const kreis = (farbe: string | CanvasGradient, radius = r) => { stift.beginPath(); stift.arc(m, m, radius, 0, 7); stift.fillStyle = farbe; stift.fill(); };
+    stift.clearRect(0, 0, breite, hoehe);
+    const kreis = (farbe: string | CanvasGradient, radius = r) => { stift.beginPath(); stift.arc(mx, my, radius, 0, 7); stift.fillStyle = farbe; stift.fill(); };
     const verlauf = (x: number, y: number, r0: number, r1: number, ...stufen: [number, string][]) => {
       const v = stift.createRadialGradient(x, y, r0, x, y, r1);
       stufen.forEach(([s, f]) => v.addColorStop(s, f));
       return v;
     };
     // Schein der Lufthülle, dann das Meer
-    kreis(verlauf(m, m, r * 0.97, r * 1.06, [0, 'rgb(120 190 235 / 0.6)'], [1, 'rgb(120 190 235 / 0)']), r * 1.06);
+    kreis(verlauf(mx, my, r * 0.97, r * 1.06, [0, 'rgb(120 190 235 / 0.6)'], [1, 'rgb(120 190 235 / 0)']), r * 1.06);
     kreis('#15507c');
     const male = (form: any, farbe: string) => { stift.beginPath(); pfad(form); stift.fillStyle = farbe; stift.fill(); };
     stift.beginPath(); pfad(gitter); stift.strokeStyle = 'rgb(225 240 250 / 0.12)'; stift.lineWidth = 1; stift.stroke();
@@ -135,12 +146,14 @@ const orte = [...new Set(reisen.flatMap((r) => r.data.stationen.map((s) => s.ort
     for (const o of orte) {
       if (geoDistance(o, blick) > 1.5) continue;
       const [x, y] = projektion(o)!;
-      stift.beginPath(); stift.arc(x, y, Math.max(1.8, groesse / 260), 0, 7); stift.fillStyle = '#b3201a'; stift.fill();
+      stift.beginPath(); stift.arc(x, y, Math.max(1.8, groesse / 260) * Math.min(3, r / (groesse * 0.47)), 0, 7); stift.fillStyle = '#b3201a'; stift.fill();
     }
     // Licht von links oben, Schatten rechts unten: So wirkt die Scheibe rund.
-    kreis(verlauf(m - r * 0.38, m - r * 0.42, r * 0.1, r * 1.5, [0, 'rgb(235 248 255 / 0.22)'], [0.45, 'rgb(235 248 255 / 0)'], [0.62, 'rgb(4 12 26 / 0.08)'], [1, 'rgb(4 12 26 / 0.6)']));
+    kreis(verlauf(mx - r * 0.38, my - r * 0.42, r * 0.1, r * 1.5, [0, 'rgb(235 248 255 / 0.22)'], [0.45, 'rgb(235 248 255 / 0)'], [0.62, 'rgb(4 12 26 / 0.08)'], [1, 'rgb(4 12 26 / 0.6)']));
+    // Zuletzt taucht der Blick in die Himmelsfarbe der nächsten Seite ein.
+    if (a && a.s > 0.4) { stift.globalAlpha = Math.min(1, (a.s - 0.4) / 0.55); stift.fillStyle = a.himmel; stift.fillRect(0, 0, breite, hoehe); stift.globalAlpha = 1; }
     for (const { el, lage } of schilder) {
-      const da = geoDistance(lage, blick) < 1.15 && naehe < 1.05;
+      const da = !a && geoDistance(lage, blick) < 1.15;
       el.classList.toggle('da', da);
       const [x, y] = projektion(lage) ?? [0, 0];
       el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
@@ -154,10 +167,12 @@ const orte = [...new Set(reisen.flatMap((r) => r.data.stationen.map((s) => s.ort
     zuletzt = jetzt;
     let weiter = false;
     if (fahrt) {
-      const t = Math.min(1, (jetzt - fahrt.start) / fahrt.dauer);
-      const s = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
-      richte(fahrt.zu(s));
-      naehe = 1 + (fahrt.naeher - 1) * s;
+      // Das erste Bild kann einen Hauch vor dem Start liegen, negative Zeiten ergäben NaN.
+      const t = Math.max(0, Math.min(1, (jetzt - fahrt.start) / fahrt.dauer));
+      const weich = (v: number) => (v < 0.5 ? 4 * v ** 3 : 1 - (-2 * v + 2) ** 3 / 2);
+      richte(fahrt.zu(weich(anflug ? Math.min(1, t * 1.35) : t)));
+      // Der Anflug wird immer schneller, die nächste Seite bremst ihn wieder ab.
+      if (anflug) anflug.s = t ** 2.4;
       weiter = true;
       if (t === 1) { const { fertig } = fahrt; fahrt = null; fertig?.(); }
     } else if (!zug && sichtbar) {
@@ -176,20 +191,50 @@ const orte = [...new Set(reisen.flatMap((r) => r.data.stationen.map((s) => s.ort
     bild = requestAnimationFrame(takt);
   }
 
-  /** Dreht zum Kontinent, auf Wunsch mit Anflug. */
-  function fliege(k: Kontinent, naeher = 1, fertig?: () => void) {
+  /** Dreht zum Kontinent. */
+  function fliege(k: Kontinent, fertig?: () => void) {
     if (!bewegt()) { richte(k.blick); wecke(); fertig?.(); return; }
     const von = mitte();
-    fahrt = { von, zu: geoInterpolate(von, k.blick) as (t: number) => Lage, start: performance.now(), dauer: fertig ? 650 : 900, naeher, fertig };
+    fahrt = { von, zu: geoInterpolate(von, k.blick) as (t: number) => Lage, start: performance.now(), dauer: fertig ? 1050 : 900, fertig };
     wecke();
   }
   function oeffne(k: Kontinent) {
     tipp.hidden = true;
-    fliege(k, 1.7, () => { location.href = k.href; });
+    if (anflug) return;
+    bereite(k);
+    // Ohne Bewegung, oder solange der Globus noch lädt: direkt zur Seite.
+    if (!bewegt() || !groesse || !laender.length) { richte(k.blick); wecke(); location.href = k.href; return; }
+    const rahmen = leinwand.getBoundingClientRect();
+    const [breite, hoehe] = [seite.clientWidth, innerHeight];
+    anflug = { breite, hoehe, x: rahmen.left + rahmen.width / 2, y: rahmen.top + rahmen.height / 2, r: groesse * 0.47, ziel: Math.max(breite, hoehe) * 1.15, himmel: k.himmel, s: 0 };
+    seite.classList.add('anflug');
+    const dichte = Math.min(1.5, devicePixelRatio || 1);
+    leinwand.width = Math.round(breite * dichte);
+    leinwand.height = Math.round(hoehe * dichte);
+    zeichne();
+    fliege(k, () => { window.name = `flug:hin:${k.himmel}`; location.href = k.href; });
+  }
+  /** Lädt die Seite im Voraus, damit der Übergang nicht stockt. */
+  const bereit = new Set<string>();
+  function bereite(k: Kontinent) {
+    if (bereit.has(k.id)) return;
+    bereit.add(k.id);
+    if (HTMLScriptElement.supports?.('speculationrules')) {
+      const regel = document.createElement('script');
+      regel.type = 'speculationrules';
+      regel.textContent = JSON.stringify({ prefetch: [{ urls: [k.href] }] });
+      document.head.append(regel);
+    } else {
+      const link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.href = k.href;
+      document.head.append(link);
+    }
   }
   function hebe(id: string) {
     if (id === aktiv) return;
     aktiv = id;
+    if (nach.has(id)) bereite(nach.get(id)!);
     wurzel.querySelectorAll<HTMLElement>('[data-kontinent]').forEach((a) => a.classList.toggle('hervor', a.dataset.kontinent === id));
     wahl.forEach((a) => a.classList.toggle('hervor', a.dataset.wahl === id));
     wecke();
@@ -270,16 +315,18 @@ const orte = [...new Set(reisen.flatMap((r) => r.data.stationen.map((s) => s.ort
   });
   beschrifte();
 
-  new ResizeObserver(() => {
+  function miss() {
+    if (anflug) return;
     groesse = kugel.clientWidth;
     const dichte = Math.min(2, devicePixelRatio || 1);
     leinwand.width = leinwand.height = Math.round(groesse * dichte);
     zeichne();
     wecke();
-  }).observe(kugel);
+  }
+  new ResizeObserver(miss).observe(kugel);
   new IntersectionObserver(([e]) => { sichtbar = e.isIntersecting; if (sichtbar) wecke(); }).observe(kugel);
   // Zurück-Knopf: Der Browser zeigt sonst den herangezoomten Globus.
-  addEventListener('pageshow', (e) => { if (e.persisted) { naehe = 1; fahrt = null; halt = false; hebe(''); wecke(); } });
+  addEventListener('pageshow', (e) => { if (e.persisted) { anflug = null; seite.classList.remove('anflug'); fahrt = null; halt = false; hebe(''); miss(); } });
 
   const topo = await (await fetch(wurzel.dataset.quelle!)).json();
   laender = (feature(topo, topo.objects.laender) as any).features;

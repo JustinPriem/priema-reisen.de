@@ -1,6 +1,7 @@
 ---
 import { intern } from '../lib/intern';
 import Seite from '../layouts/Seite.astro';
+import '../styles/uebergang.css';
 import Globus from '../components/Globus.astro';
 import Zierband from '../components/Zierband.astro';
 import Sammlungen from '../components/Sammlungen.astro';
@@ -54,7 +55,8 @@ const jahre = Object.entries(Object.groupBy(reisen, (r) => r.data.start.slice(0,
       radial-gradient(1px 1px at 61% 88%, #fff, transparent), radial-gradient(1.5px 1.5px at 93% 9%, #fff, transparent), radial-gradient(1px 1px at 96% 62%, #fff, transparent), radial-gradient(1px 1px at 39% 41%, #fff, transparent),
       linear-gradient(180deg, var(--himmel1), var(--himmel2) 60%, var(--himmel3) 100%);
   }
-  .text { grid-area: text; align-self: end; }
+  .text { grid-area: text; align-self: end; transition: opacity 0.35s; }
+  :global(.anflug) .text { opacity: 0; }
   .welt > :global(.globus) { grid-area: kugel; }
   .welt > :global(.wahl) { grid-area: wahl; }
   h1 { font-size: clamp(2.6rem, min(6.4vw, 13vh), 6.5rem); font-weight: 850; font-stretch: 150%; line-height: 0.86; letter-spacing: -0.045em; margin-left: -0.04em; }
