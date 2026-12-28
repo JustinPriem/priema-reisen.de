@@ -100,7 +100,7 @@ ffmpeg -i "Aufnahme.ogg" -map 0:a:0 -map_metadata -1 -ac 1 -c:a aac -b:a 64k "kh
 2. Angaben oben in der Datei anpassen. `start` (`"JJJJ-MM"` oder nur `"JJJJ"`) bestimmt die Reihenfolge in der Timeline. Ohne `stationen` erscheint die Reise in der Timeline, aber noch nicht auf der Karte. Ein Reisebericht kann unter dem zweiten `---` stehen.
 3. Neue Orte in `src/content/orte.json` mit Koordinaten eintragen (Rechtsklick in Google Maps zeigt `lat, lon`).
 
-4. Dem Urlaub mit `farbe` eine eigene Farbe geben: `rot`, `tuerkis`, `violett`, `gruen`, `blau`, `pink`, `schwarz` oder `grau`. Sie gilt für Karte, Pop-ups und Timeline.
+4. Dem Urlaub mit `farbe` eine eigene Farbe geben: `rot`, `tuerkis`, `violett`, `gruen`, `blau`, `pink`, `schwarz`, `grau` oder `orange`. Sie gilt für Karte, Pop-ups und Timeline.
 
 Die Reihenfolge unter `stationen` ist zugleich die Route auf der Karte. Ein Ort darf mehrfach vorkommen.
 

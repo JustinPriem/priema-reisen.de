@@ -8,6 +8,7 @@ export const FARBEN = {
   pink: '#c02a78',
   schwarz: '#2b1a14',
   grau: '#6f6a66',
+  orange: '#a8500f',
 };
 
 /** Hintergrund für einen Punkt: jede Farbe bekommt so viel Fläche, wie sie vorkommt. */
