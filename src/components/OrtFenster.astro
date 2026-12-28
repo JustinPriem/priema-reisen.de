@@ -2,9 +2,9 @@
 import { Image } from 'astro:assets';
 import { intern } from '../lib/intern';
 import type { CollectionEntry } from 'astro:content';
-import type { Aufenthalt, Bild } from '../lib/daten';
-import { reihen } from '../lib/bilder.mjs';
+import type { Aufenthalt } from '../lib/daten';
 import { FARBEN } from '../lib/farben.mjs';
+import Block from './Block.astro';
 import Foto from './Foto.astro';
 import Medaille from './Medaille.astro';
 import Ton from './Ton.astro';
@@ -21,7 +21,6 @@ const bilder = stopps.flatMap((s) => s.bilder);
 // Ein einzelnes Foto soll nicht doppelt zu sehen sein, dann bleibt links das Symbolbild.
 const titelbild = bilder.length > 1 ? bilder.find((b) => b.titelbild) ?? bilder[0] : undefined;
 const motive = ortsmotive(ort, stopps[0].reise);
-const format = (b: Bild) => b.src.width / b.src.height;
 const abschnitt = (i: number) => `aufenthalt-${ort.id}-${i}`;
 ---
 <dialog class="ort" id={`ort-${ort.id}`} aria-labelledby={`titel-${ort.id}`}>
@@ -54,17 +53,9 @@ const abschnitt = (i: number) => `aufenthalt-${ort.id}-${i}`;
         <Camps camps={s.camps} />
         <Ton src={s.ton} titel={`Wir erzählen: ${ort.data.name}`} />
         {s.bilder.length > 0 ? (
-          <div class="bilder">
-            {reihen(s.bilder).map((reihe) => (
-              <div class="reihe" style={`--v:${reihe.reduce((v, b) => v + format(b), 0).toFixed(3)}`}>
-                {reihe.map((b) => (
-                  <div style={`--v:${format(b).toFixed(3)}`}>
-                    <Foto bild={b} gruppe={`ort-${ort.id}-${s.reise.id}`} sizes={`(max-width: 52rem) ${Math.round(95 / reihe.length)}vw, ${Math.round(42 / reihe.length)}rem`} />
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
+          <Block hoehe={8}>
+            {s.bilder.map((b) => <Foto bild={b} gruppe={`ort-${ort.id}-${s.reise.id}`} hoehe={8} />)}
+          </Block>
         ) : (
           <MotivReihe motive={ortsmotive(ort, s.reise, 4).slice(1)} />
         )}
@@ -107,11 +98,6 @@ const abschnitt = (i: number) => `aufenthalt-${ort.id}-${i}`;
   h3 { color: var(--farbe); font-size: clamp(1.35rem, 2.2vw, 1.8rem); }
   .kopf p { margin-top: 0.35rem; color: var(--leise); }
   .text { max-width: 38rem; font-size: 1.15rem; white-space: pre-line; }
-  /* Jede Reihe ist so hoch, dass die Fotos ihr Format behalten. */
-  .bilder { display: grid; gap: 0.5rem; }
-  .reihe { display: flex; gap: 0.5rem; aspect-ratio: var(--v); max-height: 30rem; width: 100%; }
-  .reihe > div { flex: var(--v) 1 0; min-width: 0; }
-  .bilder :global(.foto) { height: 100%; border-radius: 0.25rem; }
   h4 { font-size: 1.15rem; }
   .medaillen { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: 1rem 0.75rem; margin-top: 0.9rem; }
   .medaillen a { text-align: center; text-decoration: none; font-weight: 600; font-size: 0.95rem; line-height: 1.25; }

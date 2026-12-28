@@ -124,7 +124,7 @@ Jeder Ort hat ein eigenes Pop-up. Es füllt sich aus diesen Angaben:
 - **Text zum Aufenthalt:** `text` bei der Station in der `index.md` der Reise. Für mehrere Absätze `text: |` schreiben und den Text eingerückt darunter setzen.
 - **Unterkünfte:** `camps` bei der Station, zum Beispiel `camps: [{ name: Mukolo Camp, naechte: 3 }]`. `naechte` darf fehlen. Preise und Telefonnummern gehören nicht hinein, das Repository ist öffentlich.
 - **Video:** `video` bei der Station, die Kennung muss auch oben unter `videos` stehen.
-- **Fotos:** aus dem Ordner `bilder/<ort>/`. Das erste Foto erscheint groß, ab zwei Fotos ist es auch das Titelbild.
+- **Fotos:** aus dem Ordner `bilder/<ort>/`. Sie stehen als geschlossener Block, ab zwei Fotos ist das erste auch das Titelbild.
 
 ## Bewegung
 

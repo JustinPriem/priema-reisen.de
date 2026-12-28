@@ -1,0 +1,33 @@
+---
+// Geschlossener Bilderblock: Jede Reihe füllt die ganze Breite, auch die letzte.
+// Jedes Kind braucht sein Seitenverhältnis als --form. Foto.astro bringt es mit.
+interface Props { als?: 'div' | 'ul'; hoehe: number }
+const { als: Element = 'div', hoehe } = Astro.props;
+---
+<Element class="block" data-block style={`--wunsch:${hoehe}rem`}><slot /></Element>
+<style>
+  .block { --hoehe: var(--wunsch); --luecke: 0.4rem; display: flex; flex-wrap: wrap; gap: var(--luecke); }
+  /* Ohne Skript: Breite und Wachstum folgen dem Seitenverhältnis. */
+  .block > :global(*) { flex: var(--form) 1 calc(var(--form) * var(--hoehe)); aspect-ratio: var(--form); min-width: 0; }
+  /* Mit Skript stehen die Reihen fest. Der winzige Abzug fängt Rundungsfehler auf. */
+  .block[data-geordnet] > :global(*) { flex: 0 0 calc((100% - var(--fugen) * var(--luecke)) * var(--anteil) - 0.02px); }
+  .block > :global([hidden]) { display: none; }
+  @media (max-width: 44rem) { .block { --hoehe: 6.6rem; } }
+</style>
+<script>
+  import { ordneBlock } from '../lib/block.mjs';
+
+  const breiten = new WeakMap<Element, number>();
+  // Meldet sich auch, wenn ein Fenster mit Bildern aufgeht.
+  const waechter = new ResizeObserver((eintraege) => {
+    for (const { target } of eintraege) {
+      if (breiten.get(target) === target.clientWidth) continue;
+      breiten.set(target, target.clientWidth);
+      ordneBlock(target);
+    }
+  });
+  for (const block of document.querySelectorAll('[data-block]')) {
+    ordneBlock(block);
+    waechter.observe(block);
+  }
+</script>

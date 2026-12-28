@@ -2,12 +2,15 @@
 import { Image, getImage } from 'astro:assets';
 import type { Bild } from '../lib/daten';
 
-interface Props { bild: Bild; sizes?: string; gruppe: string }
-const { bild, sizes = '(max-width: 40rem) 90vw, 33vw', gruppe } = Astro.props;
+/** `hoehe`: Reihenhöhe in rem, wenn das Foto in einem Block steht. */
+interface Props { bild: Bild; hoehe?: number; sizes?: string; gruppe: string }
+const { bild, hoehe, gruppe } = Astro.props;
+const form = bild.src.width / bild.src.height;
+const { sizes = hoehe ? `(max-width: 44rem) 50vw, ${Math.round(form * hoehe * 1.2)}rem` : '(max-width: 40rem) 90vw, 33vw' } = Astro.props;
 const gross = await getImage({ src: bild.src, width: Math.min(2000, bild.src.width), format: 'webp' });
 const widths = [400, 800, 1200].filter((w) => w < bild.src.width);
 ---
-<button class="foto" type="button" data-foto={gruppe} data-gross={gross.src} data-text={bild.unterschrift} data-fototon={bild.ton} data-alt={bild.alt} aria-label={`Bild vergrößern${bild.ton ? ' und anhören' : ''}: ${bild.alt}`}>
+<button class="foto" type="button" style={`--form:${form.toFixed(3)}`} data-foto={gruppe} data-gross={gross.src} data-text={bild.unterschrift} data-fototon={bild.ton} data-alt={bild.alt} aria-label={`Bild vergrößern${bild.ton ? ' und anhören' : ''}: ${bild.alt}`}>
   <Image src={bild.src} alt="" widths={widths.length ? widths : [bild.src.width]} sizes={sizes} />
   {bild.ton && <span class="hoeren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9zm11.5-1.2v8.4a5 5 0 0 0 0-8.4zm0-4.3v2.1a7 7 0 0 1 0 12.8v2.1a9 9 0 0 0 0-17z" /></svg></span>}
 </button>

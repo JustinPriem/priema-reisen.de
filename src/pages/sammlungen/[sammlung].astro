@@ -1,6 +1,7 @@
 ---
 import { intern } from '../../lib/intern';
 import Seite from '../../layouts/Seite.astro';
+import Block from '../../components/Block.astro';
 import Foto from '../../components/Foto.astro';
 import MotivReihe from '../../components/MotivReihe.astro';
 import { motiveDerSammlung } from '../../lib/motive.mjs';
@@ -25,7 +26,7 @@ const jeReise = reisen
       <section>
         <h2><a href={intern(`/reisen/${g.reise.id}/`)}>{g.reise.data.titel}</a></h2>
         <p class="leise">{g.reise.data.zeitraum}</p>
-        <div class="bilder">{g.bilder.map((b) => <Foto bild={b} gruppe={s.id} />)}</div>
+        <div class="bilder"><Block hoehe={11}>{g.bilder.map((b) => <Foto bild={b} gruppe={s.id} hoehe={11} />)}</Block></div>
       </section>
     ))}
     <nav aria-label="Weitere Sammlungen">
@@ -38,8 +39,7 @@ const jeReise = reisen
   h2 { font-size: 1.5rem; }
   h2 a { text-decoration: none; }
   section, .leer { margin-top: 3rem; }
-  .bilder { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 45%), 1fr)); gap: 0.4rem; margin-top: 1rem; }
-  .bilder > :global(*) { aspect-ratio: 3 / 2; }
+  .bilder { margin-top: 1rem; }
   nav { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin-top: 4rem; font-weight: 600; }
   nav a { padding: 0.5rem 0; }
 </style>

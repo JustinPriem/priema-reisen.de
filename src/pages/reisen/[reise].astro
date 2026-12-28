@@ -2,6 +2,7 @@
 import { intern } from '../../lib/intern';
 import { render } from 'astro:content';
 import Seite from '../../layouts/Seite.astro';
+import Block from '../../components/Block.astro';
 import Foto from '../../components/Foto.astro';
 import MotivReihe from '../../components/MotivReihe.astro';
 import { ortsmotive, reisemotive } from '../../lib/motive.mjs';
@@ -59,7 +60,7 @@ const kontinent = kontinentNach.get(d.kontinent)!;
               <a href={intern(`/${d.kontinent}/#ort-${s.ort}`)}>Auf der Karte zeigen</a>
             </div>
             {fotos.length ? (
-              <div class="bilder">{fotos.map((b) => <Foto bild={b} gruppe={reise.id} sizes="(max-width: 50rem) 45vw, 30vw" />)}</div>
+              <Block hoehe={9}>{fotos.map((b) => <Foto bild={b} gruppe={reise.id} hoehe={9} />)}</Block>
             ) : <MotivReihe motive={ortsmotive(ort, reise)} />}
           </li>
         );
@@ -68,7 +69,7 @@ const kontinent = kontinentNach.get(d.kontinent)!;
     {unterwegs.length > 0 && (
       <>
         <h3 class="mehr">Unterwegs</h3>
-        <div class="bilder">{unterwegs.map((b) => <Foto bild={b} gruppe={reise.id} />)}</div>
+        <Block hoehe={9}>{unterwegs.map((b) => <Foto bild={b} gruppe={reise.id} hoehe={9} />)}</Block>
       </>
     )}
   </section>
@@ -101,9 +102,6 @@ const kontinent = kontinentNach.get(d.kontinent)!;
   li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(1rem, 4vw, 3.5rem); }
   .zur-route { margin-top: 1.25rem; }
   .text { margin: 0.8rem 0; }
-  .bilder { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 45%), 1fr)); gap: 0.4rem; }
-  .bilder > :global(*) { aspect-ratio: 3 / 2; }
-  .bilder > :global(:only-child) { max-width: 40rem; }
   .mehr { margin: 4rem 0 1rem; }
   .videos { padding-top: 0; }
   .raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr)); gap: 1rem 0.75rem; margin-top: 2rem; }
