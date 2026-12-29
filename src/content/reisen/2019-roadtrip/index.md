@@ -61,6 +61,7 @@ stationen:
   - ort: otjiwarongo
     text: Zwischenstopp in der Crocodile Farm.
   - ort: waterberg
+    schleife: Drohnenflug über den Waterberg
     camps:
       - name: Waterberg Camp
         naechte: 1
