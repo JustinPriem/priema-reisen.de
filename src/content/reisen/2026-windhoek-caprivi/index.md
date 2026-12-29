@@ -105,6 +105,7 @@ stationen:
       - name: Palm Afrique Lodge
         naechte: 2
   - ort: gobabis
+    tiere: [marabu, nilgans, waffenkiebitz]
     camps:
       - name: Xain Quaz Camp
         naechte: 1
