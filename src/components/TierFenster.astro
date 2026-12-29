@@ -4,7 +4,6 @@ import type { Tier } from '../lib/daten';
 import { trennbar } from '../lib/tiere.mjs';
 import { FARBEN } from '../lib/farben.mjs';
 import Foto from './Foto.astro';
-import Ton from './Ton.astro';
 
 interface Props { tier: Tier; ortsname: (id: string) => string }
 const { tier, ortsname } = Astro.props;
@@ -46,7 +45,6 @@ const nurReise = orte.length === 0 ? tier.reisen.find((r) => tier.ohneOrt.includ
         <a class="knopf" href={intern(`/afrika/#route-${nurReise.id}`)}>Reise auf der Karte zeigen</a>
       </>
     )}
-    {erstes?.ton && <Ton src={erstes.ton} titel="Die Geschichte zum Bild" />}
     {tier.gesehen && !erstes && <p class="leise">Ein eigenes Foto folgt.</p>}
     {weitere.length > 0 && (
       <div class="weitere">{weitere.map((b) => <Foto bild={b} gruppe={`tier-${tier.id}`} sizes="9rem" />)}</div>

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { ABZEICHEN, GRUPPEN, stand } from '../src/lib/tiere.mjs';
+import { ABZEICHEN, fundorte, GRUPPEN, stand } from '../src/lib/tiere.mjs';
 
 const tiere = JSON.parse(readFileSync('src/content/tiere.json', 'utf8'));
 const ids = new Set(tiere.map((t) => t.id));
@@ -23,4 +23,21 @@ test('ein Nashorn genügt für die Big Five', () => {
   const s = stand(ABZEICHEN[0], new Set(['loewe', 'leopard', 'elefant', 'kaffernbueffel', 'spitzmaulnashorn']));
   assert.deepEqual([s.anzahl, s.fertig, s.felder[4].id], [5, true, 'spitzmaulnashorn']);
   assert.equal(stand(ABZEICHEN[0], new Set(['loewe'])).fertig, false);
+});
+
+const reise = (id, tiere, orte) => ({ id, tiere, stationen: orte.map((o) => ({ tiere: [], ...o })) });
+test('Fundorte: Foto, Station, einzige Station oder nur die Reise', () => {
+  const reisen = [
+    reise('a', [], [{ ort: 'khwai' }, { ort: 'ihaha', tiere: ['loewe'] }]),
+    reise('b', ['loewe'], [{ ort: 'ckgr' }]),
+    reise('c', ['loewe'], [{ ort: 'khwai' }, { ort: 'ihaha' }]),
+  ];
+  const bilder = [{ reise: 'a', ort: 'khwai', tiere: ['loewe'] }, { reise: 'c', ort: 'unterwegs', tiere: ['loewe'] }];
+  const f = fundorte({ id: 'loewe' }, reisen, bilder);
+  assert.deepEqual(f.orte.map((o) => `${o.reise}/${o.ort}`).sort(), ['a/ihaha', 'a/khwai', 'b/ckgr']);
+  assert.deepEqual(f.ohneOrt, ['c']);
+});
+test('Nashörner haben nie einen Fundort', () => {
+  const f = fundorte({ id: 'nashorn', geheim: true }, [reise('b', ['nashorn'], [{ ort: 'ckgr' }])], []);
+  assert.deepEqual(f, { orte: [], ohneOrt: [] });
 });

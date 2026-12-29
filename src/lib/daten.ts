@@ -5,7 +5,6 @@ import { bildAusPfad, bildfolge, istTitelbild, UNTERWEGS } from './bilder.mjs';
 import { LAENDER } from './kontinente.mjs';
 import { schleifenVon, type Schleife } from './schleifen';
 import { fundorte } from './tiere.mjs';
-import { GANZE_REISE, ohneEndung, tonAusPfad } from './ton.mjs';
 
 export interface Bild {
   src: ImageMetadata;
@@ -16,7 +15,6 @@ export interface Bild {
   titelbild: boolean;
   pfad: string;
   tiere: string[];
-  ton?: string;
   unterschrift: string;
 }
 
@@ -30,17 +28,11 @@ export interface Aufenthalt {
   schleifen: Schleife[];
   bilder: Bild[];
   tiere: Tier[];
-  ton?: string;
 }
 
 const dateien = import.meta.glob<{ default: ImageMetadata }>(
   '/src/content/reisen/*/bilder/**/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP}',
   { eager: true },
-);
-
-const tondateien = import.meta.glob<string>(
-  '/src/content/reisen/*/{ton,bilder/*}/*.{mp3,m4a,ogg,opus,oga,aac,wav,amr,MP3,M4A,OGG,OPUS,AAC,WAV}',
-  { eager: true, query: '?url', import: 'default' },
 );
 
 /** Bilder einer Reise in der Timeline: die unter `vorschau` genannten, sonst die ersten drei. */
@@ -95,24 +87,6 @@ export async function ladeDaten() {
     }
   }
 
-  const tonZuFoto = new Map<string, string>();
-  const tonZuOrt = new Map<string, string>();
-  for (const [pfad, url] of Object.entries(tondateien)) {
-    const t = tonAusPfad(pfad);
-    if (t.foto) {
-      if (!Object.keys(dateien).some((d) => ohneEndung(d) === t.foto)) {
-        throw new Error(`Sprachnachricht "${pfad}": Daneben fehlt ein Foto mit genau demselben Namen.`);
-      }
-      tonZuFoto.set(t.foto, url);
-    } else {
-      const reise = reisen.find((r) => r.id === t.reise);
-      if (!reise || (t.ort !== GANZE_REISE && !reise.data.stationen.some((s) => s.ort === t.ort))) {
-        throw new Error(`Sprachnachricht "${pfad}": "${t.ort}" ist keine Station der Reise. Für die ganze Reise bitte "${GANZE_REISE}" nennen.`);
-      }
-      tonZuOrt.set(`${t.reise}/${t.ort}`, url);
-    }
-  }
-
   const bilder: Bild[] = Object.entries(dateien)
     .sort(([a], [b]) => bildfolge(a, b))
     .map(([pfad, modul]) => {
@@ -139,7 +113,6 @@ export async function ladeDaten() {
         titelbild: istTitelbild(pfad),
         pfad,
         tiere: info.tiere,
-        ton: tonZuFoto.get(ohneEndung(pfad)),
         unterschrift: `${info.beschreibung ? `${info.beschreibung}. ` : ''}${ortName}, ${reise.data.zeitraum}`,
       };
     });
@@ -156,7 +129,6 @@ export async function ladeDaten() {
           schleifen: schleifenVon(reise.id, ortId, s.schleife),
           bilder: bilder.filter((b) => b.reise === reise.id && b.ort === ortId),
           tiere: tiere.filter((t) => t.fundorte.some((f) => f.reise === reise.id && f.ort === ortId)),
-          ton: tonZuOrt.get(`${reise.id}/${ortId}`),
         })),
     );
 
@@ -168,7 +140,5 @@ export async function ladeDaten() {
     return { id: t.id, ...t.data, fundorte: gefunden, ohneOrt, bilder: fotos, reisen: auf, gesehen: t.data.gesehen || auf.length > 0 };
   });
 
-  const reiseTon = (reiseId: string) => tonZuOrt.get(`${reiseId}/${GANZE_REISE}`);
-
-  return { reiseTon, orte, reisen, bilder, ortNach, aufenthalte, tiere };
+  return { orte, reisen, bilder, ortNach, aufenthalte, tiere };
 }

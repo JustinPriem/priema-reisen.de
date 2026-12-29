@@ -1,0 +1,46 @@
+---
+// Großer Knopf mit gefalteter Landkarte. Führt zur Route der Reise auf der Karte.
+interface Props { href: string; stationen: number }
+const { href, stationen } = Astro.props;
+---
+<a class="route" href={href}>
+  <span class="karte">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <g class="papier"><path d="M7 20l16-6v38L7 58z" /><path class="falte" d="M23 14l17 6v38l-17-6z" /><path d="M40 20l17-6v38l-17 6z" /></g>
+      <path class="weg" d="M13 48C18 36 23 47 29 41S33 32 46 34" />
+      <circle class="start" cx="13" cy="48" r="3.2" />
+      <g class="nadel"><path d="M46 34C39 25 36 21 36 16a10 10 0 0 1 20 0c0 5-3 9-10 18z" /><circle cx="46" cy="16" r="3.8" /></g>
+    </svg>
+  </span>
+  <span class="text"><strong>Route auf der Karte ansehen</strong><small>{stationen} Stationen</small></span>
+  <svg class="pfeil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5" /></svg>
+</a>
+<style>
+  .route {
+    --kante: color-mix(in srgb, var(--duene) 62%, #000);
+    display: inline-flex; align-items: center; gap: clamp(0.9rem, 2.5vw, 1.4rem); max-width: 100%; padding: 0.8rem clamp(1rem, 3vw, 1.75rem) 0.8rem 0.8rem;
+    border-radius: 0.6rem; background: var(--duene); color: #fff; text-decoration: none;
+    box-shadow: 0 0.35rem 0 var(--kante), 0 1.1rem 1.4rem -0.6rem rgb(var(--schatten) / 0.55); transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .route:hover { transform: translateY(-0.15rem); box-shadow: 0 0.5rem 0 var(--kante), 0 1.4rem 1.6rem -0.6rem rgb(var(--schatten) / 0.55); }
+  .route:active { transform: translateY(0.25rem); box-shadow: 0 0.1rem 0 var(--kante); }
+  .karte { flex: none; display: grid; place-items: center; width: clamp(4rem, 10vw, 5rem); aspect-ratio: 1; border-radius: 0.4rem; background: var(--sonne); }
+  .karte svg { width: 86%; overflow: visible; }
+  .papier path { fill: #fff; stroke: var(--nacht); stroke-width: 2; stroke-linejoin: round; }
+  .papier .falte { fill: var(--sand); }
+  .weg { fill: none; stroke: var(--duene); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 3 5; }
+  .start { fill: var(--duene); }
+  .nadel { transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.6, 1); }
+  .nadel path { fill: var(--duene); stroke: var(--nacht); stroke-width: 2; }
+  .nadel circle { fill: #fff; }
+  .route:is(:hover, :focus-visible) .nadel { transform: translateY(-4px); }
+  :global([data-bewegung='an']) .route:is(:hover, :focus-visible) .weg { animation: wandern 0.8s linear infinite; }
+  @keyframes wandern { to { stroke-dashoffset: -8; } }
+  .text { min-width: 0; }
+  strong, small { display: block; }
+  strong { font: 750 clamp(1.2rem, 4.6vw, 1.6rem)/1.15 var(--breit); text-wrap: balance; }
+  small { margin-top: 0.3rem; font-size: 1rem; line-height: 1.3; }
+  .pfeil { flex: none; width: 1.8rem; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s; }
+  .route:hover .pfeil { transform: translateX(0.25rem); }
+  @media (max-width: 40rem) { .route { display: flex; } .text { flex: 1; } }
+</style>

@@ -6,7 +6,6 @@ import type { Aufenthalt } from '../lib/daten';
 import { FARBEN } from '../lib/farben.mjs';
 import Stationsbilder from './Stationsbilder.astro';
 import Medaille from './Medaille.astro';
-import Ton from './Ton.astro';
 import { trennbar } from '../lib/tiere.mjs';
 import Motiv from './Motiv.astro';
 import MotivReihe from './MotivReihe.astro';
@@ -50,7 +49,6 @@ const abschnitt = (i: number) => `aufenthalt-${ort.id}-${i}`;
         </div>
         {s.text && <p class="text">{s.text}</p>}
         <Camps camps={s.camps} />
-        <Ton src={s.ton} titel={`Wir erzählen: ${ort.data.name}`} />
         {s.bilder.length > 0 ? (
           <Stationsbilder bilder={s.bilder} gruppe={`ort-${ort.id}-${s.reise.id}`} hoehe={8} schleifen={s.schleifen} />
         ) : (
