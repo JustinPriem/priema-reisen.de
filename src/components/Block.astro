@@ -1,10 +1,11 @@
 ---
 // Geschlossener Bilderblock: Jede Reihe füllt die ganze Breite, auch die letzte.
 // Jedes Kind braucht sein Seitenverhältnis als --form. Foto.astro bringt es mit.
-interface Props { als?: 'div' | 'ul'; hoehe: number }
-const { als: Element = 'div', hoehe } = Astro.props;
+/** `desktop`: eigene Reihenhöhe in rem ab 64rem Breite. */
+interface Props { als?: 'div' | 'ul'; hoehe: number; desktop?: number }
+const { als: Element = 'div', hoehe, desktop = hoehe } = Astro.props;
 ---
-<Element class="block" data-block style={`--wunsch:${hoehe}rem`}><slot /></Element>
+<Element class="block" data-block style={`--wunsch:${hoehe}rem;--desktop:${desktop}rem`}><slot /></Element>
 <style>
   .block { --hoehe: var(--wunsch); --luecke: 0.4rem; display: flex; flex-wrap: wrap; gap: var(--luecke); }
   /* Ohne Skript: Breite und Wachstum folgen dem Seitenverhältnis. */
@@ -13,6 +14,7 @@ const { als: Element = 'div', hoehe } = Astro.props;
   .block[data-geordnet] > :global(*) { flex: 0 0 calc((100% - var(--fugen) * var(--luecke)) * var(--anteil) - 0.02px); }
   .block > :global([hidden]) { display: none; }
   @media (max-width: 44rem) { .block { --hoehe: 6.6rem; } }
+  @media (min-width: 64rem) { .block { --hoehe: var(--desktop); } }
 </style>
 <script>
   import { ordneBlock } from '../lib/block.mjs';

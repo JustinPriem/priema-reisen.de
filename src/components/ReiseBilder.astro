@@ -8,8 +8,10 @@ import { ladeDaten } from '../lib/daten';
 import { bildzahl } from '../lib/bilder.mjs';
 import { FARBEN } from '../lib/farben.mjs';
 
-interface Props { ohne?: string; kontinent?: string }
-const { ohne, kontinent } = Astro.props;
+/** `dicht`: ab 64rem Breite kleinere Bücher, dafür mehr in einer Reihe. */
+interface Props { ohne?: string; kontinent?: string; dicht?: boolean }
+const { ohne, kontinent, dicht = false } = Astro.props;
+const deckelbreite = `(max-width: 52rem) 42vw, ${dicht ? '(min-width: 64rem) 14rem, ' : ''}24vw`;
 const { reisen, bilder, ortNach } = await ladeDaten();
 
 const buecher = reisen.filter((r) => r.id !== ohne && (!kontinent || r.data.kontinent === kontinent)).map((r) => {
@@ -26,7 +28,7 @@ const buecher = reisen.filter((r) => r.id !== ohne && (!kontinent || r.data.kont
   };
 });
 ---
-<ul class:list={{ klein: ohne }}>
+<ul class:list={{ klein: ohne, dicht }}>
   {buecher.map((r) => (
     <li>
       <a href={intern(`/bilder/${r.id}/`)} style={`--farbe:${FARBEN[r.farbe]};--dicke:${r.dicke}px`}>
@@ -42,7 +44,7 @@ const buecher = reisen.filter((r) => r.id !== ohne && (!kontinent || r.data.kont
             <div class="deckel">
               <div class="einband">
                 {r.titelbild
-                  ? <Image src={r.titelbild.src} alt="" widths={[400, 800]} sizes="(max-width: 52rem) 42vw, 24vw" />
+                  ? <Image src={r.titelbild.src} alt="" widths={[400, 800]} sizes={deckelbreite} />
                   : <Motiv name={r.motive[0]} />}
               </div>
               <span class="jahr">{r.jahr}</span>
@@ -102,5 +104,10 @@ const buecher = reisen.filter((r) => r.id !== ohne && (!kontinent || r.data.kont
     .platz, .schild { padding-inline: 6%; }
     h3, .klein h3 { font-size: 1rem; }
     .schild { font-size: 0.95rem; line-height: 1.45; }
+  }
+  @media (min-width: 64rem) {
+    .dicht { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); margin-top: 1.5rem; }
+    .dicht .schild { padding-block: 0.9rem 2rem; font-size: 0.9rem; line-height: 1.45; }
+    .dicht h3 { font-size: 1rem; }
   }
 </style>

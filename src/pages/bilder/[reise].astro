@@ -30,7 +30,7 @@ const motive = reisemotive(reise, ortNach, 7);
     <div class="buch" style={`--farbe:${FARBEN[reise.data.farbe]}`}>
       <div class="bildseite">
         {eigene[0]
-          ? <Image src={eigene[0].src} alt={eigene[0].alt} widths={[600, 1000, 1500]} sizes="(max-width: 52rem) 90vw, 46vw" loading="eager" fetchpriority="high" />
+          ? <Image src={eigene[0].src} alt={eigene[0].alt} widths={[600, 1000, 1500]} sizes="(max-width: 52rem) 90vw, (min-width: 64rem) 31rem, 46vw" loading="eager" fetchpriority="high" />
           : <Motiv name={motive[0]} />}
       </div>
       <div class="textseite">
@@ -40,12 +40,12 @@ const motive = reisemotive(reise, ortNach, 7);
         <p><a class="knopf" href={intern(`/reisen/${reise.id}/`)}>Zur Reise</a></p>
       </div>
     </div>
-    <div class="bilder">
+    <div class:list={['bilder', { gezeichnet: !route.length }]}>
       {route.length ? <Galerie bilder={route} gruppe={reise.id} /> : <MotivReihe motive={motive.slice(1)} />}
     </div>
     <section>
       {mehrere && <><h2>Weitere Fotobücher aus {kontinent.name}</h2>
-      <ReiseBilder ohne={reise.id} kontinent={kontinent.id} /></>}
+      <ReiseBilder ohne={reise.id} kontinent={kontinent.id} dicht /></>}
       <p class="alle"><a class="knopf" href={intern('/bilder/')}>Alle Bilder in einer Galerie</a></p>
     </section>
   </div>
@@ -69,5 +69,18 @@ const motive = reisemotive(reise, ortNach, 7);
     .buch::after { display: none; }
     .bildseite { min-height: 0; aspect-ratio: 3 / 2; }
     .textseite { padding: 1.5rem 1.25rem; }
+  }
+  @media (min-width: 64rem) {
+    .abschnitt { padding-top: 1.25rem; }
+    .buch { max-width: 62rem; margin-inline: auto; }
+    .bildseite { min-height: 18rem; }
+    .textseite { gap: 0.75rem; padding: 1.5rem 2rem 1.5rem 3.5rem; font-size: 1rem; }
+    h1 { font-size: clamp(1.4rem, 8.4cqi, 2.2rem); }
+    h2 { font-size: 2rem; }
+    .kurz { font-size: 1.05rem; }
+    .bilder { margin-top: 1.5rem; }
+    .gezeichnet { max-width: 62rem; margin-inline: auto; }
+    section { margin-top: 3.5rem; }
+    .alle { margin-top: 1rem; }
   }
 </style>

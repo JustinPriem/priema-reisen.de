@@ -26,7 +26,7 @@ const jeReise = reisen
       <section>
         <h2><a href={intern(`/reisen/${g.reise.id}/`)}>{g.reise.data.titel}</a></h2>
         <p class="leise">{g.reise.data.zeitraum}</p>
-        <div class="bilder"><Block hoehe={11}>{g.bilder.map((b) => <Foto bild={b} gruppe={s.id} hoehe={11} />)}</Block></div>
+        <div class="bilder"><Block hoehe={11} desktop={8.5}>{g.bilder.map((b) => <Foto bild={b} gruppe={s.id} hoehe={11} desktop={8.5} />)}</Block></div>
       </section>
     ))}
     <nav aria-label="Weitere Sammlungen">
@@ -42,4 +42,12 @@ const jeReise = reisen
   .bilder { margin-top: 1rem; }
   nav { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin-top: 4rem; font-weight: 600; }
   nav a { padding: 0.5rem 0; }
+  @media (min-width: 64rem) {
+    .abschnitt { padding-top: 1.25rem; }
+    h1 { font-size: 2.75rem; }
+    h2 { font-size: 1.3rem; }
+    .einleitung { margin-top: 0.5rem; }
+    section, .leer { margin-top: 2rem; }
+    .bilder { margin-top: 0.6rem; }
+  }
 </style>

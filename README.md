@@ -111,7 +111,7 @@ Timeline, Karte, „Bilder nach Themen“ und „Bilder nach Reisen“ aktualisi
 
 ## Fotobücher und Galerie
 
-Jede Reise ist auf der Startseite ein Fotobuch in ihrer `farbe`. Vorn ist das Titelbild (Nummer `00`), mit mehr Fotos wird das Buch dicker. Die Seite dahinter zeigt alle Fotos der Reise, `/bilder/` die Fotos aller Reisen. Filter und Sortierung entstehen aus Sammlung, Ortsordner und Reihenfolge der `stationen`.
+Jede Reise ist auf der Startseite ein Fotobuch in ihrer `farbe`. Vorn ist das Titelbild (Nummer `00`), mit mehr Fotos wird das Buch dicker. Die Seite dahinter zeigt alle Fotos der Reise, `/bilder/` die Fotos aller Reisen. Filter und Sortierung entstehen aus Sammlung, Ortsordner und Reihenfolge der `stationen`. Ab 1024 Pixeln Breite (`min-width: 64rem`) sind Schrift, Bilder und Bücher dort kleiner, die Reihenhöhe der Galerie steht als `DESKTOP` in `src/components/Galerie.astro`.
 
 ## Detailkarte
 

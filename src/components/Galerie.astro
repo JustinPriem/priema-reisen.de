@@ -19,6 +19,7 @@ const sortierungen = [
   ['ort', 'Ort von A bis Z'],
 ];
 const HOEHE = 12;
+const DESKTOP = 8.5;
 const eintraege = bilder.map((b, nr) => {
   const ort = ortNach.get(b.ort)?.data.name ?? 'Unterwegs';
   const platz = SAMMLUNGEN.findIndex((s) => s.id === b.sammlung);
@@ -45,11 +46,11 @@ const eintraege = bilder.map((b, nr) => {
     </label>
     <p class="stand" role="status"></p>
   </form>
-  <Block als="ul" hoehe={HOEHE}>
+  <Block als="ul" hoehe={HOEHE} desktop={DESKTOP}>
     {eintraege.map((e) => (
       <li style={`--form:${e.form.toFixed(3)}`}
         data-nr={e.nr} data-themenplatz={e.thema} data-thema={e.bild.sammlung ?? ''} data-reise={e.bild.reise} data-ort={e.ort}>
-        <Foto bild={e.bild} gruppe={gruppe} hoehe={HOEHE} />
+        <Foto bild={e.bild} gruppe={gruppe} hoehe={HOEHE} desktop={DESKTOP} />
         <span class="ort" aria-hidden="true">{e.ort}{alleReisen && ` ${jahr.get(e.bild.reise)}`}</span>
       </li>
     ))}
@@ -88,6 +89,12 @@ const eintraege = bilder.map((b, nr) => {
     .wahl { width: 100%; justify-content: space-between; }
     select { flex: 1; max-width: 15rem; }
     .stand, .breit .stand { margin: 0; text-align: left; }
+  }
+  @media (min-width: 64rem) {
+    .leiste { padding-block: 0.5rem; font-size: 0.95rem; }
+    fieldset span { min-height: 2.25rem; padding-inline: 0.75rem; }
+    select { min-height: 2.25rem; }
+    .ort { padding: 1.25rem 0.5rem 0.3rem; font-size: 0.75rem; }
   }
 </style>
 <script>

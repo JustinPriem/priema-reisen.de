@@ -7,7 +7,7 @@ const FORMEN = [1.5, 1.5, 0.667, 1.333, 1.5, 2.057, 1.5, 0.75];
 test('Bilderblock enthält jedes Bild einmal und füllt auch die letzte Reihe ähnlich hoch', () => {
   assert.deepEqual(teileReihen([], 1200, 190), []);
   assert.deepEqual(teileReihen([1.5], 1200, 190), [1]);
-  for (const [breite, hoehe] of [[330, 106], [700, 150], [1300, 190], [2200, 190]]) {
+  for (const [breite, hoehe] of [[330, 106], [700, 150], [1300, 190], [1760, 136], [2200, 190]]) {
     for (let n = 1; n < 80; n++) {
       const formen = Array.from({ length: n }, (_, i) => FORMEN[(i * 5) % FORMEN.length]);
       const reihen = teileReihen(formen, breite, hoehe, 6);

@@ -2,11 +2,12 @@
 import { Image, getImage } from 'astro:assets';
 import type { Bild } from '../lib/daten';
 
-/** `hoehe`: Reihenhöhe in rem, wenn das Foto in einem Block steht. */
-interface Props { bild: Bild; hoehe?: number; sizes?: string; gruppe: string }
-const { bild, hoehe, gruppe } = Astro.props;
+/** `hoehe` und `desktop`: Reihenhöhen in rem, wenn das Foto in einem Block steht (siehe Block.astro). */
+interface Props { bild: Bild; hoehe?: number; desktop?: number; sizes?: string; gruppe: string }
+const { bild, hoehe, desktop, gruppe } = Astro.props;
 const form = bild.src.width / bild.src.height;
-const { sizes = hoehe ? `(max-width: 44rem) 50vw, ${Math.round(form * hoehe * 1.2)}rem` : '(max-width: 40rem) 90vw, 33vw' } = Astro.props;
+const breite = (h: number) => `${Math.round(form * h * 1.2)}rem`;
+const { sizes = hoehe ? `(max-width: 44rem) 50vw, ${desktop ? `(min-width: 64rem) ${breite(desktop)}, ` : ''}${breite(hoehe)}` : '(max-width: 40rem) 90vw, 33vw' } = Astro.props;
 const gross = await getImage({ src: bild.src, width: Math.min(2000, bild.src.width), format: 'webp' });
 const widths = [400, 800, 1200].filter((w) => w < bild.src.width);
 ---
