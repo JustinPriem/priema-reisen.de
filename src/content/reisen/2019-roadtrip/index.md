@@ -7,6 +7,7 @@ kurz: Einmal durch Namibia, vom Fish River Canyon im Süden über die Namib und 
 # Reihenfolge = Route auf der Karte, belegt durch Aufnahmezeit und GPS der Fotos.
 stationen:
   - ort: windhoek
+    text: Abendessen in Joe’s Beerhouse.
     camps:
       - name: African Kwela Guesthouse
         naechte: 1
@@ -56,6 +57,7 @@ stationen:
       - name: Onguma Safari Camp
         naechte: 1
   - ort: otjiwarongo
+    text: Zwischenstopp in der Crocodile Farm.
   - ort: waterberg
     camps:
       - name: Waterberg Camp

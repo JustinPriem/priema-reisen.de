@@ -14,7 +14,7 @@
   { "id": "senyati", "motiv": "camp", "name": "Senyati Safari Camp", "land": "Botswana", "lat": -17.872, "lon": 25.236, "info": "Camp bei Kazungula, nahe dem Vierländereck." },
   { "id": "victoriafaelle", "motiv": "wasserfall", "name": "Victoriafälle", "land": "Simbabwe", "lat": -17.924, "lon": 25.857, "info": "Hier stürzt der Sambesi auf rund 1,7 Kilometern Breite in die Tiefe." },
   { "id": "kalahari", "motiv": "steppe", "name": "Central Kalahari Game Reserve", "land": "Botswana", "lat": -21.41, "lon": 23.79, "info": "Eines der größten Wildschutzgebiete Afrikas, mitten in Botswana." },
-  { "id": "keetmanshoop", "motiv": "duenen", "name": "Keetmanshoop und Köcherbaumwald", "land": "Namibia", "lat": -26.48, "lon": 18.24, "info": "Bei Keetmanshoop wachsen Hunderte Köcherbäume zwischen schwarzen Felsen. Gleich nebenan liegt Giant’s Playground." },
+  { "id": "keetmanshoop", "motiv": "duenen", "name": "Keetmanshoop, Köcherbaumwald und Giant’s Playground", "land": "Namibia", "lat": -26.48, "lon": 18.24, "info": "Bei Keetmanshoop wachsen Hunderte Köcherbäume zwischen schwarzen Felsen. Gleich nebenan liegt Giant’s Playground." },
   { "id": "fish-river-canyon", "motiv": "piste", "name": "Fish River Canyon", "land": "Namibia", "lat": -27.59, "lon": 17.61, "info": "Einer der größten Canyons der Erde, ganz im Süden Namibias." },
   { "id": "ai-ais", "motiv": "piste", "name": "Ai-Ais", "land": "Namibia", "lat": -27.92, "lon": 17.49, "info": "Heiße Quellen am südlichen Ende des Fish River Canyon." },
   { "id": "aus", "motiv": "steppe", "name": "Aus und die Wildpferde", "land": "Namibia", "lat": -26.6, "lon": 16.08, "info": "In der Wüste westlich von Aus leben wilde Pferde. Ihre Tränke liegt bei Garub." },
