@@ -49,7 +49,7 @@ Beispiel: `src/content/reisen/2025-caprivi-moremi-chobe/bilder/khwai/wildlife-L�
 - **Standortdaten:** Vor dem Hochladen entfernen, denn das Repository ist öffentlich.
 - **Formate:** JPG, PNG, WebP oder AVIF. iPhone-Fotos im Format HEIC vorher als JPG exportieren.
 
-Das große Bild einer Kontinentseite ist `src/bilder/<kontinent>.jpg`, zum Beispiel `src/bilder/europa.jpg`. Ohne diese Datei erscheint eine Zeichnung.
+Das große Bild einer Kontinentseite ist `src/bilder/<kontinent>.jpg`, zum Beispiel `src/bilder/europa.jpg`. Ohne diese Datei erscheint eine Zeichnung, bei Afrika unser 360-Grad-Foto als Planet im Korb (`src/components/Planet.astro`, Bilder in `src/bilder/afrika-planet/`).
 
 ### Symbolbilder
 

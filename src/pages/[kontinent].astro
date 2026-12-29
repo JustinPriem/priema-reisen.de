@@ -7,7 +7,7 @@ import Seite from '../layouts/Seite.astro';
 import '../styles/uebergang.css';
 import Timeline from '../components/Timeline.astro';
 import Zierband from '../components/Zierband.astro';
-import Panorama from '../components/Panorama.astro';
+import Planet from '../components/Planet.astro';
 import Motiv from '../components/Motiv.astro';
 import Karte from '../components/Karte.astro';
 import ReiseBilder from '../components/ReiseBilder.astro';
@@ -25,9 +25,9 @@ const folgt = (k.folgt ?? []).map((name) => (LAENDER[name as keyof typeof LAENDE
 const andere = KONTINENTE.filter((a) => a.id !== k.id);
 ---
 <Seite stil={k.id} hell={false} titel={k.name} beschreibung={`Unsere Reisen ${k.in}: ${k.text}`}>
-  <section class:list={['himmel', { niedrig: !afrika || start }]}>
+  <section class:list={['himmel', { niedrig: !afrika || start, 'mit-planet': afrika && !start }]}>
     {start ? <Image class="bild" src={start} alt="" widths={[800, 1400, 2200]} sizes="100vw" loading="eager" fetchpriority="high" />
-      : afrika ? <Panorama /> : <Motiv class="bild" name={k.motive[0]} />}
+      : !afrika && <Motiv class="bild" name={k.motive[0]} />}
     <div class="text">
       <h1 style={`--zeichen:${k.name.length}`}>{k.name}</h1>
       <p>{k.text}</p>
@@ -36,6 +36,7 @@ const andere = KONTINENTE.filter((a) => a.id !== k.id);
         <a class="knopf still" href={intern('/')}>Zurück zum Globus</a>
       </div>
     </div>
+    {afrika && !start && <Planet />}
   </section>
   <Zierband stil={k.id} />
   <section class="abschnitt" id="reisen">
@@ -92,6 +93,10 @@ const andere = KONTINENTE.filter((a) => a.id !== k.id);
   .niedrig .text { text-shadow: 0 1px 1.5rem rgb(var(--schatten) / 0.8); }
   .niedrig::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(var(--schatten) / 0.75), rgb(var(--schatten) / 0.35) 65%, rgb(var(--schatten) / 0.1)); }
   .text { width: 100%; }
+  .mit-planet { --korb: min(48vw, 78svh, 46rem); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2rem; padding-block: 6rem 5rem; background: linear-gradient(var(--himmel1), var(--himmel2) 38%, var(--himmel3) 68%, var(--abend)); }
+  @media (max-width: 60rem) {
+    .mit-planet { --korb: min(90vw, 36rem); grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 2.5rem; min-height: 0; padding-bottom: 6.5rem; }
+  }
   h1 { font-size: clamp(1.6rem, min(10vw, 17vh, 125vw / var(--zeichen)), 9rem); font-weight: 850; line-height: 1; letter-spacing: -0.02em; margin-left: -0.04em; }
   .text p { max-width: 34rem; margin: clamp(1rem, 2.5vh, 1.75rem) 0 clamp(1.25rem, 3vh, 2rem); font-size: clamp(1.15rem, 1.8vw, 1.4rem); line-height: 1.45; text-wrap: balance; }
   .knoepfe { display: flex; flex-wrap: wrap; gap: 0.6rem; }
