@@ -21,6 +21,7 @@ stationen:
       - name: Ai-Ais Resort
         naechte: 1
   - ort: luederitz
+    schleife: Rundgang durch die Geisterstadt Kolmannskuppe
     camps:
       - name: Obelix Guesthouse
         naechte: 1
