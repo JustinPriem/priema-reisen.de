@@ -52,7 +52,7 @@ const abschnitt = (i: number) => `aufenthalt-${ort.id}-${i}`;
         <Camps camps={s.camps} />
         <Ton src={s.ton} titel={`Wir erzählen: ${ort.data.name}`} />
         {s.bilder.length > 0 ? (
-          <Stationsbilder bilder={s.bilder} gruppe={`ort-${ort.id}-${s.reise.id}`} hoehe={8} schleife={s.schleife} />
+          <Stationsbilder bilder={s.bilder} gruppe={`ort-${ort.id}-${s.reise.id}`} hoehe={8} schleifen={s.schleifen} />
         ) : (
           <MotivReihe motive={ortsmotive(ort, s.reise, 4).slice(1)} />
         )}

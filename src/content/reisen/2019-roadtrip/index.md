@@ -56,6 +56,9 @@ stationen:
       - name: Vingerklip Lodge
         naechte: 1
   - ort: etosha
+    schleife:
+      - Löwen, Elefanten und Zebras in Etosha
+      - Leoparden, Geparden und Giraffen in Etosha
     camps:
       - name: Halali Camp
       - name: Onguma Safari Camp

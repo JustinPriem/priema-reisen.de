@@ -48,7 +48,7 @@ const kontinent = kontinentNach.get(d.kontinent)!;
     <ol>
       {d.stationen.map((s) => {
         const ort = ortNach.get(s.ort)!;
-        const { ton, schleife } = aufenthalte(s.ort).find((a) => a.reise.id === reise.id) ?? {};
+        const { ton, schleifen } = aufenthalte(s.ort).find((a) => a.reise.id === reise.id) ?? {};
         const fotos = eigene.filter((b) => b.ort === s.ort);
         return (
           <li>
@@ -61,7 +61,7 @@ const kontinent = kontinentNach.get(d.kontinent)!;
               <a href={intern(`/${d.kontinent}/#ort-${s.ort}`)}>Auf der Karte zeigen</a>
             </div>
             {fotos.length ? (
-              <Stationsbilder bilder={fotos} gruppe={reise.id} hoehe={9} schleife={schleife} />
+              <Stationsbilder bilder={fotos} gruppe={reise.id} hoehe={9} schleifen={schleifen} />
             ) : <MotivReihe motive={ortsmotive(ort, reise)} />}
           </li>
         );

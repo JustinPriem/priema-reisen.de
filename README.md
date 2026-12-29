@@ -125,7 +125,7 @@ Jeder Ort hat ein eigenes Pop-up. Es füllt sich aus diesen Angaben:
 - **Unterkünfte:** `camps` bei der Station, zum Beispiel `camps: [{ name: Mukolo Camp, naechte: 3 }]`. `naechte` darf fehlen. Preise und Telefonnummern gehören nicht hinein, das Repository ist öffentlich.
 - **Video:** `video` bei der Station, die Kennung muss auch oben unter `videos` stehen.
 - **Fotos:** aus dem Ordner `bilder/<ort>/`. Sie stehen als geschlossener Block, ab zwei Fotos ist das erste auch das Titelbild.
-- **Schleife:** ein kurzes, stummes Video in Dauerschleife, groß in der Mitte der Fotos. Die Dateien heißen `schleifen/<ort>.mp4` und `schleifen/<ort>.jpg` (Standbild) im Ordner der Reise, dazu bei der Station `schleife: Kurze Beschreibung`. Am besten 1280 × 720 Pixel, ohne Ton und unter 4 MB.
+- **Schleife:** ein kurzes, stummes Video in Dauerschleife, groß in der Mitte der Fotos. Die Dateien heißen `schleifen/<ort>.mp4` und `schleifen/<ort>.jpg` (Standbild) im Ordner der Reise, dazu bei der Station `schleife: Kurze Beschreibung`. Für mehrere Videos ist `schleife` eine Liste, das zweite heißt `<ort>-2`. Am besten 1280 × 720 Pixel, ohne Ton und unter 4 MB.
 
 ## Bewegung
 

@@ -8,25 +8,33 @@ import Foto from './Foto.astro';
 import Schleife from './Schleife.astro';
 import { teileUmMitte } from '../lib/block.mjs';
 
-interface Props { bilder: Bild[]; gruppe: string; hoehe: number; schleife?: Video }
-const { bilder, gruppe, hoehe, schleife } = Astro.props;
+interface Props { bilder: Bild[]; gruppe: string; hoehe: number; schleifen?: Video[] }
+const { bilder, gruppe, hoehe, schleifen = [] } = Astro.props;
 const form = (b: Bild) => b.src.width / b.src.height;
-const { davor, links, rechts, danach } = teileUmMitte(bilder);
-const daneben = links.length > 0;
 // Breite eines Stapels je Pixel Fotohöhe
-const stapel = (fotos: Bild[]) => 1 / fotos.reduce((s, b) => s + 1 / form(b), 0);
-const [l, r] = daneben ? [stapel(links), stapel(rechts)] : [0, 0];
-const v = schleife ? schleife.standbild.width / schleife.standbild.height : 1;
+const stapel = (fotos: Bild[]) => (fotos.length ? 1 / fotos.reduce((s, b) => s + 1 / form(b), 0) : 0);
+// Mehrere Schleifen teilen sich die Fotos: Jede steht in der Mitte ihres Abschnitts.
+const abschnitte = schleifen.map((schleife, i) => {
+  const grenze = (k: number) => Math.round((bilder.length * k) / schleifen.length);
+  const { davor, links, rechts, danach } = teileUmMitte(bilder.slice(grenze(i), grenze(i + 1)));
+  const v = schleife.standbild.width / schleife.standbild.height;
+  const masse = `--l:${stapel(links).toFixed(5)};--r:${stapel(rechts).toFixed(5)};--v:${v.toFixed(5)};--fl:${links.length - 1};--fr:${rechts.length - 1}`;
+  return { schleife, davor, links, rechts, danach, masse, daneben: links.length > 0 };
+});
 ---
-{schleife ? (
+{abschnitte.length > 0 ? (
   <div class="station">
-    {davor.length > 0 && <Block hoehe={hoehe}>{davor.map((b) => <Foto bild={b} gruppe={gruppe} hoehe={hoehe} />)}</Block>}
-    <div class:list={['mitte', { daneben }]} style={`--l:${l.toFixed(5)};--r:${r.toFixed(5)};--v:${v.toFixed(5)};--fl:${links.length - 1};--fr:${rechts.length - 1}`}>
-      {daneben && <div class="stapel links">{links.map((b) => <Foto bild={b} gruppe={gruppe} hoehe={hoehe} />)}</div>}
-      <div class="video"><Schleife schleife={schleife} /></div>
-      {daneben && <div class="stapel rechts">{rechts.map((b) => <Foto bild={b} gruppe={gruppe} hoehe={hoehe} />)}</div>}
-    </div>
-    {danach.length > 0 && <Block hoehe={hoehe}>{danach.map((b) => <Foto bild={b} gruppe={gruppe} hoehe={hoehe} />)}</Block>}
+    {abschnitte.map(({ schleife, davor, links, rechts, danach, masse, daneben }) => (
+      <>
+        {davor.length > 0 && <Block hoehe={hoehe}>{davor.map((b) => <Foto bild={b} gruppe={gruppe} hoehe={hoehe} />)}</Block>}
+        <div class:list={['mitte', { daneben }]} style={masse}>
+          {daneben && <div class="stapel links">{links.map((b) => <Foto bild={b} gruppe={gruppe} hoehe={hoehe} />)}</div>}
+          <div class="video"><Schleife schleife={schleife} /></div>
+          {daneben && <div class="stapel rechts">{rechts.map((b) => <Foto bild={b} gruppe={gruppe} hoehe={hoehe} />)}</div>}
+        </div>
+        {danach.length > 0 && <Block hoehe={hoehe}>{danach.map((b) => <Foto bild={b} gruppe={gruppe} hoehe={hoehe} />)}</Block>}
+      </>
+    ))}
   </div>
 ) : (
   <Block hoehe={hoehe}>{bilder.map((b) => <Foto bild={b} gruppe={gruppe} hoehe={hoehe} />)}</Block>
