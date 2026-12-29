@@ -87,7 +87,12 @@ for (const r of reiseListe) {
   });
 }
 const jahrVon = new Map(reisen.map((r) => [r.id, r.data.start.slice(0, 4)]));
-const gefunden = tiere.filter((t) => afrika && t.fundorte.length > 0);
+// Insekten haben auch Fundorte auf anderen Kontinenten, die fehlen auf dieser Karte.
+const gefunden = afrika
+  ? tiere
+      .map((t) => ({ ...t, fundorte: t.fundorte.filter((f) => jahrVon.has(f.reise)), ohneOrt: t.ohneOrt.filter((r) => jahrVon.has(r)) }))
+      .filter((t) => t.fundorte.length > 0)
+  : [];
 ---
 <div class="legende" role="group" aria-label="Urlaub auswählen">
   <button type="button" data-filter="" aria-pressed="true">Alle Urlaube</button>

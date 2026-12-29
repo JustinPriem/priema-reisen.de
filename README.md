@@ -59,11 +59,13 @@ Wo Fotos fehlen, erscheinen gezeichnete Symbolbilder. Sie verschwinden von selbs
 
 Alle Arten stehen in `src/content/tiere.json`, jede mit einer `id` wie `loewe`. Ein Tier gilt als gesehen, sobald eines davon zutrifft:
 
-- **Mit Foto:** `+id` an den Dateinamen hängen, zum Beispiel `wildlife-Löwin am Wasser +loewe.jpg`. Mehrere Tiere: `+steppenzebra +streifengnu`. Das erste Foto wird zum Hauptbild des Tieres.
+- **Mit Foto:** `+id` an den Dateinamen hängen, zum Beispiel `wildlife-Löwin am Wasser +loewe.jpg`. Mehrere Tiere: `+steppenzebra +streifengnu`. Das erste Foto wird zum Hauptbild des Tieres. Ein anderes wählt `"hauptbild"` in `tiere.json`, zum Beispiel `"2024-kalahari/kalahari/wildlife-224"`.
 - **Ohne Foto, Reise bekannt:** in der `index.md` der Reise eintragen, zum Beispiel `tiere: [loewe, elefant]`.
 - **Ohne Foto, Reise unbekannt:** beim Tier in `tiere.json` `"gesehen": true` ergänzen.
 
 Nashornfotos gehören in den Ordner `unterwegs`, damit kein Fundort erscheint. Sonst bricht der Bau mit einem Hinweis ab. Neue Arten brauchen eine Silhouette in `public/tiere/<id>.webp` und einen Eintrag in `src/data/silhouetten.json`. Die Abzeichen stehen in `src/lib/tiere.mjs`.
+
+Die Sammlung zeigt Tiere aus Namibia und Botswana. Bei Insekten und Spinnen zählen auch Fotos von anderen Reisen, oft steht eine ganze Gruppe wie `tagfalter` oder `heuschrecke` für viele Arten. Spinnen und Skorpione brauchen in `tiere.json` die Angabe `gift`, zum Beispiel `"Leicht giftig, für Menschen harmlos"`. Sie erscheint im Fenster des Tieres und unter jedem seiner Fotos.
 
 ### Fundorte auf der Karte
 

@@ -19,6 +19,9 @@ test('jedes Tier ist eindeutig, hat Gruppe, Silhouette und Bildnachweis', () => 
 test('Abzeichen nennen nur vorhandene Tiere', () => {
   for (const a of ABZEICHEN) for (const id of a.tiere.flat()) assert.ok(ids.has(id), `${a.name}: ${id}`);
 });
+test('bei Spinnen und Skorpionen steht, wie giftig sie sind', () => {
+  for (const t of tiere.filter((t) => /spinne|skorpion/.test(t.id))) assert.ok(t.gift, t.id);
+});
 test('ein Nashorn genügt für die Big Five', () => {
   const s = stand(ABZEICHEN[0], new Set(['loewe', 'leopard', 'elefant', 'kaffernbueffel', 'spitzmaulnashorn']));
   assert.deepEqual([s.anzahl, s.fertig, s.felder[4].id], [5, true, 'spitzmaulnashorn']);

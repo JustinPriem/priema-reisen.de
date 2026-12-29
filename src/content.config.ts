@@ -26,8 +26,12 @@ const tiere = defineCollection({
     name: z.string(),
     latein: z.string(),
     gruppe: z.enum(GRUPPEN.map((g) => g.id) as [string, ...string[]]),
-    laender: z.array(z.enum(['Namibia', 'Botswana'])).min(1),
+    laender: z.array(z.enum(['Namibia', 'Botswana', 'Europa'])).min(1),
     text: z.string(),
+    // Wie giftig? Steht auch unter jedem Foto des Tieres
+    gift: z.string().optional(),
+    // Foto für Medaille und Fenster, zum Beispiel „2024-kalahari/kalahari/wildlife-224“. Sonst das erste.
+    hauptbild: z.string().optional(),
     // Gesehen, aber ohne Foto und ohne bestimmte Reise
     gesehen: z.boolean().default(false),
     // Von Wilderei bedroht: Fundort nie zeigen

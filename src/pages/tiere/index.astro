@@ -19,11 +19,11 @@ const gruppen = GRUPPEN.map((g) => {
 // Gleiche Urheber und Lizenzen zusammenfassen
 const nachweise = Object.values(Object.groupBy(quellen.filter((q) => q.lizenzUrl), (q) => q.von + q.lizenz)) as typeof quellen[];
 ---
-<Seite stil="afrika" titel="Tiere" beschreibung={`${gesehen.size} von ${tiere.length} Tierarten in Namibia und Botswana haben wir schon gesehen.`}>
+<Seite stil="afrika" titel="Tiere" beschreibung={`${gesehen.size} von ${tiere.length} Arten haben wir schon gesehen: Safaritiere aus Namibia und Botswana, dazu Insekten und Spinnen.`}>
   <div class="tierwelt dunkel">
     <div class="abschnitt oben">
       <h1>Unsere Tiersammlung</h1>
-      <p class="einleitung">Namibia und Botswana stecken voller Leben. Hier sammeln wir {tiere.length} Arten: Was wir selbst gesehen haben, leuchtet. Der Rest wartet noch auf uns.</p>
+      <p class="einleitung">Namibia und Botswana stecken voller Leben. Hier sammeln wir {tiere.length} Arten: Was wir selbst gesehen haben, leuchtet. Der Rest wartet noch auf uns. Bei Insekten und Spinnen zählen auch unsere anderen Reisen.</p>
       <Fortschritt tiere={tiere} />
     </div>
 
@@ -71,7 +71,7 @@ const nachweise = Object.values(Object.groupBy(quellen.filter((q) => q.lizenzUrl
       ))}
       <details>
         <summary>Bildnachweis der Silhouetten</summary>
-        <p>Die Silhouetten stammen von <a href="https://www.phylopic.org" rel="noopener">PhyloPic</a>, wurden verkleinert und einheitlich eingefärbt. Manche zeigen eine nah verwandte Art. Die meisten sind gemeinfrei, diese stehen unter einer Creative-Commons-Lizenz:</p>
+        <p>Die Silhouetten stammen von <a href="https://www.phylopic.org" rel="noopener">PhyloPic</a>, einige Insekten sind eigene Zeichnungen. Die Bilder wurden verkleinert und einheitlich eingefärbt. Manche zeigen eine nah verwandte Art. Die meisten sind gemeinfrei, diese stehen unter einer Creative-Commons-Lizenz:</p>
         <ul>
           {nachweise.map((n) => (
             <li>{n.map((q, i) => <>{i > 0 && ', '}<a href={q.url} rel="noopener">{nach.get(q.id)!.name}</a></>)}: {n[0].von}, <a href={n[0].lizenzUrl} rel="noopener">{n[0].lizenz}</a></li>

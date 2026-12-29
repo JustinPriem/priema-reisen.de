@@ -129,5 +129,21 @@
   {"id":"nebeltrinker","von":"Patricia Holroyd","lizenz":"gemeinfrei","url":"https://www.phylopic.org/images/1db0fa73-aa78-4483-96fb-d1b0701f40cb"},
   {"id":"termite","von":"Santiago Soto","lizenz":"gemeinfrei","url":"https://www.phylopic.org/images/3fc08235-3ef9-434e-af1d-89ab04cdedf0"},
   {"id":"seidenspinne","von":"Gabriela Palomo-Munoz","lizenz":"CC BY 4.0","url":"https://www.phylopic.org/images/f152b5fb-1e9f-4d4b-864c-704a95827129","lizenzUrl":"https://creativecommons.org/licenses/by/4.0/"},
-  {"id":"skorpion","von":"Guillaume Dera","lizenz":"gemeinfrei","url":"https://www.phylopic.org/images/eb5e879d-4e92-47af-8818-ad5fef33d3c3"}
+  {"id":"skorpion","von":"Guillaume Dera","lizenz":"gemeinfrei","url":"https://www.phylopic.org/images/eb5e879d-4e92-47af-8818-ad5fef33d3c3"},
+  {"id":"mistkaefer","von":"Matthew Speight","lizenz":"gemeinfrei","url":"https://www.phylopic.org/images/7c5a60fd-13c3-4337-8d7d-6b2c3a69c6d7"},
+  {"id":"oogpister","von":"Patricia Holroyd","lizenz":"gemeinfrei","url":"https://www.phylopic.org/images/1db0fa73-aa78-4483-96fb-d1b0701f40cb"},
+  {"id":"radspinne","von":"Gabriela Palomo-Munoz","lizenz":"CC BY 4.0","url":"https://www.phylopic.org/images/f152b5fb-1e9f-4d4b-864c-704a95827129","lizenzUrl":"https://creativecommons.org/licenses/by/4.0/"},
+  {"id":"kreuzspinne","von":"Gabriela Palomo-Munoz","lizenz":"CC BY 4.0","url":"https://www.phylopic.org/images/f152b5fb-1e9f-4d4b-864c-704a95827129","lizenzUrl":"https://creativecommons.org/licenses/by/4.0/"},
+  {"id":"heuschrecke","von":"eigene Zeichnung","lizenz":"eigene Zeichnung"},
+  {"id":"laubheuschrecke","von":"eigene Zeichnung","lizenz":"eigene Zeichnung"},
+  {"id":"grille","von":"eigene Zeichnung","lizenz":"eigene Zeichnung"},
+  {"id":"stabheuschrecke","von":"eigene Zeichnung","lizenz":"eigene Zeichnung"},
+  {"id":"gottesanbeterin","von":"eigene Zeichnung","lizenz":"eigene Zeichnung"},
+  {"id":"tagfalter","von":"eigene Zeichnung","lizenz":"eigene Zeichnung"},
+  {"id":"nachtfalter","von":"eigene Zeichnung","lizenz":"eigene Zeichnung"},
+  {"id":"mopaneraupe","von":"eigene Zeichnung","lizenz":"eigene Zeichnung"},
+  {"id":"libelle","von":"eigene Zeichnung","lizenz":"eigene Zeichnung"},
+  {"id":"holzbiene","von":"eigene Zeichnung","lizenz":"eigene Zeichnung"},
+  {"id":"papierwespe","von":"eigene Zeichnung","lizenz":"eigene Zeichnung"},
+  {"id":"tausendfuesser","von":"eigene Zeichnung","lizenz":"eigene Zeichnung"}
 ]

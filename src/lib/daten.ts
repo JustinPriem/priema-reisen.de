@@ -105,6 +105,7 @@ export async function ladeDaten() {
         }
       }
       const ortName = ortNach.get(info.ort)?.data.name ?? 'Unterwegs';
+      const gift = info.tiere.map((t) => tierNach.get(t)!.data.gift).find(Boolean);
       return {
         src: modul.default,
         alt: info.beschreibung || `Foto: ${ortName}, ${reise.data.zeitraum}`,
@@ -114,7 +115,7 @@ export async function ladeDaten() {
         titelbild: istTitelbild(pfad),
         pfad,
         tiere: info.tiere,
-        unterschrift: `${info.beschreibung ? `${info.beschreibung}. ` : ''}${ortName}, ${reise.data.zeitraum}`,
+        unterschrift: `${info.beschreibung ? `${info.beschreibung}. ` : ''}${gift ? `${gift}. ` : ''}${ortName}, ${reise.data.zeitraum}`,
       };
     });
 
@@ -137,6 +138,12 @@ export async function ladeDaten() {
   const reisedaten = reisen.map((r) => ({ id: r.id, tiere: r.data.tiere, stationen: r.data.stationen }));
   const tiere = tierliste.map((t) => {
     const fotos = bilder.filter((b) => b.tiere.includes(t.id));
+    if (t.data.hauptbild) {
+      const [reise, ort, name] = t.data.hauptbild.split('/');
+      const i = fotos.findIndex((b) => b.reise === reise && b.ort === ort && b.pfad.includes(`/${name}-`));
+      if (i < 0) throw new Error(`Tier "${t.id}": Das Hauptbild "${t.data.hauptbild}" fehlt oder hat kein +${t.id} im Namen.`);
+      fotos.unshift(...fotos.splice(i, 1));
+    }
     const auf = reisen.filter((r) => r.data.tiere.includes(t.id) || r.data.stationen.some((s) => s.tiere.includes(t.id)) || fotos.some((b) => b.reise === r.id));
     const { orte: gefunden, ohneOrt } = fundorte({ id: t.id, geheim: t.data.geheim }, reisedaten, bilder, UNTERWEGS);
     return { id: t.id, ...t.data, fundorte: gefunden, ohneOrt, bilder: fotos, reisen: auf, gesehen: t.data.gesehen || auf.length > 0 };
