@@ -13,7 +13,7 @@ videos:
     titel: "Teil 3: Mukolo Campsite"
 vorschau:
   - kalahari/wildlife-00
-  - hoba/landschaft-118
+  - hoba/landschaft-264
   - ihaha/landschaft-171
 # Reihenfolge = Route auf der Karte, belegt durch Aufnahmezeit und GPS der Fotos.
 stationen:
