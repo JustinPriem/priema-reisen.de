@@ -28,6 +28,7 @@ stationen:
         naechte: 1
   - ort: aus
   - ort: namtib
+    schleife: Drohnenflug über Koiimasis
     camps:
       - name: Ranch Koiimasis
         naechte: 1
