@@ -16,6 +16,7 @@ stationen:
       - name: Maritz Country Lodge
         naechte: 1
   - ort: fish-river-canyon
+    schleife: Drohnenflug am Rand des Fish River Canyons
   - ort: ai-ais
     camps:
       - name: Ai-Ais Resort

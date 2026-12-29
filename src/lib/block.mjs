@@ -28,6 +28,24 @@ export function teileReihen(formen, breite, hoehe, luecke = 0) {
   return reihen;
 }
 
+/**
+ * Verteilt Bilder um ein Video in der Mitte: `links` und `rechts` stehen gestapelt daneben,
+ * `davor` und `danach` als eigene Blöcke darüber und darunter. Ein oder zwei Bilder allein
+ * würden keine Reihe füllen, deshalb haben `davor` und `danach` je keine oder mindestens drei.
+ */
+export function teileUmMitte(bilder) {
+  const n = bilder.length;
+  if (n < 4) return { davor: bilder, links: [], rechts: [], danach: [] };
+  const je = n <= 6 ? Math.ceil(n / 2) : 2;
+  const start = n <= 6 ? 0 : n < 10 ? n - 4 : Math.ceil(n / 2) - 2;
+  return {
+    davor: bilder.slice(0, start),
+    links: bilder.slice(start, start + je),
+    rechts: bilder.slice(start + je, start + 2 * je),
+    danach: bilder.slice(start + 2 * je),
+  };
+}
+
 /** Höchste Reihe in Pixeln, damit ein oder zwei Bilder allein nicht riesig werden. */
 export const hoechstens = (hoehe) => Math.max(hoehe * 1.7, 230);
 

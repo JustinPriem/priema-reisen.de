@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { teileReihen } from '../src/lib/block.mjs';
+import { teileReihen, teileUmMitte } from '../src/lib/block.mjs';
 
 const FORMEN = [1.5, 1.5, 0.667, 1.333, 1.5, 2.057, 1.5, 0.75];
 
@@ -20,5 +20,15 @@ test('Bilderblock enthält jedes Bild einmal und füllt auch die letzte Reihe ä
         assert.ok(h > hoehe * 0.55 && h < hoehe * 1.8, `${n} Bilder bei ${breite}: Reihe ${Math.round(h)} statt ${hoehe} hoch`);
       }
     }
+  }
+});
+
+test('Um ein Video herum bleibt kein Bild allein in einer Reihe', () => {
+  for (let n = 4; n < 60; n++) {
+    const bilder = Array.from({ length: n }, (_, i) => i);
+    const { davor, links, rechts, danach } = teileUmMitte(bilder);
+    assert.deepEqual([...davor, ...links, ...rechts, ...danach], bilder);
+    assert.ok(links.length >= 2 && rechts.length >= 2, `${n} Bilder`);
+    for (const teil of [davor, danach]) assert.ok(teil.length === 0 || teil.length >= 3, `${n} Bilder`);
   }
 });

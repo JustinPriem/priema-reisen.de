@@ -1,21 +1,18 @@
 ---
 // Fotos einer Station als Block. Gibt es eine Schleife, läuft sie groß in der Mitte:
-// links und rechts je zwei Fotos übereinander, zusammen so hoch wie das Video.
+// links und rechts je zwei bis drei Fotos übereinander, zusammen so hoch wie das Video.
 import type { Bild } from '../lib/daten';
 import type { Schleife as Video } from '../lib/schleifen';
 import Block from './Block.astro';
 import Foto from './Foto.astro';
 import Schleife from './Schleife.astro';
+import { teileUmMitte } from '../lib/block.mjs';
 
 interface Props { bilder: Bild[]; gruppe: string; hoehe: number; schleife?: Video }
 const { bilder, gruppe, hoehe, schleife } = Astro.props;
 const form = (b: Bild) => b.src.width / b.src.height;
-const mitte = Math.ceil(bilder.length / 2);
-const daneben = bilder.length >= 4;
-const links = daneben ? bilder.slice(mitte - 2, mitte) : [];
-const rechts = daneben ? bilder.slice(mitte, mitte + 2) : [];
-const davor = bilder.slice(0, daneben ? mitte - 2 : mitte);
-const danach = bilder.slice(daneben ? mitte + 2 : mitte);
+const { davor, links, rechts, danach } = teileUmMitte(bilder);
+const daneben = links.length > 0;
 // Breite eines Stapels je Pixel Fotohöhe
 const stapel = (fotos: Bild[]) => 1 / fotos.reduce((s, b) => s + 1 / form(b), 0);
 const [l, r] = daneben ? [stapel(links), stapel(rechts)] : [0, 0];
@@ -24,7 +21,7 @@ const v = schleife ? schleife.standbild.width / schleife.standbild.height : 1;
 {schleife ? (
   <div class="station">
     {davor.length > 0 && <Block hoehe={hoehe}>{davor.map((b) => <Foto bild={b} gruppe={gruppe} hoehe={hoehe} />)}</Block>}
-    <div class:list={['mitte', { daneben }]} style={`--l:${l.toFixed(5)};--r:${r.toFixed(5)};--v:${v.toFixed(5)}`}>
+    <div class:list={['mitte', { daneben }]} style={`--l:${l.toFixed(5)};--r:${r.toFixed(5)};--v:${v.toFixed(5)};--fl:${links.length - 1};--fr:${rechts.length - 1}`}>
       {daneben && <div class="stapel links">{links.map((b) => <Foto bild={b} gruppe={gruppe} hoehe={hoehe} />)}</div>}
       <div class="video"><Schleife schleife={schleife} /></div>
       {daneben && <div class="stapel rechts">{rechts.map((b) => <Foto bild={b} gruppe={gruppe} hoehe={hoehe} />)}</div>}
@@ -45,8 +42,8 @@ const v = schleife ? schleife.standbild.width / schleife.standbild.height : 1;
   @container (min-width: 36rem) {
     .daneben {
       /* Höhe, bei der beide Stapel und das Video zusammen genau die Breite füllen */
-      --h: calc((100cqw - 2 * var(--luecke) + (var(--l) + var(--r)) * var(--luecke)) / (var(--l) + var(--r) + var(--v)));
-      grid-template-columns: calc((var(--h) - var(--luecke)) * var(--l)) minmax(0, 1fr) calc((var(--h) - var(--luecke)) * var(--r));
+      --h: calc((100cqw - 2 * var(--luecke) + (var(--fl) * var(--l) + var(--fr) * var(--r)) * var(--luecke)) / (var(--l) + var(--r) + var(--v)));
+      grid-template-columns: calc((var(--h) - var(--fl) * var(--luecke)) * var(--l)) minmax(0, 1fr) calc((var(--h) - var(--fr) * var(--luecke)) * var(--r));
       height: var(--h);
     }
     .daneben .video { aspect-ratio: auto; min-height: 0; }
