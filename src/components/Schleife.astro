@@ -1,0 +1,64 @@
+---
+// Stummes Video in Dauerschleife. Lädt erst, wenn es ins Bild kommt, und lässt sich anhalten.
+import { getImage } from 'astro:assets';
+import type { Schleife } from '../lib/schleifen';
+
+interface Props { schleife: Schleife }
+const { schleife } = Astro.props;
+const standbild = await getImage({ src: schleife.standbild, format: 'webp' });
+---
+<div class="schleife">
+  <video src={schleife.video} poster={standbild.src} width={schleife.standbild.width} height={schleife.standbild.height} aria-label={schleife.text} muted loop playsinline preload="none" data-schleife></video>
+  <button type="button" aria-label="Video abspielen">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="start" d="M7 4.5v15l12.5-7.5z" /><path class="pause" d="M6 5h4v14H6zm8 0h4v14h-4z" /></svg>
+  </button>
+</div>
+<style>
+  .schleife { position: relative; overflow: hidden; background: var(--rinde); }
+  video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* Die ganze Fläche hält das Video an, das Zeichen sitzt in der Ecke. */
+  button { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: flex-end; width: 100%; padding: 0.5rem; border: 0; background: none; }
+  button:focus-visible { outline-offset: -4px; }
+  svg { width: 2.2rem; height: 2.2rem; padding: 0.45rem; border-radius: 50%; background: rgb(var(--schatten) / 0.6); fill: #fff; }
+  .pause, .schleife:global([data-laeuft]) .start { display: none; }
+  .schleife:global([data-laeuft]) .pause { display: inline; }
+</style>
+<script>
+  const angehalten = new WeakSet<HTMLVideoElement>();
+  const ruhig = () => document.documentElement.dataset.bewegung !== 'an';
+  const sichtbar = new WeakSet<Element>();
+  const videos = document.querySelectorAll<HTMLVideoElement>('[data-schleife]');
+  // Spart der Browser Strom oder Daten, bleibt das Standbild mit der Taste stehen.
+  const starte = (v: HTMLVideoElement) => void v.play().catch(() => {});
+  const pruefe = (v: HTMLVideoElement) => (sichtbar.has(v) && !angehalten.has(v) && !ruhig() ? starte(v) : v.pause());
+
+  const waechter = new IntersectionObserver((eintraege) => {
+    for (const { target, isIntersecting } of eintraege) {
+      if (isIntersecting) sichtbar.add(target);
+      else sichtbar.delete(target);
+      pruefe(target as HTMLVideoElement);
+    }
+  }, { threshold: 0.2 });
+
+  for (const v of videos) {
+    const huelle = v.parentElement!;
+    const taste = huelle.querySelector('button')!;
+    const zeige = () => {
+      huelle.toggleAttribute('data-laeuft', !v.paused);
+      taste.setAttribute('aria-label', v.paused ? 'Video abspielen' : 'Video anhalten');
+    };
+    v.addEventListener('play', zeige);
+    v.addEventListener('pause', zeige);
+    taste.addEventListener('click', () => {
+      if (v.paused) {
+        angehalten.delete(v);
+        starte(v);
+      } else {
+        angehalten.add(v);
+        v.pause();
+      }
+    });
+    waechter.observe(v);
+  }
+  document.addEventListener('bewegung', () => videos.forEach(pruefe));
+</script>

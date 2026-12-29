@@ -4,8 +4,7 @@ import { intern } from '../lib/intern';
 import type { CollectionEntry } from 'astro:content';
 import type { Aufenthalt } from '../lib/daten';
 import { FARBEN } from '../lib/farben.mjs';
-import Block from './Block.astro';
-import Foto from './Foto.astro';
+import Stationsbilder from './Stationsbilder.astro';
 import Medaille from './Medaille.astro';
 import Ton from './Ton.astro';
 import { trennbar } from '../lib/tiere.mjs';
@@ -53,9 +52,7 @@ const abschnitt = (i: number) => `aufenthalt-${ort.id}-${i}`;
         <Camps camps={s.camps} />
         <Ton src={s.ton} titel={`Wir erzählen: ${ort.data.name}`} />
         {s.bilder.length > 0 ? (
-          <Block hoehe={8}>
-            {s.bilder.map((b) => <Foto bild={b} gruppe={`ort-${ort.id}-${s.reise.id}`} hoehe={8} />)}
-          </Block>
+          <Stationsbilder bilder={s.bilder} gruppe={`ort-${ort.id}-${s.reise.id}`} hoehe={8} schleife={s.schleife} />
         ) : (
           <MotivReihe motive={ortsmotive(ort, s.reise, 4).slice(1)} />
         )}

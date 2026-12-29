@@ -3,6 +3,7 @@ import { intern } from '../../lib/intern';
 import { render } from 'astro:content';
 import Seite from '../../layouts/Seite.astro';
 import Block from '../../components/Block.astro';
+import Stationsbilder from '../../components/Stationsbilder.astro';
 import Foto from '../../components/Foto.astro';
 import MotivReihe from '../../components/MotivReihe.astro';
 import { ortsmotive, reisemotive } from '../../lib/motive.mjs';
@@ -47,7 +48,7 @@ const kontinent = kontinentNach.get(d.kontinent)!;
     <ol>
       {d.stationen.map((s) => {
         const ort = ortNach.get(s.ort)!;
-        const ton = aufenthalte(s.ort).find((a) => a.reise.id === reise.id)?.ton;
+        const { ton, schleife } = aufenthalte(s.ort).find((a) => a.reise.id === reise.id) ?? {};
         const fotos = eigene.filter((b) => b.ort === s.ort);
         return (
           <li>
@@ -60,7 +61,7 @@ const kontinent = kontinentNach.get(d.kontinent)!;
               <a href={intern(`/${d.kontinent}/#ort-${s.ort}`)}>Auf der Karte zeigen</a>
             </div>
             {fotos.length ? (
-              <Block hoehe={9}>{fotos.map((b) => <Foto bild={b} gruppe={reise.id} hoehe={9} />)}</Block>
+              <Stationsbilder bilder={fotos} gruppe={reise.id} hoehe={9} schleife={schleife} />
             ) : <MotivReihe motive={ortsmotive(ort, reise)} />}
           </li>
         );

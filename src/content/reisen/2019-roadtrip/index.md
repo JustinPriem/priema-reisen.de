@@ -48,6 +48,7 @@ stationen:
       - name: Spitzkoppe Tented Camp
         naechte: 1
   - ort: vingerklip
+    schleife: Drohnenflug an der Vingerklip
     camps:
       - name: Vingerklip Lodge
         naechte: 1

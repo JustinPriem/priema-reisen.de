@@ -3,6 +3,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import type { ImageMetadata } from 'astro';
 import { bildAusPfad, bildfolge, istTitelbild, UNTERWEGS } from './bilder.mjs';
 import { LAENDER } from './kontinente.mjs';
+import { schleifeVon, type Schleife } from './schleifen';
 import { fundorte } from './tiere.mjs';
 import { GANZE_REISE, ohneEndung, tonAusPfad } from './ton.mjs';
 
@@ -25,6 +26,7 @@ export interface Aufenthalt {
   text?: string;
   camps: { name: string; naechte?: number }[];
   video?: { id: string; titel: string };
+  schleife?: Schleife;
   bilder: Bild[];
   tiere: Tier[];
   ton?: string;
@@ -138,6 +140,7 @@ export async function ladeDaten() {
           text: s.text,
           camps: s.camps,
           video: reise.data.videos.find((v) => v.id === s.video),
+          schleife: schleifeVon(reise.id, ortId, s.schleife),
           bilder: bilder.filter((b) => b.reise === reise.id && b.ort === ortId),
           tiere: tiere.filter((t) => t.fundorte.some((f) => f.reise === reise.id && f.ort === ortId)),
           ton: tonZuOrt.get(`${reise.id}/${ortId}`),
