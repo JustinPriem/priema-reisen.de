@@ -11,7 +11,11 @@ videos:
     titel: "Teil 2: Nunda River Lodge und Buffalo Park"
   - id: Jp99LRb3HjU
     titel: "Teil 3: Mukolo Campsite"
-# Reihenfolge = Route auf der Karte, nach dem Reiseplan. Fotos liegen noch nicht vor.
+vorschau:
+  - kalahari/wildlife-00
+  - hoba/landschaft-118
+  - ihaha/landschaft-171
+# Reihenfolge = Route auf der Karte, belegt durch Aufnahmezeit und GPS der Fotos.
 stationen:
   - ort: windhoek
     camps:
@@ -42,6 +46,8 @@ stationen:
   - ort: buffalo-park
     text: Mit dem eigenen Auto durch den Park. Der starke Regen machte daraus ein Abenteuer.
     video: PMbZtSrg_pE
+  - ort: mahango
+    text: Safari am Morgen vor der Weiterfahrt nach Mukolo.
   - ort: bwabwata
     text: Unterwegs im Nationalpark, grün von der Regenzeit.
     video: PMbZtSrg_pE
