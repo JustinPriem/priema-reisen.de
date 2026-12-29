@@ -1,6 +1,6 @@
 ---
-/** Unterkünfte eines Aufenthalts, mit Nächten, soweit bekannt. */
-interface Props { camps: { name: string; naechte?: number }[] }
+/** Unterkünfte eines Aufenthalts, mit Nächten und Abendessen, soweit bekannt. */
+interface Props { camps: { name: string; naechte?: number; abendessen?: string }[] }
 const { camps } = Astro.props;
 const naechte = (n: number) => (n === 1 ? '1 Nacht' : `${n} Nächte`);
 ---
@@ -10,7 +10,7 @@ const naechte = (n: number) => (n === 1 ? '1 Nacht' : `${n} Nächte`);
     <div>
       <p class="kopfzeile">Hier übernachtet</p>
       <ul>
-        {camps.map((c) => <li>{c.name}{c.naechte && <span>, {naechte(c.naechte)}</span>}</li>)}
+        {camps.map((c) => <li>{c.name}{c.naechte && <span>, {naechte(c.naechte)}</span>}{c.abendessen && <span class="essen">Abendessen bei {c.abendessen}</span>}</li>)}
       </ul>
     </div>
   </div>
@@ -21,4 +21,5 @@ const naechte = (n: number) => (n === 1 ? '1 Nacht' : `${n} Nächte`);
   .kopfzeile { font-weight: 700; }
   ul { display: block; margin: 0; padding: 0; list-style: none; }
   li { display: block; line-height: 1.5; }
+  .essen { display: block; }
 </style>

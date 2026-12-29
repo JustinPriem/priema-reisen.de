@@ -23,7 +23,7 @@ export type Tier = Awaited<ReturnType<typeof ladeDaten>>['tiere'][number];
 export interface Aufenthalt {
   reise: CollectionEntry<'reisen'>;
   text?: string;
-  camps: { name: string; naechte?: number }[];
+  camps: { name: string; naechte?: number; abendessen?: string }[];
   wissen: { titel: string; text: string }[];
   video?: { id: string; titel: string };
   schleifen: Schleife[];

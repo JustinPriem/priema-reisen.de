@@ -89,6 +89,7 @@ stationen:
     camps:
       - name: Signature Guesthouse
         naechte: 1
+        abendessen: Marc’s Eatery
   - ort: kalahari
     camps:
       - name: Sunday Pan
