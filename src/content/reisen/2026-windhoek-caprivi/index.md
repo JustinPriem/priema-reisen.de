@@ -38,6 +38,7 @@ stationen:
     text: Am Morgen zum Meteoriten.
     video: Cq7frgvDfFY
   - ort: popa-falls
+    tiere: [schlangenhalsvogel, nilkrokodil]
     camps:
       - name: Nunda River Lodge
         naechte: 2
