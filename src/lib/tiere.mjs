@@ -12,8 +12,10 @@ export const GRUPPEN = [
 /** Sammel-Abzeichen. Stehen mehrere Tiere in einer Klammer, genügt eines davon. */
 export const ABZEICHEN = [
   { name: 'Big Five', text: 'Die fünf Großen der Safari', tiere: ['loewe', 'leopard', 'elefant', 'kaffernbueffel', ['breitmaulnashorn', 'spitzmaulnashorn']] },
+  { name: 'Little Five', text: 'Die kleinen Namensvettern der Big Five', tiere: ['ameisenloewe', 'pantherschildkroete', 'elefantenspitzmaus', 'bueffelweber', 'nashornkaefer'] },
   { name: 'Alle Katzen', text: 'Vom Löwen bis zur Schwarzfußkatze', tiere: ['loewe', 'leopard', 'gepard', 'karakal', 'serval', 'falbkatze', 'schwarzfusskatze'] },
   { name: 'Adlerauge', text: 'Fünf Greifvögel am Himmel', tiere: ['schreiseeadler', 'gaukler', 'kampfadler', 'raubadler', 'sekretaer'] },
+  { name: 'Nachteulen', text: 'Sieben Eulen aus Namibia und Botswana', tiere: ['blassuhu', 'fleckenuhu', 'suedbuescheleule', 'zwergohreule', 'perlkauz', 'schleiereule', 'fischeule'] },
   { name: 'Am großen Fluss', text: 'Unterwegs an Okavango und Chobe', tiere: ['flusspferd', 'nilkrokodil', 'letschwe', 'nilwaran', 'graufischer', 'klaffschnabel'] },
   { name: 'Prächtige Hörner', text: 'Die großen Antilopen', tiere: ['oryx', 'kudu', 'elenantilope', 'rappenantilope', 'pferdeantilope', 'streifengnu'] },
   { name: 'Nachtschicht', text: 'Nur mit Glück und Taschenlampe', tiere: ['erdferkel', 'stachelschwein', 'springhase', 'galago', 'schabrackenhyaene', 'schuppentier'] },
@@ -31,7 +33,7 @@ export function stand(abzeichen, gesehen) {
   return { felder, anzahl, fertig: anzahl === felder.length };
 }
 
-const WORTTEILE = /(?<=\p{L}{3})(?<!Schab)(?=(?:nashorn|hyäne|schakal|männchen|adler|antilope|manguste|schwein|katze|büffel|krokodil|schildkröte|chamäleon|schnabel|storch|vogel|fischer|racke|geier|trappe|kranich|pavian|meerkatze|hörnchen|schlange|viper|otter|frosch|käfer|heuschrecke|anbeterin|falter|raupe|wespe|füßer|spinne|skorpion|reiher|pelikan|flamingo|zebra|böckchen|ducker|bock|gnu|hase|schliefer|fresser|weber|toko|perlhuhn|eule|kauz|uhu|gans|waran|python|mamba|kobra|gecko|agame)(?:s|n|en)?(?![\p{L}]*\u00AD))/gu;
+const WORTTEILE = /(?<=\p{L}{3})(?<!Schab)(?=(?:nashorn|hyäne|schakal|männchen|adler|antilope|manguste|schwein|katze|büffel|krokodil|schildkröte|chamäleon|schnabel|storch|vogel|fischer|racke|geier|trappe|kranich|pavian|meerkatze|hörnchen|schlange|viper|otter|spitzmaus|frosch|käfer|heuschrecke|anbeterin|falter|raupe|wespe|füßer|spinne|skorpion|reiher|pelikan|flamingo|zebra|böckchen|ducker|bock|gnu|hase|schliefer|fresser|weber|toko|perlhuhn|eule|kauz|uhu|gans|waran|python|mamba|kobra|gecko|agame)(?:s|n|en)?(?![\p{L}]*\u00AD))/gu;
 
 /** Setzt weiche Trennstellen, damit lange Tiernamen am Handy sinnvoll umbrechen. */
 export const trennbar = (name) => name.replace(WORTTEILE, '\u00AD').replace('Afrikanische', 'Afrika\u00ADnische');

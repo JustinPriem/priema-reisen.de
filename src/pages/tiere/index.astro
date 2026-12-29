@@ -71,7 +71,7 @@ const nachweise = Object.values(Object.groupBy(quellen.filter((q) => q.lizenzUrl
       ))}
       <details>
         <summary>Bildnachweis der Silhouetten</summary>
-        <p>Die Silhouetten stammen von <a href="https://www.phylopic.org" rel="noopener">PhyloPic</a>, einige Insekten sind eigene Zeichnungen. Die Bilder wurden verkleinert und einheitlich eingefärbt. Manche zeigen eine nah verwandte Art. Die meisten sind gemeinfrei, diese stehen unter einer Creative-Commons-Lizenz:</p>
+        <p>Die Silhouetten stammen von <a href="https://www.phylopic.org" rel="noopener">PhyloPic</a>, einige sind eigene Zeichnungen. Die Bilder wurden verkleinert und einheitlich eingefärbt. Manche zeigen eine nah verwandte Art. Die meisten sind gemeinfrei, diese stehen unter einer Creative-Commons-Lizenz:</p>
         <ul>
           {nachweise.map((n) => (
             <li>{n.map((q, i) => <>{i > 0 && ', '}<a href={q.url} rel="noopener">{nach.get(q.id)!.name}</a></>)}: {n[0].von}, <a href={n[0].lizenzUrl} rel="noopener">{n[0].lizenz}</a></li>

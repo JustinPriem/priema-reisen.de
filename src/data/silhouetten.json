@@ -145,5 +145,13 @@
   {"id":"libelle","von":"eigene Zeichnung","lizenz":"eigene Zeichnung"},
   {"id":"holzbiene","von":"eigene Zeichnung","lizenz":"eigene Zeichnung"},
   {"id":"papierwespe","von":"eigene Zeichnung","lizenz":"eigene Zeichnung"},
-  {"id":"tausendfuesser","von":"eigene Zeichnung","lizenz":"eigene Zeichnung"}
+  {"id":"tausendfuesser","von":"eigene Zeichnung","lizenz":"eigene Zeichnung"},
+  {"id":"bueffelweber","von":"lucy_the_bob_man","lizenz":"gemeinfrei","url":"https://www.phylopic.org/images/4d9f9c9a-013e-414e-a499-ca14a7dbc6c0"},
+  {"id":"elefantenspitzmaus","von":"eigene Zeichnung","lizenz":"eigene Zeichnung"},
+  {"id":"nashornkaefer","von":"eigene Zeichnung","lizenz":"eigene Zeichnung"},
+  {"id":"ameisenloewe","von":"eigene Zeichnung","lizenz":"eigene Zeichnung"},
+  {"id":"fleckenuhu","von":"the von Wright brothers","lizenz":"gemeinfrei","url":"https://www.phylopic.org/images/d7d457c1-4c08-4e7e-9af4-f537020c2775"},
+  {"id":"suedbuescheleule","von":"the von Wright brothers","lizenz":"gemeinfrei","url":"https://www.phylopic.org/images/d7d457c1-4c08-4e7e-9af4-f537020c2775"},
+  {"id":"zwergohreule","von":"the von Wright brothers","lizenz":"gemeinfrei","url":"https://www.phylopic.org/images/d7d457c1-4c08-4e7e-9af4-f537020c2775"},
+  {"id":"schleiereule","von":"eigene Zeichnung","lizenz":"eigene Zeichnung"}
 ]
