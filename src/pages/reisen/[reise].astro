@@ -10,6 +10,7 @@ import { ortsmotive, reisemotive } from '../../lib/motive.mjs';
 import RoutenKnopf from '../../components/RoutenKnopf.astro';
 import Camps from '../../components/Camps.astro';
 import Video from '../../components/Video.astro';
+import Wissen from '../../components/Wissen.astro';
 import { ladeDaten } from '../../lib/daten';
 import { kontinentNach } from '../../lib/kontinente.mjs';
 import { FARBEN } from '../../lib/farben.mjs';
@@ -56,11 +57,12 @@ const kontinent = kontinentNach.get(d.kontinent)!;
               <p class="leise">{ort.data.land}</p>
               {s.text && <p class="text">{s.text}</p>}
               <Camps camps={s.camps} />
+              {fotos.length > 0 && <Wissen punkte={s.wissen} />}
               <a href={intern(`/${d.kontinent}/#ort-${s.ort}`)}>Auf der Karte zeigen</a>
             </div>
             {fotos.length ? (
               <Stationsbilder bilder={fotos} gruppe={reise.id} hoehe={9} schleifen={schleifen} />
-            ) : <MotivReihe motive={ortsmotive(ort, reise)} />}
+            ) : s.wissen.length ? <Wissen punkte={s.wissen} /> : <MotivReihe motive={ortsmotive(ort, reise)} />}
           </li>
         );
       })}

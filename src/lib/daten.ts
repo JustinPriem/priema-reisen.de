@@ -24,6 +24,7 @@ export interface Aufenthalt {
   reise: CollectionEntry<'reisen'>;
   text?: string;
   camps: { name: string; naechte?: number }[];
+  wissen: { titel: string; text: string }[];
   video?: { id: string; titel: string };
   schleifen: Schleife[];
   bilder: Bild[];
@@ -125,6 +126,7 @@ export async function ladeDaten() {
           reise,
           text: s.text,
           camps: s.camps,
+          wissen: s.wissen,
           video: reise.data.videos.find((v) => v.id === s.video),
           schleifen: schleifenVon(reise.id, ortId, s.schleife),
           bilder: bilder.filter((b) => b.reise === reise.id && b.ort === ortId),

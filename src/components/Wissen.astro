@@ -1,0 +1,20 @@
+---
+/** Wissenswertes für Reisende zu einer Station. */
+interface Props { punkte: { titel: string; text: string }[] }
+const { punkte } = Astro.props;
+---
+{punkte.length > 0 && (
+  <div class="wissen">
+    <h4>Gut zu wissen</h4>
+    <dl>
+      {punkte.map((p) => <div><dt>{p.titel}</dt><dd>{p.text}</dd></div>)}
+    </dl>
+  </div>
+)}
+<style>
+  .wissen { max-width: 44rem; align-self: start; padding: clamp(1rem, 2.5vw, 1.6rem); border-left: 0.4rem solid var(--duene); border-radius: 0.3rem; background: color-mix(in srgb, var(--duene) 11%, transparent); }
+  h4 { margin: 0; font-size: 1.2rem; }
+  dl { display: grid; gap: 0.8rem; margin: 0.8rem 0 0; }
+  dt { font-weight: 700; }
+  dd { margin: 0; }
+</style>

@@ -106,6 +106,7 @@ Jeder Ort hat ein eigenes Pop-up. Es füllt sich aus diesen Angaben:
 - **Kurzinfo zum Ort:** `info` in `src/content/orte.json`.
 - **Text zum Aufenthalt:** `text` bei der Station in der `index.md` der Reise. Für mehrere Absätze `text: |` schreiben und den Text eingerückt darunter setzen.
 - **Unterkünfte:** `camps` bei der Station, zum Beispiel `camps: [{ name: Mukolo Camp, naechte: 3 }]`. `naechte` darf fehlen. Preise und Telefonnummern gehören nicht hinein, das Repository ist öffentlich.
+- **Wissenswertes:** `wissen` bei der Station, eine Liste aus `titel` und `text`. Erscheint als Kasten „Gut zu wissen“. Ohne Fotos ersetzt er die Symbolbilder.
 - **Video:** `video` bei der Station, die Kennung muss auch oben unter `videos` stehen.
 - **Fotos:** aus dem Ordner `bilder/<ort>/`. Sie stehen als geschlossener Block, ab zwei Fotos ist das erste auch das Titelbild.
 - **Schleife:** ein kurzes, stummes Video in Dauerschleife, groß in der Mitte der Fotos. Die Dateien heißen `schleifen/<ort>.mp4` und `schleifen/<ort>.jpg` (Standbild) im Ordner der Reise, dazu bei der Station `schleife: Kurze Beschreibung`. Für mehrere Videos ist `schleife` eine Liste, das zweite heißt `<ort>-2`. Am besten 1280 × 720 Pixel, ohne Ton und unter 4 MB.

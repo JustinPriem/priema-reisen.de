@@ -61,6 +61,18 @@ stationen:
   - ort: mudumu
     video: Jp99LRb3HjU
   - ort: katima-mulilo
+    text: Hier haben wir unseren Proviant aufgefüllt. Einkaufen, tanken und dann weiter nach Botswana.
+    wissen:
+      - titel: Lage
+        text: Katima Mulilo ist die Hauptstadt der Region Sambesi und hat rund 46.000 Einwohner. Die Stadt liegt direkt am Sambesi, am anderen Ufer beginnt Sambia.
+      - titel: Einkaufen und tanken
+        text: Es gibt große Supermärkte, Tankstellen und Geldautomaten. Wer nach Westen fährt, sollte hier alles auffüllen. Bis Rundu, der nächsten größeren Stadt in Namibia, sind es rund 500 Kilometer.
+      - titel: Weiter nach Botswana
+        text: Zum Grenzübergang Ngoma sind es rund 70 Kilometer. Fleisch und Milchprodukte kauft man besser erst in Botswana, denn die Einfuhrregeln ändern sich oft.
+      - titel: Weiter nach Sambia
+        text: Seit 2004 führt eine Brücke über den Sambesi in die Nachbarstadt Sesheke.
+      - titel: Gesundheit
+        text: In der Region kommt Malaria vor. Am besten vor der Reise ärztlich beraten lassen.
   - ort: ihaha
     camps:
       - name: Ihaha Camp

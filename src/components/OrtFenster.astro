@@ -12,6 +12,7 @@ import MotivReihe from './MotivReihe.astro';
 import { ortsmotive } from '../lib/motive.mjs';
 import Camps from './Camps.astro';
 import Video from './Video.astro';
+import Wissen from './Wissen.astro';
 
 interface Props { ort: Pick<CollectionEntry<'orte'>, 'id' | 'data'>; stopps: Aufenthalt[] }
 const { ort, stopps } = Astro.props;
@@ -51,9 +52,10 @@ const abschnitt = (i: number) => `aufenthalt-${ort.id}-${i}`;
         <Camps camps={s.camps} />
         {s.bilder.length > 0 ? (
           <Stationsbilder bilder={s.bilder} gruppe={`ort-${ort.id}-${s.reise.id}`} hoehe={8} schleifen={s.schleifen} />
-        ) : (
+        ) : s.wissen.length === 0 && (
           <MotivReihe motive={ortsmotive(ort, s.reise, 4).slice(1)} />
         )}
+        <Wissen punkte={s.wissen} />
         {s.tiere.length > 0 && (
           <div class="tiere">
             <h4>Hier gesehen</h4>
