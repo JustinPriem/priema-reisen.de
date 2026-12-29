@@ -53,6 +53,8 @@ const reisen = defineCollection({
     farbe: z.enum(Object.keys(FARBEN) as [keyof typeof FARBEN]),
     zeitraum: z.string(),
     kurz: z.string(),
+    // Die drei Bilder in der Timeline als "<ort>/<sammlung>-<nummer>", das erste groß. Ohne Angabe die ersten drei der Reise.
+    vorschau: z.array(z.string()).max(3).default([]),
     videos: z.array(z.object({ id: z.string(), titel: z.string() })).default([]),
     stationen: z
       .array(z.object({ ort: z.string(), text: z.string().optional(), video: z.string().optional(), schleife: z.union([z.string(), z.array(z.string())]).optional(), camps: z.array(z.object({ name: z.string(), naechte: z.number().int().positive().optional() })).default([]), tiere: z.array(z.string()).default([]) }))

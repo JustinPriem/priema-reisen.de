@@ -14,6 +14,7 @@ export interface Bild {
   ort: string;
   sammlung?: string;
   titelbild: boolean;
+  pfad: string;
   tiere: string[];
   ton?: string;
   unterschrift: string;
@@ -41,6 +42,17 @@ const tondateien = import.meta.glob<string>(
   '/src/content/reisen/*/{ton,bilder/*}/*.{mp3,m4a,ogg,opus,oga,aac,wav,amr,MP3,M4A,OGG,OPUS,AAC,WAV}',
   { eager: true, query: '?url', import: 'default' },
 );
+
+/** Bilder einer Reise in der Timeline: die unter `vorschau` genannten, sonst die ersten drei. */
+export function vorschauVon(bilder: Bild[], reise: CollectionEntry<'reisen'>) {
+  const eigene = bilder.filter((b) => b.reise === reise.id);
+  if (!reise.data.vorschau.length) return eigene.slice(0, 3);
+  return reise.data.vorschau.map((name) => {
+    const bild = eigene.find((b) => b.pfad.includes(`/bilder/${name}-`));
+    if (!bild) throw new Error(`Vorschau der Reise "${reise.id}": Das Bild "${name}" fehlt.`);
+    return bild;
+  });
+}
 
 /** Titelbild einer Reise. Das Lagerfeuer in Xade trägt auch die 00, gehört aber dem Thema „Camps“. */
 export function titelbildVon(bilder: Bild[], reise: string) {
@@ -125,6 +137,7 @@ export async function ladeDaten() {
         ort: info.ort,
         sammlung: info.sammlung,
         titelbild: istTitelbild(pfad),
+        pfad,
         tiere: info.tiere,
         ton: tonZuFoto.get(ohneEndung(pfad)),
         unterschrift: `${info.beschreibung ? `${info.beschreibung}. ` : ''}${ortName}, ${reise.data.zeitraum}`,

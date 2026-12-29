@@ -1,6 +1,6 @@
 ---
 import { intern } from '../lib/intern';
-import { ladeDaten } from '../lib/daten';
+import { ladeDaten, vorschauVon } from '../lib/daten';
 import { FARBEN } from '../lib/farben.mjs';
 import { ABSCHNITT } from '../lib/fluss.mjs';
 import { kontinentNach } from '../lib/kontinente.mjs';
@@ -18,7 +18,7 @@ const reisen = alle.filter((r) => r.data.kontinent === kontinent);
 <div class="timeline" data-timeline data-fahrzeug={fahrzeug}>
 <ol>
   {reisen.map((r) => {
-    const fotos = bilder.filter((b) => b.reise === r.id).slice(0, 3);
+    const fotos = vorschauVon(bilder, r);
     return (
       <li data-farbe={FARBEN[r.data.farbe]}>
         <p class="jahr" style={`color:${FARBEN[r.data.farbe]}`}>{r.data.start.slice(0, 4)}</p>

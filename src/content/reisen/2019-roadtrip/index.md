@@ -4,6 +4,11 @@ start: "2019-03"
 farbe: pink
 zeitraum: März und April 2019
 kurz: Einmal durch Namibia, vom Fish River Canyon im Süden über die Namib und die Küste bis nach Etosha.
+# Bilder in der Timeline, das erste steht groß.
+vorschau:
+  - fish-river-canyon/landschaft-181
+  - etosha/wildlife-145
+  - unterwegs/landschaft-133
 # Reihenfolge = Route auf der Karte, belegt durch Aufnahmezeit und GPS der Fotos.
 stationen:
   - ort: windhoek
